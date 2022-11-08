@@ -1,20 +1,20 @@
 package com.example.myapplication.ui.webview
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.ConsoleMessage
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.webkit.*
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
-import com.example.myapplication.constant.JAVASCRIPT_INTERFACE_NAME
-import com.example.myapplication.constant.XYMENAPPS
+import com.example.myapplication.constant.FAIRBET7
 import com.example.myapplication.databinding.FragmentDashboardBinding
+import com.example.myapplication.helpers.Logger
+import com.example.myapplication.helpers.TracerViewModel
+import com.example.myapplication.helpers.webview.myJSInterface
+import com.example.myapplication.helpers.webview.myWebChromeClient
+import com.example.myapplication.helpers.webview.myWebSettings
+import com.example.myapplication.helpers.webview.myWebViewClient
 
 
 class WebViewFragment : Fragment() {
@@ -30,14 +30,14 @@ class WebViewFragment : Fragment() {
     }
 
 
-    private val viewModel: WebviewViewModel by activityViewModels()
+    private val webviewViewModel: TracerViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        Log.d(
+        Logger.d(
             TAG,
             "onCreateView() called with: inflater = $inflater, container = $container, savedInstanceState = $savedInstanceState"
         )
@@ -48,48 +48,30 @@ class WebViewFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        Log.d(TAG, "onDestroyView() called")
+        Logger.d(TAG, "onDestroyView() called")
         super.onDestroyView()
         _binding = null
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Log.d(
+        Logger.d(
             TAG,
             "onViewCreated() called with: view = $view, savedInstanceState = $savedInstanceState"
         )
         binding.apply {
             webView.apply {
-                settings.apply {
-                    javaScriptEnabled = true
-                    domStorageEnabled = true
-                }
-                webChromeClient = object : WebChromeClient() {
-                    override fun onProgressChanged(view: WebView, newProgress: Int) {
-                        Log.d(TAG, "onProgressChanged: called")
-                    }
-
-                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                        Log.d(TAG, "onConsoleMessage: ${consoleMessage?.message()}")
-                        return true
-                    }
-                }
-                webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        Log.d(TAG, "onPageFinished: called")
-                        viewModel?.addLogs("Loaded URL: $url")
-                        webView.evaluateJavascript(XYMENAPPS.SCRIPT, null)
-                    }
-                }
-                addJavascriptInterface(
-                    MyJavascriptInterface(requireContext(), viewModel),
-                    JAVASCRIPT_INTERFACE_NAME
-                )
-                loadUrl(XYMENAPPS.URL)
+                myWebSettings()
+                registerForContextMenu(webView)
+                WebView.setWebContentsDebuggingEnabled(true)
+                myWebChromeClient(webviewViewModel)
+                myWebViewClient(webviewViewModel)
+                myJSInterface(webviewViewModel)
+                loadUrl(FAIRBET7.URL)
             }
-
         }
+
+
 
     }
 }
