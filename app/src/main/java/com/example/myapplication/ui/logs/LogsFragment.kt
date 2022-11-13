@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.example.myapplication.databinding.FragmentNotificationsBinding
-import com.example.myapplication.helpers.Logger
+import com.example.myapplication.helpers.MLog
 import com.example.myapplication.helpers.toDate
 import com.example.myapplication.helpers.TracerViewModel
 import java.util.*
@@ -32,7 +32,7 @@ class LogsFragment : Fragment() {
             container: ViewGroup?,
             savedInstanceState: Bundle?
     ): View {
-        Logger.d(
+        MLog.d(
             TAG,
             "onCreateView() called with: inflater = $inflater, container = $container, savedInstanceState = $savedInstanceState"
         )
@@ -48,7 +48,7 @@ class LogsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        Logger.d(TAG, "onDestroyView() called")
+        MLog.d(TAG, "onDestroyView() called")
         super.onDestroyView()
         _binding = null
     }
@@ -56,7 +56,7 @@ class LogsFragment : Fragment() {
 
 
     private fun SortedMap<Long, String>.generateDisplayText(): String {
-        Logger.d(TAG, "generateDisplayText() called")
+        MLog.d(TAG, "generateDisplayText() called")
         val result = StringBuilder()
         this.forEach {
             result.append("[${it.key.toDate()}] ")

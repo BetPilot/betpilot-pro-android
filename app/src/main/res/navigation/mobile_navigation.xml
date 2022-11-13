@@ -22,4 +22,5 @@
         android:name="com.example.myapplication.ui.logs.LogsFragment"
         android:label="@string/title_logs"
         tools:layout="@layout/fragment_notifications" />
+
 </navigation>

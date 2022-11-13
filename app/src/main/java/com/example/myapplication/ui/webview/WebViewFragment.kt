@@ -9,7 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.example.myapplication.constant.FAIRBET7
 import com.example.myapplication.databinding.FragmentDashboardBinding
-import com.example.myapplication.helpers.Logger
+import com.example.myapplication.helpers.MLog
 import com.example.myapplication.helpers.TracerViewModel
 import com.example.myapplication.helpers.webview.myJSInterface
 import com.example.myapplication.helpers.webview.myWebChromeClient
@@ -37,7 +37,7 @@ class WebViewFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        Logger.d(
+        MLog.d(
             TAG,
             "onCreateView() called with: inflater = $inflater, container = $container, savedInstanceState = $savedInstanceState"
         )
@@ -48,14 +48,14 @@ class WebViewFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        Logger.d(TAG, "onDestroyView() called")
+        MLog.d(TAG, "onDestroyView() called")
         super.onDestroyView()
         _binding = null
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Logger.d(
+        MLog.d(
             TAG,
             "onViewCreated() called with: view = $view, savedInstanceState = $savedInstanceState"
         )
@@ -67,7 +67,7 @@ class WebViewFragment : Fragment() {
                 myWebChromeClient(webviewViewModel)
                 myWebViewClient(webviewViewModel)
                 myJSInterface(webviewViewModel)
-                loadUrl(FAIRBET7.URL)
+                loadUrl(FAIRBET7.WEBSITE_URL)
             }
         }
 

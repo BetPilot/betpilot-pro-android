@@ -1,7 +1,7 @@
 package com.example.myapplication.constant
 
 object FAIRBET7 {
-    const val URL = "https://fairbet7.com/"
+    const val WEBSITE_URL = "https://fairbet7.com/"
 
     private const val FIREBASE_BASE_URL = "https://clicker-9fedd.firebaseapp.com/"
 
@@ -12,4 +12,5 @@ object FAIRBET7 {
     const val BOOK_SCRIPT = FIREBASE_BASE_URL + "book-script.js"
 
     val BLOCKED_URLS = listOf("app.js")
+
 }

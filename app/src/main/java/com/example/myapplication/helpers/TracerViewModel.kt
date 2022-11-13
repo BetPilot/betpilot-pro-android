@@ -17,12 +17,12 @@ class TracerViewModel : ViewModel() {
     val text = _text
 
     fun addLogs(message: String) {
-        Logger.d(TAG, "addLogs() called with: text = $message")
+        MLog.d(TAG, "addLogs() called with: text = $message")
         _text.postValue(_text.value?.apply { put(System.currentTimeMillis(), message) })
     }
 
     fun addConsoleLogs(message: String?) {
-        Logger.d(TAG, "addConsoleLogs() called with: message = $message")
+        MLog.d(TAG, "addConsoleLogs() called with: message = $message")
         if (message?.contains(LOG_STRING) != true) return
         _text.postValue(_text.value?.apply { put(System.currentTimeMillis(), message) })
     }

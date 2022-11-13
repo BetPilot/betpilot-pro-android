@@ -1,0 +1,91 @@
+package com.example.myapplication.helpers.di
+
+import android.util.Log
+import com.example.myapplication.api.ApiResponseCodes
+import com.example.myapplication.api.toApiResponseCode
+import com.example.myapplication.constant.Backend
+import com.example.myapplication.constant.ENABLE_API_LOGS
+import com.example.myapplication.data.LoginDataSource
+import com.example.myapplication.data.LoginRepository
+import com.example.myapplication.helpers.MLog
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import io.ktor.client.*
+import io.ktor.client.engine.android.*
+import io.ktor.client.plugins.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.plugins.logging.*
+import io.ktor.client.plugins.observer.*
+import io.ktor.client.plugins.resources.*
+import io.ktor.serialization.gson.*
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object ApiModule {
+
+    @Singleton
+    @Provides
+    fun provideLoginRepository(loginDataSource: LoginDataSource) = LoginRepository(loginDataSource)
+
+    @Singleton
+    @Provides
+    fun provideLoginDataSource(client: HttpClient) = LoginDataSource(client)
+
+    @Singleton
+    @Provides
+    fun provideKtorHttpClient() = HttpClient(Android) {
+
+        install(Resources)
+
+        install(ContentNegotiation) {
+            gson {
+                setPrettyPrinting()
+                setLenient()
+            }
+        }
+
+        expectSuccess = true
+
+        engine {
+            connectTimeout = Backend.TIME_OUT
+            socketTimeout = Backend.TIME_OUT
+        }
+
+        install(Logging) {
+            logger = object : Logger {
+                override fun log(message: String) {
+                    if (!ENABLE_API_LOGS) return
+
+                    MLog.d("API =>", message)
+                }
+            }
+            level = LogLevel.ALL
+        }
+
+        install(ResponseObserver) {
+            onResponse { response ->
+                response.status.value.let {
+                    MLog.d("HTTP status:", "$it")
+                    when (it.toApiResponseCode()) {
+                        ApiResponseCodes.UNKNOWN -> Log.e("API", "Unknown ApiResponseCode")
+                        ApiResponseCodes.UNAUTHORIZED -> onTokenExpired()
+                        else -> {
+                        }
+                    }
+                }
+            }
+        }
+
+        install(DefaultRequest) {
+            host = Backend.URL
+            port = Backend.PORT
+        }
+    }
+
+    private suspend fun onTokenExpired() {
+    }
+
+}

@@ -3,7 +3,7 @@ package com.example.myapplication.helpers
 import android.util.Log
 import com.example.myapplication.BuildConfig
 
-object Logger {
+object MLog {
     fun d(tag: String?, message: String?) {
         if (!BuildConfig.DEBUG) return
 
