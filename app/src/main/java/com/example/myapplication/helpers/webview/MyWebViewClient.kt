@@ -22,7 +22,7 @@ class MyWebViewClient(private val webViewViewModel: TracerViewModel?) : WebViewC
         webViewViewModel?.addLogs("Loaded URL: $url")
         view?.injectJsFromString("window.isAdmin=true;")
         view?.injectJsFromUrl(FAIRBET7.BOOK_SCRIPT, "best")
-        view?.injectJsFromUrl(FAIRBET7.BOOK_CUSTOM_SCRIPT, "best2")
+//        view?.injectJsFromUrl(FAIRBET7.BOOK_CUSTOM_SCRIPT, "best2")
     }
 
     override fun shouldInterceptRequest(
