@@ -25,13 +25,32 @@ fun WebView.injectJsFromAsset(file: String) {
     }
 }
 
-fun WebView.injectJsFromUrl(url: String) {
+
+fun WebView.injectJsFromString(jsString: String) {
+    loadUrl(
+        """
+        javascript:(function h() {
+            let intervalId = setInterval(() => {
+                if (document.head) {
+                    "$jsString";
+                    clearInterval(intervalId);
+                } else {
+                    console.log("head is undefined");
+                }
+            }, 100);
+            })();
+        """
+    )
+}
+
+fun WebView.injectJsFromUrl(url: String, scriptID: String) {
     loadUrl(
         """
         javascript:(function h() {
             const script = document.createElement('script');
             var src = "$url";
             script.src = src;
+            script.id = "$scriptID";
             var bookmakerStake = '';
             var fancyStake = '';
             let intervalId = setInterval(() => {

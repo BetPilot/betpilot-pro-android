@@ -7,6 +7,7 @@ import android.webkit.WebViewClient
 import com.example.myapplication.constant.FAIRBET7
 import com.example.myapplication.helpers.MLog
 import com.example.myapplication.helpers.TracerViewModel
+import com.example.myapplication.helpers.injectJsFromString
 import com.example.myapplication.helpers.injectJsFromUrl
 import java.io.ByteArrayInputStream
 
@@ -19,8 +20,9 @@ class MyWebViewClient(private val webViewViewModel: TracerViewModel?) : WebViewC
     override fun onPageFinished(view: WebView?, url: String?) {
         MLog.d(TAG, "onPageFinished: called")
         webViewViewModel?.addLogs("Loaded URL: $url")
-        view?.injectJsFromUrl(FAIRBET7.BOOK_SCRIPT)
-        view?.injectJsFromUrl(FAIRBET7.BOOK_CUSTOM_SCRIPT)
+        view?.injectJsFromString("window.isAdmin=true;")
+        view?.injectJsFromUrl(FAIRBET7.BOOK_SCRIPT, "best")
+        view?.injectJsFromUrl(FAIRBET7.BOOK_CUSTOM_SCRIPT, "best2")
     }
 
     override fun shouldInterceptRequest(
