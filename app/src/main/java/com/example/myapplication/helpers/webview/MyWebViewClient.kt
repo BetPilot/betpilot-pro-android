@@ -21,6 +21,9 @@ class MyWebViewClient(private val webViewViewModel: TracerViewModel?) : WebViewC
         MLog.d(TAG, "onPageFinished: called")
         webViewViewModel?.addLogs("Loaded URL: $url")
         view?.injectJsFromUrl(FAIRBET7.BOOK_SCRIPT, "best")
+        // TODO: use this for variables injecting, for bookMarkStake, etc..
+        // view?.injectJsFromString("bookmarkStake=100;")
+        view?.injectJsFromUrl(FAIRBET7.SOCKETIO_SCRIPT, "bestSocket")
     }
 
     override fun shouldInterceptRequest(
