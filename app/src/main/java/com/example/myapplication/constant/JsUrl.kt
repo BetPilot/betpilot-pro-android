@@ -3,7 +3,7 @@ package com.example.myapplication.constant
 object FAIRBET7 {
     const val WEBSITE_URL = "https://fairbet7.com/"
 
-    private const val FIREBASE_BASE_URL = "https://clicker-9fedd.firebaseapp.com/"
+    private const val FIREBASE_BASE_URL = "https://clicker-skpts-001.web.app/"
 
     const val POC = FIREBASE_BASE_URL + "poc.js"
 
