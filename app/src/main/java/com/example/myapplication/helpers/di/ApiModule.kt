@@ -69,7 +69,6 @@ object ApiModule {
         install(ResponseObserver) {
             onResponse { response ->
                 response.status.value.let {
-                    MLog.d("HTTP status:", "$it")
                     when (it.toApiResponseCode()) {
                         ApiResponseCodes.UNKNOWN -> Log.e("API", "Unknown ApiResponseCode")
                         ApiResponseCodes.UNAUTHORIZED -> onTokenExpired()

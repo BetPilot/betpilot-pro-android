@@ -48,7 +48,11 @@ class MainActivity : AppCompatActivity() {
         watchLiveData(loginViewModel.currentLoggedInUser) {
             if (it == null) {
                 startActivity(Intent(this, LoginActivity::class.java))
+                return@watchLiveData
             }
+
+            MLog.d(message = it.toString())
+            MLog.d(message = it.token)
         }
 
     }

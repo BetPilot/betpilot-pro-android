@@ -4,7 +4,9 @@ import android.util.Log
 import com.example.myapplication.BuildConfig
 
 object MLog {
-    fun d(tag: String?, message: String?) {
+    private const val TAG = "MLog"
+
+    fun d(tag: String? = TAG, message: String?) {
         if (!BuildConfig.DEBUG) return
 
         Log.d(tag, message.toString())
