@@ -19,6 +19,7 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.plugins.logging.*
 import io.ktor.client.plugins.observer.*
 import io.ktor.client.plugins.resources.*
+import io.ktor.http.*
 import io.ktor.serialization.gson.*
 import javax.inject.Singleton
 
@@ -82,6 +83,7 @@ object ApiModule {
         install(DefaultRequest) {
             host = Backend.URL
             port = Backend.PORT
+            contentType(ContentType.Application.Json)
         }
     }
 
