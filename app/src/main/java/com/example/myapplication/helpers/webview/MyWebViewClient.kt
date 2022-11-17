@@ -7,8 +7,8 @@ import android.webkit.WebViewClient
 import com.example.myapplication.constant.FAIRBET7
 import com.example.myapplication.helpers.MLog
 import com.example.myapplication.helpers.TracerViewModel
-import com.example.myapplication.helpers.injectJsFromString
 import com.example.myapplication.helpers.injectJsFromUrl
+import com.example.myapplication.helpers.injectVariable
 import java.io.ByteArrayInputStream
 
 
@@ -20,10 +20,15 @@ class MyWebViewClient(private val webViewViewModel: TracerViewModel?) : WebViewC
     override fun onPageFinished(view: WebView?, url: String?) {
         MLog.d(TAG, "onPageFinished: called")
         webViewViewModel?.addLogs("Loaded URL: $url")
-        view?.injectJsFromUrl(FAIRBET7.BOOK_SCRIPT, "best")
-        // TODO: use this for variables injecting, for bookMarkStake, etc..
-        // view?.injectJsFromString("bookmarkStake=100;")
-        view?.injectJsFromUrl(FAIRBET7.SOCKETIO_SCRIPT, "bestSocket")
+        view?.apply {
+            injectJsFromUrl(FAIRBET7.BookScript.ID, FAIRBET7.BookScript.URL)
+            injectVariable("bookmarkStake", "")
+            injectVariable("fancyStake", "")
+            injectVariable("isAdmin", "")
+            injectVariable("token", "")
+            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
+        }
+
     }
 
     override fun shouldInterceptRequest(

@@ -9,8 +9,15 @@ object FAIRBET7 {
 
     const val BOOK_CUSTOM_SCRIPT = FIREBASE_BASE_URL + "book-custom.js"
 
-    const val BOOK_SCRIPT = FIREBASE_BASE_URL + "book-script.js"
-    const val SOCKETIO_SCRIPT = "https://cdn.socket.io/socket.io-2.0.3.js"
+    object BookScript {
+        const val ID = "best"
+        const val URL = FIREBASE_BASE_URL + "book-script.js"
+    }
+
+    object SocketScript {
+        const val ID = "bestSocket"
+        const val URL = "https://cdn.socket.io/socket.io-2.0.3.js"
+    }
 
     val BLOCKED_URLS = listOf("app.js")
 

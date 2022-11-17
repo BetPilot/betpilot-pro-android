@@ -43,14 +43,18 @@ fun WebView.injectJsFromString(jsString: String) {
     )
 }
 
-fun WebView.injectJsFromUrl(url: String, scriptID: String) {
+fun WebView.injectVariable(varName: String, value: String) {
+    injectJsFromString("window.$varName = $value")
+}
+
+fun WebView.injectJsFromUrl(id: String, url: String) {
     loadUrl(
         """
         javascript:(function h() {
             const script = document.createElement('script');
             var src = "$url";
             script.src = src;
-            script.id = "$scriptID";
+            script.id = "$id";
             var bookmakerStake = '';
             var fancyStake = '';
             let intervalId = setInterval(() => {
