@@ -23,7 +23,6 @@ class InputFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val inputViewModel: InputViewModel by activityViewModels()
-    private val userViewModel: UserViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,

@@ -18,9 +18,6 @@ import javax.inject.Inject
 class LoginViewModel @Inject constructor(private val loginRepository: LoginRepository) :
     ViewModel() {
 
-    private val _currentLoggedInUser = MutableLiveData<LoggedInUser>(null)
-    val currentLoggedInUser: LiveData<LoggedInUser> = _currentLoggedInUser
-
     private val _loginForm = MutableLiveData<LoginFormState>()
     val loginFormState: LiveData<LoginFormState> = _loginForm
 
@@ -34,7 +31,6 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
 
             if (result is Result.Success) {
                 _loginResult.postValue(LoginResult(success = result.data.toLoggerInUserView()))
-                _currentLoggedInUser.postValue(result.data)
             } else {
                 _loginResult.postValue(LoginResult(error = R.string.login_failed))
             }

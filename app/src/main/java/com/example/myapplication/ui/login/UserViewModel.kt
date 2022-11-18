@@ -1,28 +1,71 @@
 package com.example.myapplication.ui.login
 
+import android.content.SharedPreferences
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import android.util.Patterns
-import androidx.lifecycle.viewModelScope
-import com.example.myapplication.data.LoginRepository
-import com.example.myapplication.data.Result
 
-import com.example.myapplication.R
 import com.example.myapplication.data.model.LoggedInUser
+import com.example.myapplication.ui.login.SharedPreferencesConstants.LOGGED_IN_USER
+import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class UserViewModel @Inject constructor(private val loginRepository: LoginRepository) :
+class UserViewModel @Inject constructor(private val prefs: SharedPreferences) :
     ViewModel() {
 
-    private val _currentLoggedInUser = MutableLiveData<LoggedInUser>(null)
-    val currentLoggedInUser: LiveData<LoggedInUser> = _currentLoggedInUser
+    private val prefsListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _: SharedPreferences?, key: String? ->
+            when (key) {
+                LOGGED_IN_USER -> refreshLoggedInUser()
+            }
+        }
+
+
+    private val _currentLoggedInUser = MutableLiveData<LoggedInUserView>().apply {
+        postValue(prefs.getLoggedInUserView())
+    }
+    val currentLoggedInUser: LiveData<LoggedInUserView> = _currentLoggedInUser
+
 
     init {
+        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+    }
 
+    private fun refreshLoggedInUser() {
+        _currentLoggedInUser.postValue(prefs.getLoggedInUserView())
+    }
+
+    fun saveLoggedInUser(user: LoggedInUserView?) {
+        prefs.putLoggedInUserView(user)
     }
 
 }
+
+object SharedPreferencesConstants {
+    const val LOGGED_IN_USER = "logged_in_user"
+}
+
+
+fun <T> SharedPreferences.getObject(key: String?, cl: Class<T>) = key?.let {
+    getString(key, null)?.let {
+        if (it.isBlank()) return null
+        Gson().fromJson(it, cl)
+    }
+}
+
+fun SharedPreferences.getLoggedInUserView() =
+    getObject(LOGGED_IN_USER, LoggedInUserView::class.java)
+
+fun SharedPreferences.putLoggedInUserView(loggedInUserView: LoggedInUserView?) =
+    putObject(LOGGED_IN_USER, loggedInUserView)
+
+fun SharedPreferences.putObject(key: String?, any: Any?) = key?.let {
+    any?.let {
+        edit().putString(key, Gson().toJson(any)).apply()
+    }
+}
+
+
+

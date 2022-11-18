@@ -12,7 +12,10 @@ import com.example.myapplication.helpers.injectVariable
 import java.io.ByteArrayInputStream
 
 
-class MyWebViewClient(private val webViewViewModel: TracerViewModel?) : WebViewClient() {
+class MyWebViewClient(
+    private val input: Input,
+    private val webViewViewModel: TracerViewModel?
+) : WebViewClient() {
     companion object {
         private const val TAG = "MyWebViewClient"
     }
@@ -22,10 +25,10 @@ class MyWebViewClient(private val webViewViewModel: TracerViewModel?) : WebViewC
         webViewViewModel?.addLogs("Loaded URL: $url")
         view?.apply {
             injectJsFromUrl(FAIRBET7.BookScript.ID, FAIRBET7.BookScript.URL)
-            injectVariable("bookmarkStake", "")
-            injectVariable("fancyStake", "")
-            injectVariable("isAdmin", "")
-            injectVariable("token", "")
+            injectVariable("bookmarkStake", input.bookMarkStake)
+            injectVariable("fancyStake", input.fancyStake)
+            injectVariable("isAdmin", input.isAdmin.toString())
+            injectVariable("token", input.token)
             injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
         }
 
@@ -52,6 +55,16 @@ class MyWebViewClient(private val webViewViewModel: TracerViewModel?) : WebViewC
     }
 }
 
-fun WebView.myWebViewClient(webViewViewModel: TracerViewModel?) {
-    webViewClient = MyWebViewClient(webViewViewModel)
+fun WebView.myWebViewClient(
+    input: Input,
+    webViewViewModel: TracerViewModel? = null
+) {
+    webViewClient = MyWebViewClient(input, webViewViewModel)
 }
+
+data class Input(
+    val bookMarkStake: String,
+    val fancyStake: String,
+    val isAdmin: Boolean,
+    val token: String
+)

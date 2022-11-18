@@ -6,14 +6,14 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.example.myapplication.databinding.ActivityMainBinding
 import com.example.myapplication.helpers.MLog
 import com.example.myapplication.helpers.watchLiveData
 import com.example.myapplication.ui.login.LoginActivity
-import com.example.myapplication.ui.login.LoginViewModel
+import com.example.myapplication.ui.login.UserViewModel
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -22,7 +22,7 @@ class MainActivity : AppCompatActivity() {
         private const val TAG = "MainActivity"
     }
 
-    private val loginViewModel: LoginViewModel by viewModels()
+    private val userViewModel: UserViewModel by viewModels()
 
     private lateinit var binding: ActivityMainBinding
 
@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
         )
         navView.setupWithNavController(navController)
 
-        watchLiveData(loginViewModel.currentLoggedInUser) {
+        watchLiveData(userViewModel.currentLoggedInUser) {
             if (it == null) {
                 startActivity(Intent(this, LoginActivity::class.java))
                 return@watchLiveData

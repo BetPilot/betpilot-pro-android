@@ -30,6 +30,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private val loginViewModel: LoginViewModel by viewModels()
+    private val userViewModel: UserViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +68,7 @@ class LoginActivity : AppCompatActivity() {
             }
             if (loginResult.success != null) {
                 updateUiWithUser(loginResult.success)
+                userViewModel.saveLoggedInUser(loginResult.success)
 
                 setResult(Activity.RESULT_OK)
 

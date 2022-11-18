@@ -18,6 +18,6 @@ class MyWebChromeClient(private val tracerViewModel: TracerViewModel?) : WebChro
     }
 }
 
-fun WebView.myWebChromeClient(tracerViewModel: TracerViewModel?) {
+fun WebView.myWebChromeClient(tracerViewModel: TracerViewModel? = null) {
     webChromeClient = MyWebChromeClient(tracerViewModel)
 }

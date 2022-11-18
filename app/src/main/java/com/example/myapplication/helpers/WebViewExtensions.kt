@@ -1,10 +1,14 @@
 package com.example.myapplication.helpers
 
 import android.util.Base64
+import android.util.Log
 import android.webkit.WebView
 import java.io.InputStream
 
+const val TAG = "WebViewExtensions"
+
 fun WebView.injectJsFromAsset(file: String) {
+    MLog.d(TAG, "injectJsFromAsset() called with: file = $file")
     try {
         val inputStream: InputStream = context.assets.open(file)
         val buffer = ByteArray(inputStream.available())
@@ -27,6 +31,7 @@ fun WebView.injectJsFromAsset(file: String) {
 
 
 fun WebView.injectJsFromString(jsString: String) {
+    MLog.d(TAG, "injectJsFromString() called with: jsString = $jsString")
     loadUrl(
         """
         javascript:(function h() {
@@ -43,11 +48,8 @@ fun WebView.injectJsFromString(jsString: String) {
     )
 }
 
-fun WebView.injectVariable(varName: String, value: String) {
-    injectJsFromString("window.$varName = $value")
-}
-
 fun WebView.injectJsFromUrl(id: String, url: String) {
+    MLog.d(TAG, "injectJsFromUrl() called with: id = $id, url = $url")
     loadUrl(
         """
         javascript:(function h() {
@@ -68,4 +70,8 @@ fun WebView.injectJsFromUrl(id: String, url: String) {
             })();
         """
     )
+}
+
+fun WebView.injectVariable(varName: String, value: String) {
+    injectJsFromString("window.$varName = $value")
 }

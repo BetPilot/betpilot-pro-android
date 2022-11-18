@@ -5,16 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.*
+import android.webkit.WebView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.example.myapplication.constant.FAIRBET7
 import com.example.myapplication.databinding.FragmentDashboardBinding
 import com.example.myapplication.helpers.MLog
-import com.example.myapplication.helpers.TracerViewModel
-import com.example.myapplication.helpers.webview.myJSInterface
-import com.example.myapplication.helpers.webview.myWebChromeClient
-import com.example.myapplication.helpers.webview.myWebSettings
-import com.example.myapplication.helpers.webview.myWebViewClient
+import com.example.myapplication.helpers.webview.*
+import com.example.myapplication.ui.home.InputViewModel
+import com.example.myapplication.ui.login.UserViewModel
 
 
 class WebViewFragment : Fragment() {
@@ -30,7 +29,8 @@ class WebViewFragment : Fragment() {
     }
 
 
-    private val webviewViewModel: TracerViewModel by activityViewModels()
+    private val inputViewModel: InputViewModel by activityViewModels()
+    private val userViewModel: UserViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -64,9 +64,9 @@ class WebViewFragment : Fragment() {
                 myWebSettings()
                 registerForContextMenu(webView)
                 WebView.setWebContentsDebuggingEnabled(true)
-                myWebChromeClient(webviewViewModel)
-                myWebViewClient(webviewViewModel)
-                myJSInterface(webviewViewModel)
+                myWebChromeClient()
+                myWebViewClient(createInput(inputViewModel))
+                myJSInterface()
                 loadUrl(FAIRBET7.WEBSITE_URL)
             }
         }
@@ -74,4 +74,11 @@ class WebViewFragment : Fragment() {
 
 
     }
+
+    private fun createInput(inputViewModel: InputViewModel) = Input(
+        bookMarkStake = inputViewModel.bookMarkStake.value!!,
+        fancyStake = inputViewModel.fancyStake.value!!,
+        isAdmin = inputViewModel.isAdmin.value!!,
+        token = userViewModel.currentLoggedInUser.value!!.token
+    )
 }

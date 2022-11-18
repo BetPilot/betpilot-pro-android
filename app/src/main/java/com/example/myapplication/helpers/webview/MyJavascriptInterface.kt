@@ -19,7 +19,7 @@ class MyJavascriptInterface(private val tracerViewModel: TracerViewModel?) {
 
 }
 
-fun WebView.myJSInterface(tracerViewModel: TracerViewModel?) {
+fun WebView.myJSInterface(tracerViewModel: TracerViewModel? = null) {
     addJavascriptInterface(
         MyJavascriptInterface(tracerViewModel),
         JAVASCRIPT_INTERFACE_NAME
