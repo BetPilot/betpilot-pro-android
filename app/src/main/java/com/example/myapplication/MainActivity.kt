@@ -42,7 +42,6 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_home, R.id.navigation_webview, R.id.navigation_logs
             )
         )
-        setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
 
         watchLiveData(loginViewModel.currentLoggedInUser) {

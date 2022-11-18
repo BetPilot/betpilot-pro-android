@@ -6,14 +6,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication.R
 import com.example.myapplication.databinding.FragmentHomeBinding
+import com.example.myapplication.helpers.input
 import com.example.myapplication.helpers.navAction
+import com.example.myapplication.ui.login.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class HomeFragment : Fragment() {
+class InputFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
 
@@ -21,7 +22,8 @@ class HomeFragment : Fragment() {
     // onDestroyView.
     private val binding get() = _binding!!
 
-    val homeViewModel: HomeViewModel by activityViewModels()
+    private val homeViewModel: HomeViewModel by activityViewModels()
+    private val userViewModel: UserViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,8 +42,16 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.submit.setOnClickListener {
-            navAction(R.id.home_to_webview)
+        binding.apply {
+            submit.setOnClickListener {
+                homeViewModel.let { vm->
+                    vm.setUrl(etUrl.input())
+                    vm.setBookmarkStake(etBookmarkStake.input())
+                    vm.setFancyStake(etFancyStake.input())
+                    vm.setIsAdmin(switchIsAdmin.isChecked)
+                }
+                navAction(R.id.home_to_webview)
+            }
         }
     }
 }
