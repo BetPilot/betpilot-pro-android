@@ -44,7 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="URL"
-        android:text="htttps://fairbet7.com" />
+        android:text="https://fairbet7.com" />
 
     <EditText
         android:id="@+id/et_fancy_stake"
