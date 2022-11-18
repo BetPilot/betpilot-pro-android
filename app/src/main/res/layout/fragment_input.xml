@@ -50,12 +50,14 @@
         android:id="@+id/et_fancy_stake"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:text="0"
         android:hint="Fancy Stake" />
 
     <EditText
         android:id="@+id/et_bookmark_stake"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:text="0"
         android:hint="Bookmark Stake" />
 
 
