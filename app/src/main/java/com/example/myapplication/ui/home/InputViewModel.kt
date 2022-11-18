@@ -4,9 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.myapplication.constant.FAIRBET7
-import dagger.hilt.android.lifecycle.HiltViewModel
 
-class HomeViewModel : ViewModel() {
+class InputViewModel : ViewModel() {
 
     private val _url = MutableLiveData(FAIRBET7.WEBSITE_URL)
     val url: LiveData<String> = _url

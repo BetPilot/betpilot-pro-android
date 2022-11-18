@@ -22,7 +22,7 @@ class InputFragment : Fragment() {
     // onDestroyView.
     private val binding get() = _binding!!
 
-    private val homeViewModel: HomeViewModel by activityViewModels()
+    private val inputViewModel: InputViewModel by activityViewModels()
     private val userViewModel: UserViewModel by activityViewModels()
 
     override fun onCreateView(
@@ -44,7 +44,7 @@ class InputFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.apply {
             submit.setOnClickListener {
-                homeViewModel.let { vm->
+                inputViewModel.let { vm->
                     vm.setUrl(etUrl.input())
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
