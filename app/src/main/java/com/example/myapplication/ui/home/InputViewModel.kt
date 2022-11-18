@@ -7,7 +7,7 @@ import com.example.myapplication.constant.FAIRBET7
 
 class InputViewModel : ViewModel() {
 
-    private val _url = MutableLiveData(FAIRBET7.WEBSITE_URL)
+    private val _url = MutableLiveData<String>()
     val url: LiveData<String> = _url
 
     private val _fancyStake = MutableLiveData("0")
