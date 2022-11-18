@@ -7,11 +7,15 @@ object FAIRBET7 {
 
     const val POC = FIREBASE_BASE_URL + "poc.js"
 
-    const val BOOK_CUSTOM_SCRIPT = FIREBASE_BASE_URL + "book-custom.js"
 
     object BookScript {
         const val ID = "best"
         const val URL = FIREBASE_BASE_URL + "book-script.js"
+    }
+
+    object CustomScript {
+        const val ID = "custom"
+        const val URL = FIREBASE_BASE_URL + "book-custom.js"
     }
 
     object SocketScript {

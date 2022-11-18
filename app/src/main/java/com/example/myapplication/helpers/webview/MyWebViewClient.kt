@@ -24,12 +24,13 @@ class MyWebViewClient(
         MLog.d(TAG, "onPageFinished: called")
         webViewViewModel?.addLogs("Loaded URL: $url")
         view?.apply {
+            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
             injectJsFromUrl(FAIRBET7.BookScript.ID, FAIRBET7.BookScript.URL)
+            injectJsFromUrl(FAIRBET7.CustomScript.ID, FAIRBET7.CustomScript.URL)
             injectVariable("bookmarkStake", input.bookMarkStake)
             injectVariable("fancyStake", input.fancyStake)
             injectVariable("isAdmin", input.isAdmin.toString())
             injectVariable("token", input.token)
-            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
         }
 
     }
