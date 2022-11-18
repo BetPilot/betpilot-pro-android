@@ -46,7 +46,7 @@ class InputFragment : Fragment() {
                     vm.setUrl(etUrl.input())
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
-                    vm.setIsAdmin(switchIsAdmin.isChecked)
+                    vm.setIsAdmin(!switchIsAdmin.isChecked)
                 }
                 navAction(R.id.home_to_webview)
             }
