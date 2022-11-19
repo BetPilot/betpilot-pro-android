@@ -34,44 +34,30 @@ fun WebView.injectJsFromString(jsString: String) {
     MLog.d(TAG, "injectJsFromString() called with: jsString = $jsString")
     loadUrl(
         """
-        javascript:(function h() {
-            let intervalId = setInterval(() => {
-                if (document.head) {
-                    "$jsString";
-                    clearInterval(intervalId);
-                } else {
-                    console.log("head is undefined");
-                }
-            }, 100);
-            })();
+        javascript:var "$jsString";
         """
     )
 }
 
-fun WebView.injectJsFromUrl(id: String, url: String) {
+fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String) {
     MLog.d(TAG, "injectJsFromUrl() called with: id = $id, url = $url")
     loadUrl(
         """
-        javascript:(function h() {
-            const script = document.createElement('script');
-            var src = "$url";
-            script.src = src;
-            script.id = "$id";
-            var bookmakerStake = '';
-            var fancyStake = '';
-            let intervalId = setInterval(() => {
-                if (document.head) {
-                    document.head.appendChild(script);
-                    clearInterval(intervalId);
-                } else {
-                    console.log("head is undefined");
-                }
-            }, 100);
+        javascript:(function h$id() {
+                const script = document.createElement('script');
+                $jsStrings
+                var src = "$url";
+                script.src = src;
+                script.id = "$id";
+                let intervalId = setInterval(() => {
+                    if (document.head) {
+                        document.head.appendChild(script);
+                        clearInterval(intervalId);
+                    } else {
+                        console.log("head is undefined");
+                    }
+                }, 100);
             })();
         """
     )
-}
-
-fun WebView.injectVariable(varName: String, value: String) {
-    injectJsFromString("window.$varName = $value")
 }

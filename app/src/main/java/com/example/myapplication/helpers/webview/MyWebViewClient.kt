@@ -5,10 +5,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.example.myapplication.constant.FAIRBET7
-import com.example.myapplication.helpers.MLog
-import com.example.myapplication.helpers.TracerViewModel
-import com.example.myapplication.helpers.injectJsFromUrl
-import com.example.myapplication.helpers.injectVariable
+import com.example.myapplication.helpers.*
 import java.io.ByteArrayInputStream
 
 
@@ -24,12 +21,16 @@ class MyWebViewClient(
         MLog.d(TAG, "onPageFinished: called")
         webViewViewModel?.addLogs("Loaded URL: $url")
         view?.apply {
-            injectVariable("bookmarkStake", input.bookMarkStake)
-            injectVariable("fancyStake", input.fancyStake)
-            injectVariable("isAdmin", input.isAdmin.toString())
-            injectVariable("token", input.token)
-            injectJsFromUrl(FAIRBET7.BookScript.ID, FAIRBET7.BookScript.URL)
-            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
+            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL, "")
+            val jsStrings = listOf<String>(
+                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake=bookmarkStake;",
+                "var fancyStake =${input.fancyStake}; window.fancyStake=fancyStake;",
+                "var isAdmin =${input.isAdmin.toString()}; window.isAdmin=isAdmin;",
+                "var token =\"${input.token}\"; window.token=token;"
+            )
+            val jsStringData = jsStrings.joinToString(separator = " ")
+
+            injectJsFromUrl(FAIRBET7.BookScript.ID, FAIRBET7.BookScript.URL, jsStringData)
         }
 
     }
