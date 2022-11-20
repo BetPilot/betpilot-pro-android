@@ -60,6 +60,13 @@
         android:text="0"
         android:hint="Bookmark Stake" />
 
+    <EditText
+        android:id="@+id/et_room"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="none"
+        android:hint="Room" />
+
 
     <Button
         android:id="@+id/submit"
