@@ -8,11 +8,13 @@ import android.webkit.*
 import android.webkit.WebView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import com.example.myapplication.BuildConfig
 import com.example.myapplication.constant.FAIRBET7
 import com.example.myapplication.databinding.FragmentDashboardBinding
 import com.example.myapplication.helpers.MLog
 import com.example.myapplication.helpers.webview.*
 import com.example.myapplication.ui.home.InputViewModel
+import com.example.myapplication.ui.login.RoomViewModel
 import com.example.myapplication.ui.login.UserViewModel
 
 
@@ -31,6 +33,7 @@ class WebViewFragment : Fragment() {
 
     private val inputViewModel: InputViewModel by activityViewModels()
     private val userViewModel: UserViewModel by activityViewModels()
+    private val roomViewModel: RoomViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -63,7 +66,7 @@ class WebViewFragment : Fragment() {
             webView.apply {
                 myWebSettings()
                 registerForContextMenu(webView)
-                WebView.setWebContentsDebuggingEnabled(true)
+                WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
                 myWebChromeClient()
                 myWebViewClient(createInput(inputViewModel))
                 myJSInterface()
@@ -80,6 +83,7 @@ class WebViewFragment : Fragment() {
         fancyStake = inputViewModel.fancyStake.value!!,
         isAdmin = inputViewModel.isAdmin.value!!,
         token = userViewModel.currentLoggedInUser.value!!.token,
-        socketUser = userViewModel.currentLoggedInUser.value!!.id
+        socketUser = userViewModel.currentLoggedInUser.value!!.id,
+        room = roomViewModel.roomResult.value!!.success!!.room
     )
 }

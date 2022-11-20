@@ -23,12 +23,12 @@ class MyWebViewClient(
         view?.apply {
             injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
             val jsStrings = listOf(
-                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake=bookmarkStake;",
-                "var fancyStake =${input.fancyStake}; window.fancyStake=fancyStake;",
-                "var isAdmin =${input.isAdmin.toString()}; window.isAdmin=isAdmin;",
-                "var token =\"${input.token}\"; window.token=token;",
-                "var socketUser =\"${input.socketUser}\"; window.socketUser=socketUser;",
-                "var roomName =\"Test\"; window.roomName=roomName;"
+                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
+                "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
+                "var isAdmin = ${input.isAdmin.toString()}; window.isAdmin = isAdmin;",
+                "var token = \"${input.token}\"; window.token = token;",
+                "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
+                "var roomName = \"Test\"; window.roomName = roomName;"
             )
             val jsStringData = jsStrings.joinToString(separator = " ")
 
@@ -70,5 +70,6 @@ data class Input(
     val fancyStake: String,
     val isAdmin: Boolean,
     val token: String,
-    val socketUser: String
+    val socketUser: String,
+    val room: String
 )
