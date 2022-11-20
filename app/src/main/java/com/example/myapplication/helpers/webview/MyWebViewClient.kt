@@ -28,7 +28,7 @@ class MyWebViewClient(
                 "var isAdmin = ${input.isAdmin.toString()}; window.isAdmin = isAdmin;",
                 "var token = \"${input.token}\"; window.token = token;",
                 "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
-                "var roomName = \"Test\"; window.roomName = roomName;"
+                "var roomName = \"${input.room}\"; window.roomName = roomName;"
             )
             val jsStringData = jsStrings.joinToString(separator = " ")
 
