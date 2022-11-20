@@ -80,7 +80,6 @@ class WebViewFragment : Fragment() {
         fancyStake = inputViewModel.fancyStake.value!!,
         isAdmin = inputViewModel.isAdmin.value!!,
         token = userViewModel.currentLoggedInUser.value!!.token,
-        // TODO: change this to actual user
-        socketUser = userViewModel.currentLoggedInUser.value!!.token
+        socketUser = userViewModel.currentLoggedInUser.value!!.id
     )
 }

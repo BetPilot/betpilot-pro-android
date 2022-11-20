@@ -21,14 +21,13 @@ class MyWebViewClient(
         MLog.d(TAG, "onPageFinished: called")
         webViewViewModel?.addLogs("Loaded URL: $url")
         view?.apply {
-            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL, "")
-            val jsStrings = listOf<String>(
+            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
+            val jsStrings = listOf(
                 "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake=bookmarkStake;",
                 "var fancyStake =${input.fancyStake}; window.fancyStake=fancyStake;",
                 "var isAdmin =${input.isAdmin.toString()}; window.isAdmin=isAdmin;",
                 "var token =\"${input.token}\"; window.token=token;",
-                // TODO: update this to actual user.
-                "var socketUser =\"testUser1\"; window.socketUser=socketUser;",
+                "var socketUser =\"${input.socketUser}\"; window.socketUser=socketUser;",
                 "var roomName =\"Test\"; window.roomName=roomName;"
             )
             val jsStringData = jsStrings.joinToString(separator = " ")

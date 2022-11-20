@@ -39,7 +39,7 @@ fun WebView.injectJsFromString(jsString: String) {
     )
 }
 
-fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String) {
+fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
     MLog.d(TAG, "injectJsFromUrl() called with: id = $id, url = $url")
     loadUrl(
         """
