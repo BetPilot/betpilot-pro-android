@@ -26,7 +26,9 @@ class MyWebViewClient(
                 "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake=bookmarkStake;",
                 "var fancyStake =${input.fancyStake}; window.fancyStake=fancyStake;",
                 "var isAdmin =${input.isAdmin.toString()}; window.isAdmin=isAdmin;",
-                "var token =\"${input.token}\"; window.token=token;"
+                "var token =\"${input.token}\"; window.token=token;",
+                // TODO: update this to actual user.
+                "var socketUser =\"testUser1\"; window.socketUser=socketUser;"
             )
             val jsStringData = jsStrings.joinToString(separator = " ")
 
@@ -67,5 +69,6 @@ data class Input(
     val bookMarkStake: String,
     val fancyStake: String,
     val isAdmin: Boolean,
-    val token: String
+    val token: String,
+    val socketUser: String
 )
