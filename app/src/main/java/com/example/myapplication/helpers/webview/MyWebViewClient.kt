@@ -28,7 +28,8 @@ class MyWebViewClient(
                 "var isAdmin =${input.isAdmin.toString()}; window.isAdmin=isAdmin;",
                 "var token =\"${input.token}\"; window.token=token;",
                 // TODO: update this to actual user.
-                "var socketUser =\"testUser1\"; window.socketUser=socketUser;"
+                "var socketUser =\"testUser1\"; window.socketUser=socketUser;",
+                "var roomName =\"Test\"; window.roomName=roomName;"
             )
             val jsStringData = jsStrings.joinToString(separator = " ")
 
