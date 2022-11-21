@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
-import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import com.example.myapplication.databinding.ActivityMainBinding
 import com.example.myapplication.helpers.MLog
@@ -13,11 +12,11 @@ import com.example.myapplication.helpers.watchLiveData
 import com.example.myapplication.ui.login.LoginActivity
 import com.example.myapplication.ui.login.UserViewModel
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
     companion object {
         private const val TAG = "MainActivity"
     }
@@ -35,13 +34,6 @@ class MainActivity : AppCompatActivity() {
         val navView: BottomNavigationView = binding.navView
 
         val navController = findNavController(R.id.nav_host_fragment_activity_main)
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
-        val appBarConfiguration = AppBarConfiguration(
-            setOf(
-                R.id.navigation_home, R.id.navigation_webview, R.id.navigation_logs
-            )
-        )
         navView.setupWithNavController(navController)
 
         watchLiveData(userViewModel.currentLoggedInUser) {

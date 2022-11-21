@@ -6,19 +6,28 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.*
 import android.webkit.WebView
+import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import com.example.myapplication.BuildConfig
 import com.example.myapplication.constant.FAIRBET7
 import com.example.myapplication.databinding.FragmentDashboardBinding
 import com.example.myapplication.helpers.MLog
+import com.example.myapplication.helpers.navActionUp
+import com.example.myapplication.helpers.showSToast
 import com.example.myapplication.helpers.webview.*
 import com.example.myapplication.ui.home.InputViewModel
 import com.example.myapplication.ui.login.RoomViewModel
 import com.example.myapplication.ui.login.UserViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 
 class WebViewFragment : Fragment() {
+    private var isBackPressed = false
 
     private var _binding: FragmentDashboardBinding? = null
 
@@ -53,6 +62,15 @@ class WebViewFragment : Fragment() {
     override fun onDestroyView() {
         MLog.d(TAG, "onDestroyView() called")
         super.onDestroyView()
+        binding.apply {
+            webView.destroy()
+            WebStorage.getInstance().deleteAllData()
+            CookieManager.getInstance().apply {
+                removeAllCookies(null)
+                flush()
+            }
+
+        }
         _binding = null
     }
 
@@ -68,17 +86,37 @@ class WebViewFragment : Fragment() {
                 registerForContextMenu(webView)
                 WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
                 myWebChromeClient()
-                myWebViewClient(createInput(inputViewModel))
+                myWebViewClient(createInput(inputViewModel, userViewModel, roomViewModel))
                 myJSInterface()
                 loadUrl(FAIRBET7.WEBSITE_URL)
             }
         }
 
+        requireActivity().onBackPressedDispatcher.addCallback {
+            if(isBackPressed) {
+                toast?.cancel()
+                navActionUp()
+            }else {
+                toast = showSToast("Press back again to exit.")
+                isBackPressed = true
+            }
+            lifecycleScope.launch {
+                delay(3000)
+                if(isActive)
+                    isBackPressed = false
+            }
+        }
 
 
     }
 
-    private fun createInput(inputViewModel: InputViewModel) = Input(
+    private var toast: Toast? = null
+
+    private fun createInput(
+        inputViewModel: InputViewModel,
+        userViewModel: UserViewModel,
+        roomViewModel: RoomViewModel
+    ) = Input(
         bookMarkStake = inputViewModel.bookMarkStake.value!!,
         fancyStake = inputViewModel.fancyStake.value!!,
         isAdmin = inputViewModel.isAdmin.value!!,

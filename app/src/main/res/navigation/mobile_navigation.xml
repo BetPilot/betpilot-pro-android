@@ -12,6 +12,7 @@
         tools:layout="@layout/fragment_input">
         <action
             android:id="@+id/home_to_webview"
+            app:launchSingleTop="true"
             app:destination="@+id/navigation_webview" />
     </fragment>
 
@@ -20,11 +21,5 @@
         android:name="com.example.myapplication.ui.webview.WebViewFragment"
         android:label="@string/title_webview"
         tools:layout="@layout/fragment_dashboard" />
-
-    <fragment
-        android:id="@+id/navigation_logs"
-        android:name="com.example.myapplication.ui.logs.LogsFragment"
-        android:label="@string/title_logs"
-        tools:layout="@layout/fragment_notifications" />
 
 </navigation>

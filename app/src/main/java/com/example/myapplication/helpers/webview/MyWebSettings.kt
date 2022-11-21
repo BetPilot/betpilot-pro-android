@@ -19,11 +19,14 @@ fun WebView.myWebSettings() {
         allowFileAccessFromFileURLs = true
         allowUniversalAccessFromFileURLs = true
         mixedContentMode = 0
-        javaScriptEnabled = true
         setSupportZoom(true)
         databaseEnabled = true
         databasePath = "/data/data/" + context.packageName.toString() + "/databases/"
         domStorageEnabled = true
         defaultTextEncodingName = "utf-8"
+        clearCache(true)
+        clearHistory()
+        clearSslPreferences()
+        cacheMode = WebSettings.LOAD_NO_CACHE
     }
 }
