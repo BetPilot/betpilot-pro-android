@@ -8,6 +8,8 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.example.myapplication.databinding.ActivityMainBinding
 import com.example.myapplication.helpers.MLog
+import com.example.myapplication.helpers.openScreen
+import com.example.myapplication.helpers.showLToast
 import com.example.myapplication.helpers.watchLiveData
 import com.example.myapplication.ui.login.LoginActivity
 import com.example.myapplication.ui.login.UserViewModel
@@ -38,7 +40,7 @@ class MainActivity : AppCompatActivity() {
 
         watchLiveData(userViewModel.currentLoggedInUser) {
             if (it == null) {
-                startActivity(Intent(this, LoginActivity::class.java))
+                openScreen(LoginActivity::class.java)
                 return@watchLiveData
             }
 

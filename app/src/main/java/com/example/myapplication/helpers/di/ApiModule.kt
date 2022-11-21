@@ -11,6 +11,9 @@ import com.example.myapplication.data.LoginRepository
 import com.example.myapplication.data.RoomDataSource
 import com.example.myapplication.data.RoomRepository
 import com.example.myapplication.helpers.MLog
+import com.example.myapplication.ui.login.clearAll
+import com.example.myapplication.ui.login.putLoggedInUserView
+import com.example.myapplication.ui.login.removeLoggedInUserView
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -96,7 +99,7 @@ object ApiModule {
     }
 
     private fun onTokenExpired(prefs: SharedPreferences) {
-        prefs.edit().clear().apply()
+        prefs.removeLoggedInUserView()
     }
 
 }

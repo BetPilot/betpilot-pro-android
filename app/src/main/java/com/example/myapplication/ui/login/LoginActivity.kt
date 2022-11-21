@@ -20,6 +20,8 @@ import com.example.myapplication.databinding.ActivityLoginBinding
 
 import com.example.myapplication.R
 import com.example.myapplication.helpers.MLog
+import com.example.myapplication.helpers.showLToast
+import com.example.myapplication.helpers.showSToast
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -112,6 +114,8 @@ class LoginActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback {
             MLog.d(TAG, "Back Button Pressed")
         }
+
+        showLToast("Session Expired")
     }
 
 

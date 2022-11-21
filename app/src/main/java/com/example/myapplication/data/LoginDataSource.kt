@@ -23,15 +23,6 @@ class LoginDataSource @Inject constructor(private val client: HttpClient) {
         }
     }
 
-    suspend fun getRoom(token: String) : Result<String>{
-        return try {
-            val response = client.get("v1/room/$token").body<GetRoomResponse>()
-            Result.Success(response.roomName!!)
-        }catch (e: Throwable) {
-            Result.Error(IOException("Error logging in", e))
-        }
-    }
-
     fun logout() {
         // TODO: revoke authentication
     }

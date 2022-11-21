@@ -23,14 +23,13 @@ class UserViewModel @Inject constructor(private val prefs: SharedPreferences) :
         }
 
 
-    private val _currentLoggedInUser = MutableLiveData<LoggedInUserView>().apply {
-        postValue(prefs.getLoggedInUserView())
-    }
+    private val _currentLoggedInUser = MutableLiveData<LoggedInUserView>()
     val currentLoggedInUser: LiveData<LoggedInUserView> = _currentLoggedInUser
 
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        refreshLoggedInUser()
     }
 
     private fun refreshLoggedInUser() {
@@ -55,16 +54,19 @@ fun <T> SharedPreferences.getObject(key: String?, cl: Class<T>) = key?.let {
     }
 }
 
+fun SharedPreferences.clearAll() = edit().clear().apply()
+
 fun SharedPreferences.getLoggedInUserView() =
     getObject(LOGGED_IN_USER, LoggedInUserView::class.java)
 
 fun SharedPreferences.putLoggedInUserView(loggedInUserView: LoggedInUserView?) =
     putObject(LOGGED_IN_USER, loggedInUserView)
 
+fun SharedPreferences.removeLoggedInUserView() =
+    putObject(LOGGED_IN_USER, null)
+
 fun SharedPreferences.putObject(key: String?, any: Any?) = key?.let {
-    any?.let {
-        edit().putString(key, Gson().toJson(any)).apply()
-    }
+    edit().putString(key, Gson().toJson(any)).apply()
 }
 
 
