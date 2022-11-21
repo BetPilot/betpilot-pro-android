@@ -1,85 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:paddingHorizontal="30dp"
-    tools:context=".ui.home.InputFragment">
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/tv_user"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="20dp"
-        android:textSize="20sp"
-        tools:text="Welcome, user1" />
+    android:layout_height="match_parent">
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:gravity="center"
-        android:paddingVertical="10dp">
+        android:orientation="vertical"
+        android:paddingHorizontal="30dp"
+        tools:context=".ui.home.InputFragment">
 
         <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tv_user"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:textColor="@color/color_primary"
-            android:text="Admin"
-            android:textSize="20sp" />
+            android:layout_marginVertical="20dp"
+            android:textSize="20sp"
+            tools:text="Welcome, user1" />
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switch_is_admin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingVertical="10dp">
 
-        <androidx.appcompat.widget.AppCompatTextView
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:text="Admin"
+                android:textColor="@color/color_primary"
+                android:textSize="20sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switch_is_admin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:text="Worker"
+                android:textColor="@color/color_primary"
+                android:textSize="20sp" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+        <EditText
+            android:id="@+id/et_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="URL"
+            android:text="https://fairbet7.com" />
+
+        <EditText
+            android:id="@+id/et_fancy_stake"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Fancy Stake"
+            android:text="0" />
+
+        <EditText
+            android:id="@+id/et_bookmark_stake"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Bookmark Stake"
+            android:text="0" />
+
+        <EditText
+            android:id="@+id/et_room"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:editable="false"
+            android:hint="Room" />
+
+
+        <Button
+            android:id="@+id/submit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:textColor="@color/color_primary"
-            android:text="Worker"
-            android:textSize="20sp" />
+            android:layout_marginVertical="50dp"
+            android:visibility="invisible"
+            android:enabled="false"
+            android:text="Submit" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-
-    <EditText
-        android:id="@+id/et_url"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="URL"
-        android:text="https://fairbet7.com" />
-
-    <EditText
-        android:id="@+id/et_fancy_stake"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="0"
-        android:hint="Fancy Stake" />
-
-    <EditText
-        android:id="@+id/et_bookmark_stake"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="0"
-        android:hint="Bookmark Stake" />
-
-    <EditText
-        android:id="@+id/et_room"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:editable="false"
-        android:hint="Room" />
-
-
-    <Button
-        android:id="@+id/submit"
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="50dp"
-        android:text="Submit" />
-</androidx.appcompat.widget.LinearLayoutCompat>
+        android:layout_gravity="bottom|end"
+        android:layout_margin="40dp"
+        android:src="@android:drawable/ic_menu_send"
+        android:layout_height="wrap_content" />
+
+</FrameLayout>
+

@@ -46,7 +46,7 @@ class InputFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.apply {
-            submit.setOnClickListener {
+            fab.setOnClickListener {
                 inputViewModel.let { vm->
                     vm.setUrl(etUrl.input())
                     vm.setBookmarkStake(etBookmarkStake.input())
@@ -60,7 +60,10 @@ class InputFragment : Fragment() {
                 val roomResult = it ?: return@watchLiveData
 
                 if (roomResult.success != null) {
-                    binding.etRoom.setText(roomResult.success.room)
+                    binding.apply {
+                        etRoom.setText(roomResult.success.room)
+                        submit.isEnabled = true
+                    }
                 }
             }
 
