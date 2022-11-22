@@ -5,4 +5,5 @@ package com.example.myapplication.data.model
  */
 data class Room(
     val room: String,
+    val sites: String
 )

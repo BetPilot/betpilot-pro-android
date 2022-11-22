@@ -82,27 +82,29 @@ class WebViewFragment : Fragment() {
         )
         binding.apply {
             webView.apply {
+                val input = createInput(inputViewModel, userViewModel, roomViewModel)
                 myWebSettings()
                 registerForContextMenu(webView)
                 WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
                 myWebChromeClient()
-                myWebViewClient(createInput(inputViewModel, userViewModel, roomViewModel))
+
+                myWebViewClient(input)
                 myJSInterface()
-                loadUrl(FAIRBET7.WEBSITE_URL)
+                loadUrl(input.url)
             }
         }
 
         requireActivity().onBackPressedDispatcher.addCallback {
-            if(isBackPressed) {
+            if (isBackPressed) {
                 toast?.cancel()
                 navActionUp()
-            }else {
+            } else {
                 toast = showSToast("Press back again to exit.")
                 isBackPressed = true
             }
             lifecycleScope.launch {
                 delay(3000)
-                if(isActive)
+                if (isActive)
                     isBackPressed = false
             }
         }
@@ -117,6 +119,7 @@ class WebViewFragment : Fragment() {
         userViewModel: UserViewModel,
         roomViewModel: RoomViewModel
     ) = Input(
+        url = inputViewModel.url.value!!,
         bookMarkStake = inputViewModel.bookMarkStake.value!!,
         fancyStake = inputViewModel.fancyStake.value!!,
         isAdmin = inputViewModel.isAdmin.value!!,

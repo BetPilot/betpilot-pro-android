@@ -66,6 +66,7 @@ fun WebView.myWebViewClient(
 }
 
 data class Input(
+    val url: String,
     val bookMarkStake: String,
     val fancyStake: String,
     val isAdmin: Boolean,

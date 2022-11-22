@@ -12,7 +12,7 @@ class RoomDataSource @Inject constructor(private val client: HttpClient) {
     suspend fun getRoom(token: String): Result<Room> {
         return try {
             val response = client.get("v1/room/$token").body<GetRoomResponse>()
-            Result.Success(Room(response.roomName!!))
+            Result.Success(Room(response.roomName!!, response.sites!!))
         } catch (e: Throwable) {
             Result.Error(IOException("Error logging in", e))
         }
