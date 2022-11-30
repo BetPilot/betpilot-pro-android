@@ -1,6 +1,7 @@
-package com.example.myapplication.constant
+package com.example.myapplication
 
-import com.example.myapplication.BuildConfig
+
+const val ALLOW_USB_DEBUGGING = false
 
 val ENABLE_API_LOGS = BuildConfig.DEBUG
 

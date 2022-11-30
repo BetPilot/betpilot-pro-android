@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.widget.Toast
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.IOException
 
 //Context Extension Functions
@@ -16,10 +18,24 @@ fun Context?.showLToast(s: String) = showToast(s, Toast.LENGTH_LONG)
 
 fun Context?.showLToast(i: Int) = showToast(i, Toast.LENGTH_LONG)
 
-fun Context?.showToast(s: String, type: Int) = this?.applicationContext?.let { Toast.makeText(it , s, type).apply { show() } }
+fun Context?.showToast(s: String, type: Int) =
+    this?.applicationContext?.let { Toast.makeText(it, s, type).apply { show() } }
 
-fun Context?.showToast(i: Int, type: Int) = this?.applicationContext?.let { Toast.makeText(it , i, type).apply { show() } }
+fun Context?.showToast(i: Int, type: Int) =
+    this?.applicationContext?.let { Toast.makeText(it, i, type).apply { show() } }
 
+fun Context.showError(errorCode: String, message: String, block: () -> Unit) =
+    MaterialAlertDialogBuilder(this)
+        .setTitle("[$errorCode] Error Occurred!")
+        .setMessage(message)
+        .setPositiveButton("OK") { _, _ ->
+            block.invoke()
+        }
+        .setCancelable(false)
+        .show()
+
+fun Context.showDeviceError(errorCode: String, block: () -> Unit) =
+    showError(errorCode, "Device Verification Failed", block)
 
 fun <T> Context.openScreen(java: Class<T>) =
     openScreen(Intent(this, java))
@@ -47,8 +63,10 @@ fun Context.getFileName(uri: Uri): String? {
 //}
 
 
-
 @Throws(IOException::class)
 fun Context.readBytes(uri: Uri): ByteArray? =
     contentResolver.openInputStream(uri)?.buffered()?.use { it.readBytes() }
+
+fun Context.isDebuggingEnabled() =
+    Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0
 

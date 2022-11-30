@@ -1,18 +1,15 @@
 package com.example.myapplication.helpers.di
 
 import android.content.SharedPreferences
-import android.util.Log
+import com.example.myapplication.Backend
 import com.example.myapplication.api.ApiResponseCodes
 import com.example.myapplication.api.toApiResponseCode
-import com.example.myapplication.constant.Backend
-import com.example.myapplication.constant.ENABLE_API_LOGS
+import com.example.myapplication.ENABLE_API_LOGS
 import com.example.myapplication.data.LoginDataSource
 import com.example.myapplication.data.LoginRepository
 import com.example.myapplication.data.RoomDataSource
 import com.example.myapplication.data.RoomRepository
 import com.example.myapplication.helpers.MLog
-import com.example.myapplication.ui.login.clearAll
-import com.example.myapplication.ui.login.putLoggedInUserView
 import com.example.myapplication.ui.login.removeLoggedInUserView
 import dagger.Module
 import dagger.Provides

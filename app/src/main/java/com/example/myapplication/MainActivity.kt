@@ -1,20 +1,22 @@
 package com.example.myapplication
 
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.example.myapplication.databinding.ActivityMainBinding
-import com.example.myapplication.helpers.MLog
-import com.example.myapplication.helpers.openScreen
-import com.example.myapplication.helpers.showLToast
-import com.example.myapplication.helpers.watchLiveData
+import com.example.myapplication.helpers.*
 import com.example.myapplication.ui.login.LoginActivity
 import com.example.myapplication.ui.login.UserViewModel
+import com.example.myapplication.ui.login.removeLoggedInUserView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -26,6 +28,9 @@ class MainActivity : AppCompatActivity() {
     private val userViewModel: UserViewModel by viewModels()
 
     private lateinit var binding: ActivityMainBinding
+
+    @Inject
+    lateinit var prefs: SharedPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,5 +53,17 @@ class MainActivity : AppCompatActivity() {
             MLog.d(message = it.token)
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ls {
+            delay(3000)
+            if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING) {
+                showDeviceError("E4742") {
+                    prefs.removeLoggedInUserView()
+                }
+            }
+        }
     }
 }
