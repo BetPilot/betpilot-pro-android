@@ -1,7 +1,7 @@
 package com.example.myapplication
 
 
-const val ALLOW_USB_DEBUGGING = false
+const val ALLOW_USB_DEBUGGING = BuildConfig.DEBUG
 
 const val ENABLE_LOGS = BuildConfig.DEBUG
 
