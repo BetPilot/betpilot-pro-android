@@ -1,7 +1,5 @@
 package com.example.alpha
 
-import android.os.Build
-
 
 const val ALLOW_USB_DEBUGGING = BuildConfig.DEBUG
 
