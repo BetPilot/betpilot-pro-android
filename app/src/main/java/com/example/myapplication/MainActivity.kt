@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         ls {
             delay(3000)
-            if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING) {
+            if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING && userViewModel.currentLoggedInUser.value != null) {
                 showDeviceError("E4742") {
                     prefs.removeLoggedInUserView()
                 }
