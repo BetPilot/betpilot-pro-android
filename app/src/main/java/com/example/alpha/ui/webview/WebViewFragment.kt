@@ -4,7 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.*
+import android.webkit.CookieManager
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.addCallback
@@ -16,6 +17,7 @@ import com.example.alpha.databinding.FragmentDashboardBinding
 import com.example.alpha.helpers.MLog
 import com.example.alpha.helpers.navActionUp
 import com.example.alpha.helpers.showSToast
+import com.example.alpha.helpers.watchLiveData
 import com.example.alpha.helpers.webview.*
 import com.example.alpha.ui.home.InputViewModel
 import com.example.alpha.ui.login.RoomViewModel
@@ -90,6 +92,12 @@ class WebViewFragment : Fragment() {
                 myWebViewClient(input)
                 myJSInterface()
                 loadUrl(input.url)
+            }
+
+            watchLiveData(userViewModel.currentLoggedInUser) {
+                if (it == null) {
+                    navActionUp()
+                }
             }
         }
 
