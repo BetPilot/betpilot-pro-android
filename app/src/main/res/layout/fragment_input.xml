@@ -31,12 +31,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
-                android:text="Admin"
+                android:text="@string/worker"
                 android:textColor="@color/color_primary"
                 android:textSize="20sp" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switch_is_admin"
+                android:enabled="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
 
@@ -44,7 +45,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
-                android:text="Worker"
+                android:text="@string/admin"
                 android:textColor="@color/color_primary"
                 android:textSize="20sp" />
 

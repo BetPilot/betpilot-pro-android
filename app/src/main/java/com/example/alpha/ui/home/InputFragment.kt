@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import com.example.alpha.BuildConfig
 import com.example.alpha.R
 import com.example.alpha.databinding.FragmentInputBinding
 import com.example.alpha.helpers.input
@@ -42,6 +43,7 @@ class InputFragment : Fragment() {
         val mutableList: MutableList<String> = MutableList(0) { "" }
 
         binding.apply {
+            switchIsAdmin.isChecked = BuildConfig.IS_ADMIN
             arrayAdapter = ArrayAdapter<String>(
                 requireContext(),
                 android.R.layout.simple_list_item_1,
@@ -65,7 +67,7 @@ class InputFragment : Fragment() {
                     vm.setUrl(etUrls.input())
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
-                    vm.setIsAdmin(!switchIsAdmin.isChecked)
+                    vm.setIsAdmin(switchIsAdmin.isChecked)
                 }
                 navAction(R.id.home_to_webview)
             }
