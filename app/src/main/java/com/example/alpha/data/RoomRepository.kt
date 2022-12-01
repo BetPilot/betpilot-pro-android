@@ -1,0 +1,9 @@
+package com.example.alpha.data
+
+import javax.inject.Inject
+
+class RoomRepository @Inject constructor(private val dataSource: RoomDataSource) {
+
+    suspend fun getRoom(token: String) = dataSource.getRoom(token)
+
+}
