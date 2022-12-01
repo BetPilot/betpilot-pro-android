@@ -2,15 +2,15 @@ package com.example.alpha.helpers.di
 
 import android.content.SharedPreferences
 import com.example.alpha.Backend
+import com.example.alpha.ENABLE_API_LOGS
 import com.example.alpha.api.ApiResponseCodes
 import com.example.alpha.api.toApiResponseCode
-import com.example.alpha.ENABLE_API_LOGS
 import com.example.alpha.data.LoginDataSource
 import com.example.alpha.data.LoginRepository
 import com.example.alpha.data.RoomDataSource
 import com.example.alpha.data.RoomRepository
 import com.example.alpha.helpers.MLog
-import com.example.alpha.ui.login.removeLoggedInUserView
+import com.example.alpha.ui.login.onLogout
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -96,7 +96,7 @@ object ApiModule {
     }
 
     private fun onTokenExpired(prefs: SharedPreferences) {
-        prefs.removeLoggedInUserView()
+        prefs.onLogout()
     }
 
 }

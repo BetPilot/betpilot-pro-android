@@ -1,5 +1,6 @@
 package com.example.alpha.ui.home
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,7 +16,10 @@ import com.example.alpha.helpers.navAction
 import com.example.alpha.helpers.watchLiveData
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
+import com.example.alpha.ui.login.onLogout
+import com.example.alpha.ui.login.removeLoggedInUserView
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -32,6 +36,9 @@ class InputFragment : Fragment() {
     private var arrayAdapter: ArrayAdapter<String>? = null
 
     private val roomViewModel: RoomViewModel by activityViewModels()
+
+    @Inject
+    lateinit var prefs: SharedPreferences
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -70,6 +77,10 @@ class InputFragment : Fragment() {
                     vm.setIsAdmin(switchIsAdmin.isChecked)
                 }
                 navAction(R.id.home_to_webview)
+            }
+
+            fabLogout.setOnClickListener {
+                prefs.onLogout()
             }
 
             watchLiveData(roomViewModel.roomResult) {

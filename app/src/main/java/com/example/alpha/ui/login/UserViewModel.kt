@@ -64,6 +64,8 @@ fun SharedPreferences.putLoggedInUserView(loggedInUserView: LoggedInUserView?) =
 fun SharedPreferences.removeLoggedInUserView() =
     putObject(LOGGED_IN_USER, null)
 
+fun SharedPreferences.onLogout() = removeLoggedInUserView()
+
 fun SharedPreferences.putObject(key: String?, any: Any?) = key?.let {
     edit().putString(key, Gson().toJson(any)).apply()
 }

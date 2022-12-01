@@ -10,7 +10,7 @@ import com.example.alpha.databinding.ActivityMainBinding
 import com.example.alpha.helpers.*
 import com.example.alpha.ui.login.LoginActivity
 import com.example.alpha.ui.login.UserViewModel
-import com.example.alpha.ui.login.removeLoggedInUserView
+import com.example.alpha.ui.login.onLogout
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
             delay(UsbDebugging.TIMER)
             if (isDebuggingEnabled() && !UsbDebugging.ALLOW && userViewModel.currentLoggedInUser.value != null) {
                 showDeviceError("E4742") {
-                    prefs.removeLoggedInUserView()
+                    prefs.onLogout()
                 }
             }
         }
