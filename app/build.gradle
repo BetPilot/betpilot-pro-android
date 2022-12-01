@@ -5,9 +5,20 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 
+def getGitHash = { ->
+    def stdout = new ByteArrayOutputStream()
+    exec {
+        commandLine 'git', 'rev-parse', '--short', 'HEAD'
+        standardOutput = stdout
+    }
+    return stdout.toString().trim()
+}
+
 def appPropertiesFile = rootProject.file("app.properties")
 def appProperties = new Properties()
 appProperties.load(new FileInputStream(appPropertiesFile))
+
+final BUILD_TIME = new Date().time
 
 android {
     namespace 'com.example.alpha'
@@ -18,7 +29,7 @@ android {
         minSdk 21
         targetSdk 33
         versionCode 1
-        versionName "1.0"
+        versionName "v1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,14 +54,36 @@ android {
         debug {
             applicationIdSuffix ".debug"
         }
+
+        applicationVariants.all { variant ->
+            variant.outputs.all { output ->
+                outputFileName = "clicker_pro_${variant.versionName}(${getGitHash()})_${variant.buildType.name}.apk"
+            }
+        }
     }
 
+    flavorDimensions "dimension"
+
     productFlavors {
+
         admin {
+            dimension "dimension"
             applicationIdSuffix ".admin"
+            versionNameSuffix "-admin"
+            resValue "string", "app_name", "AClicker Pro"
+            buildConfigField "long", 'BUILD_TIME', "\"$BUILD_TIME\""
+            buildConfigField "String", "GIT_HASH", "\"${getGitHash()}\""
+            buildConfigField "boolean", "isAdmin", "true"
         }
+
         worker {
+            dimension "dimension"
             applicationIdSuffix ".worker"
+            versionNameSuffix "-worker"
+            resValue "string", "app_name", "WClicker Pro"
+            buildConfigField "long", 'BUILD_TIME', "$BUILD_TIME"
+            buildConfigField "String", "GIT_HASH", "\"${getGitHash()}\""
+            buildConfigField "boolean", "isAdmin", "false"
         }
     }
 

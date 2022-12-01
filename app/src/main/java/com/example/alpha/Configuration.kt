@@ -1,9 +1,9 @@
 package com.example.alpha
 
 
-const val ALLOW_USB_DEBUGGING = BuildConfig.DEBUG
+val ALLOW_USB_DEBUGGING = BuildConfig.DEBUG
 
-const val ENABLE_LOGS = BuildConfig.DEBUG
+val ENABLE_LOGS = BuildConfig.DEBUG
 
 val ENABLE_API_LOGS = BuildConfig.DEBUG
 
