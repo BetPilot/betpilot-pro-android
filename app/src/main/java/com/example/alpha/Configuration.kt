@@ -1,7 +1,10 @@
 package com.example.alpha
 
 
-val ALLOW_USB_DEBUGGING = BuildConfig.DEBUG
+object UsbDebugging {
+    val ALLOW = BuildConfig.DEBUG
+    const val TIMER = 4000L
+}
 
 val ENABLE_LOGS = BuildConfig.DEBUG
 
