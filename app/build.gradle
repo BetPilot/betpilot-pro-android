@@ -5,6 +5,10 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 
+def appPropertiesFile = rootProject.file("app.properties")
+def appProperties = new Properties()
+appProperties.load(new FileInputStream(appPropertiesFile))
+
 android {
     namespace 'com.example.alpha'
     compileSdk 33
@@ -21,10 +25,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('/home/ishaan/Downloads/TSMore.jks')
-            storePassword 'TSMorefire'
-            keyAlias 'tsmorefire'
-            keyPassword 'TSMorefire'
+            storeFile file(appProperties['file'])
+            storePassword appProperties['sPass']
+            keyAlias appProperties['alias']
+            keyPassword appProperties['kPass']
         }
     }
 
