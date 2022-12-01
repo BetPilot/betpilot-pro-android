@@ -23,3 +23,10 @@ Generate signed release builds
 - Choose one of below flavours
   - Admin Release
   - Worker Release
+
+  
+AES Encryption Key:
+api.github.com
+  
+  To change values: use this website
+  https://www.devglan.com/online-tools/text-encryption-decryption
