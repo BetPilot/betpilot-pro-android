@@ -3,6 +3,8 @@ package com.example.myapplication
 
 const val ALLOW_USB_DEBUGGING = false
 
+const val ENABLE_LOGS = BuildConfig.DEBUG
+
 val ENABLE_API_LOGS = BuildConfig.DEBUG
 
 object Backend {
