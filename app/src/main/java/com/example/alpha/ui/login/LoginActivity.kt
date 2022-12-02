@@ -15,7 +15,6 @@ import androidx.activity.addCallback
 import androidx.activity.viewModels
 import com.example.alpha.databinding.ActivityLoginBinding
 
-import com.example.alpha.R
 import com.example.alpha.helpers.MLog
 import com.example.alpha.helpers.showLToast
 import dagger.hilt.android.AndroidEntryPoint
@@ -64,7 +63,6 @@ class LoginActivity : AppCompatActivity() {
                     showLoginFailed(loginResult.error)
                 }
                 if (loginResult.success != null) {
-                    updateUiWithUser(loginResult.success)
                     userViewModel.saveLoggedInUser(loginResult.success)
 
                     setResult(Activity.RESULT_OK)
@@ -115,12 +113,6 @@ class LoginActivity : AppCompatActivity() {
 
     }
 
-
-    private fun updateUiWithUser(model: LoggedInUserView) {
-        val welcome = getString(R.string.welcome)
-        val displayName = model.id
-        finish()
-    }
 
     private fun showLoginFailed(@StringRes errorString: Int) {
         Toast.makeText(applicationContext, errorString, Toast.LENGTH_SHORT).show()
