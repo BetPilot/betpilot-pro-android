@@ -37,81 +37,82 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val username = binding.username
-        val password = binding.password
-        val login = binding.login
-        val loading = binding.loading
+        binding.apply {
+            loginViewModel.loginFormState.observe(this@LoginActivity, Observer {
+                val loginState = it ?: return@Observer
 
+                // disable login button unless both username / password is valid
+                login.isEnabled = loginState.isDataValid
 
-        loginViewModel.loginFormState.observe(this@LoginActivity, Observer {
-            val loginState = it ?: return@Observer
+                if (loginState.usernameError == null) {
+                    usernameLayout.isErrorEnabled = false
+                } else {
+                    usernameLayout.error = getString(loginState.usernameError)
+                }
+                if (loginState.passwordError == null) {
+                    passwordLayout.isErrorEnabled = false
+                } else {
+                    passwordLayout.error = getString(loginState.passwordError)
+                }
+            })
 
-            // disable login button unless both username / password is valid
-            login.isEnabled = loginState.isDataValid
+            loginViewModel.loginResult.observe(this@LoginActivity, Observer {
+                val loginResult = it ?: return@Observer
 
-            if (loginState.usernameError != null) {
-                username.error = getString(loginState.usernameError)
-            }
-            if (loginState.passwordError != null) {
-                password.error = getString(loginState.passwordError)
-            }
-        })
+                loading.visibility = View.INVISIBLE
+                if (loginResult.error != null) {
+                    showLoginFailed(loginResult.error)
+                }
+                if (loginResult.success != null) {
+                    updateUiWithUser(loginResult.success)
+                    userViewModel.saveLoggedInUser(loginResult.success)
 
-        loginViewModel.loginResult.observe(this@LoginActivity, Observer {
-            val loginResult = it ?: return@Observer
+                    setResult(Activity.RESULT_OK)
 
-            loading.visibility = View.GONE
-            if (loginResult.error != null) {
-                showLoginFailed(loginResult.error)
-            }
-            if (loginResult.success != null) {
-                updateUiWithUser(loginResult.success)
-                userViewModel.saveLoggedInUser(loginResult.success)
+                    //Complete and destroy login activity once successful
+                    finish()
+                }
+            })
 
-                setResult(Activity.RESULT_OK)
-
-                //Complete and destroy login activity once successful
-                finish()
-            }
-        })
-
-        username.afterTextChanged {
-            loginViewModel.loginDataChanged(
-                username.text.toString(),
-                password.text.toString()
-            )
-        }
-
-        password.apply {
-            afterTextChanged {
+            username.afterTextChanged {
                 loginViewModel.loginDataChanged(
                     username.text.toString(),
                     password.text.toString()
                 )
             }
 
-            setOnEditorActionListener { _, actionId, _ ->
-                when (actionId) {
-                    EditorInfo.IME_ACTION_DONE ->
-                        loginViewModel.login(
-                            username.text.toString(),
-                            password.text.toString()
-                        )
+            password.apply {
+                afterTextChanged {
+                    loginViewModel.loginDataChanged(
+                        username.text.toString(),
+                        password.text.toString()
+                    )
                 }
-                false
+
+                setOnEditorActionListener { _, actionId, _ ->
+                    when (actionId) {
+                        EditorInfo.IME_ACTION_DONE ->
+                            loginViewModel.login(
+                                username.text.toString(),
+                                password.text.toString()
+                            )
+                    }
+                    false
+                }
+
+                login.setOnClickListener {
+                    loading.visibility = View.VISIBLE
+                    loginViewModel.login(username.text.toString(), password.text.toString())
+                }
             }
 
-            login.setOnClickListener {
-                loading.visibility = View.VISIBLE
-                loginViewModel.login(username.text.toString(), password.text.toString())
+            onBackPressedDispatcher.addCallback {
+                MLog.d(TAG, "Back Button Pressed")
             }
+
+            showLToast("Session Expired")
         }
 
-        onBackPressedDispatcher.addCallback {
-            MLog.d(TAG, "Back Button Pressed")
-        }
-
-        showLToast("Session Expired")
     }
 
 
