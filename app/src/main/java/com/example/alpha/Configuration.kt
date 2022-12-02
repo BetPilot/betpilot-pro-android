@@ -3,10 +3,7 @@ package com.example.alpha
 import com.example.alpha.helpers.decrypt1
 
 
-object UsbDebugging {
-    val ALLOW = BuildConfig.DEBUG
-    const val TIMER = 4000L
-}
+val ALLOW_USB_DEBUGGING = BuildConfig.DEBUG
 
 val ENABLE_LOGS = BuildConfig.DEBUG
 

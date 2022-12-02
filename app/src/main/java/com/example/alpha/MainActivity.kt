@@ -55,12 +55,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        ls {
-            delay(UsbDebugging.TIMER)
-            if (isDebuggingEnabled() && !UsbDebugging.ALLOW && userViewModel.currentLoggedInUser.value != null) {
-                showDeviceError("E4742") {
-                    prefs.onLogout()
-                }
+        if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING && userViewModel.currentLoggedInUser.value != null) {
+            showDeviceError("E4742") {
+                prefs.onLogout()
             }
         }
     }
