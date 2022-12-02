@@ -79,13 +79,15 @@ class InputFragment : Fragment() {
                     binding.apply {
                         etRoom.setText(roomResult.success.room)
 
-                        etUrls.setAdapter(
-                            ArrayAdapter(
-                                requireContext(),
-                                android.R.layout.simple_list_item_1,
-                                roomResult.success.sites.split(",")
+                        etUrls.apply {
+                            setAdapter(
+                                ArrayAdapter(
+                                    requireContext(),
+                                    android.R.layout.simple_list_item_1,
+                                    roomResult.success.sites.split(",")
+                                )
                             )
-                        )
+                        }
 
                     }
                 }
