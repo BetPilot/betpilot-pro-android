@@ -33,8 +33,6 @@ class InputFragment : Fragment() {
 
     private val userViewModel: UserViewModel by activityViewModels()
 
-    private var arrayAdapter: ArrayAdapter<String>? = null
-
     private val roomViewModel: RoomViewModel by activityViewModels()
 
     @Inject
@@ -47,17 +45,6 @@ class InputFragment : Fragment() {
     ): View {
         _binding = FragmentInputBinding.inflate(inflater, container, false)
 
-        val mutableList: MutableList<String> = MutableList(0) { "" }
-
-        binding.apply {
-            switchIsAdmin.isChecked = BuildConfig.IS_ADMIN
-            arrayAdapter = ArrayAdapter<String>(
-                requireContext(),
-                android.R.layout.simple_list_item_1,
-                mutableList
-            )
-        }
-
         return binding.root
     }
 
@@ -69,12 +56,14 @@ class InputFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.apply {
+            tvMode.text = if(BuildConfig.IS_ADMIN) "Admin Mode" else "Worker Mode"
+
             fab.setOnClickListener {
                 inputViewModel.let { vm ->
                     vm.setUrl(etUrls.input())
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
-                    vm.setIsAdmin(switchIsAdmin.isChecked)
+                    vm.setIsAdmin(BuildConfig.IS_ADMIN)
                 }
                 navAction(R.id.home_to_webview)
             }
@@ -89,17 +78,15 @@ class InputFragment : Fragment() {
                 if (roomResult.success != null) {
                     binding.apply {
                         etRoom.setText(roomResult.success.room)
-                        val sites = roomResult.success.sites.split(",")
-                        // create an array adapter and pass the required parameter
-                        // in our case pass the context, drop down layout , and array.
 
-                        etUrls.setAdapter(arrayAdapter!!)
+                        etUrls.setAdapter(
+                            ArrayAdapter(
+                                requireContext(),
+                                android.R.layout.simple_list_item_1,
+                                arrayOf(roomResult.success.sites.split(","))
+                            )
+                        )
 
-                        arrayAdapter!!.clear()
-
-                        arrayAdapter!!.addAll(sites)
-
-                        submit.isEnabled = true
                     }
                 }
             }
