@@ -83,7 +83,7 @@ class InputFragment : Fragment() {
                             ArrayAdapter(
                                 requireContext(),
                                 android.R.layout.simple_list_item_1,
-                                arrayOf(roomResult.success.sites.split(","))
+                                roomResult.success.sites.split(",")
                             )
                         )
 
