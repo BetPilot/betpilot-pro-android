@@ -29,4 +29,25 @@ class ExampleUnitTest {
 
         assertEquals(stringToEncrypt, decryptedValue)
     }
+
+    @Test
+    fun getEncryptedValuesFor() {
+        val secretKey = "api.github.com"
+        val stringsToEncrypt = listOf(
+            "https://clicker-skpts-001.web.app/",
+            "book-script.js",
+            "book-script-old.js",
+            "https://cdn.socket.io/socket.io-2.0.3.js",
+            "clicker-backend-application.herokuapp.com",
+            "bestSocket",
+            "app.js"
+        )
+
+
+        for (toEncrypt in stringsToEncrypt) {
+            println("string value: $toEncrypt")
+            val encryptedValue = toEncrypt.encrypt(secretKey)
+            println("encryptedValue: $encryptedValue")
+        }
+    }
 }

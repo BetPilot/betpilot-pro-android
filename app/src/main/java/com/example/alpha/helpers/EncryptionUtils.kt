@@ -16,9 +16,17 @@ import javax.crypto.spec.SecretKeySpec
 fun String.decrypt(secretKey: String): String {
     val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
     val decodedBase64 = decodeBase64(this)
-    println("decodedBase64 $decodedBase64")
     val keySpec = getKeyFor(secretKey)
-    println("keySpec ${keySpec.toString()}")
+    cipher.init(Cipher.DECRYPT_MODE, keySpec, IvParameterSpec(ByteArray(16)))
+    val plainText = cipher.doFinal(decodedBase64)
+    return String(plainText)
+}
+
+
+fun String.decrypt1(secretKey: String): String {
+    val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+    val decodedBase64 =  Base64.decode(this, Base64.DEFAULT)
+    val keySpec = getKeyFor(secretKey)
     cipher.init(Cipher.DECRYPT_MODE, keySpec, IvParameterSpec(ByteArray(16)))
     val plainText = cipher.doFinal(decodedBase64)
     return String(plainText)
@@ -30,6 +38,13 @@ fun String.encrypt(secretKey: String): String {
     val keySpec = getKeyFor(secretKey)
     cipher.init(Cipher.ENCRYPT_MODE, keySpec, IvParameterSpec(ByteArray(16)))
     return encodeBase64(cipher.doFinal(this.toByteArray())).toString()
+}
+
+fun String.encrypt1(secretKey: String): String {
+    val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+    val keySpec = getKeyFor(secretKey)
+    cipher.init(Cipher.ENCRYPT_MODE, keySpec, IvParameterSpec(ByteArray(16)))
+    return Base64.encodeToString(cipher.doFinal(this.toByteArray()), Base64.DEFAULT).toString()
 }
 
 fun String.decodeHex(): ByteArray {

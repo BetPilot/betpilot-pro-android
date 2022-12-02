@@ -4,7 +4,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.example.alpha.constant.FAIRBET7
+import com.example.alpha.constant.ValuesObj
 import com.example.alpha.helpers.*
 import java.io.ByteArrayInputStream
 
@@ -21,7 +21,7 @@ class MyWebViewClient(
         MLog.d(TAG, "onPageFinished: called")
         webViewViewModel?.addLogs("Loaded URL: $url")
         view?.apply {
-            injectJsFromUrl(FAIRBET7.SocketScript.ID, FAIRBET7.SocketScript.URL)
+            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
             val jsStrings = listOf(
                 "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
                 "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
@@ -32,7 +32,7 @@ class MyWebViewClient(
             )
             val jsStringData = jsStrings.joinToString(separator = " ")
 
-            injectJsFromUrl(FAIRBET7.BookScript.ID, FAIRBET7.BookScript.URL, jsStringData)
+            injectJsFromUrl(ValuesObj.BookScript.ID, ValuesObj.BookScript.URL, jsStringData)
         }
 
     }
@@ -46,7 +46,7 @@ class MyWebViewClient(
             "shouldInterceptRequest() called with: webView = $webView, webResourceRequest = ${webResourceRequest.url}"
         )
         webResourceRequest.url.toString().let { url ->
-            FAIRBET7.BLOCKED_URLS.find { url.contains(it, true) }?.let {
+            ValuesObj.BLOCKED_URLS.find { url.contains(it, true) }?.let {
                 return WebResourceResponse(
                     "text/javascript",
                     "UTF-8",
