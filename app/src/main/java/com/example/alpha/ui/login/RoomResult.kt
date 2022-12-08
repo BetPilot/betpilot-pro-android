@@ -5,5 +5,5 @@ package com.example.alpha.ui.login
  */
 data class RoomResult(
     val success: RoomView? = null,
-    val error: Int? = null
+    val error: String? = null
 )

@@ -13,6 +13,7 @@ import com.example.alpha.R
 import com.example.alpha.databinding.FragmentInputBinding
 import com.example.alpha.helpers.input
 import com.example.alpha.helpers.navAction
+import com.example.alpha.helpers.showLToast
 import com.example.alpha.helpers.watchLiveData
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
@@ -80,16 +81,22 @@ class InputFragment : Fragment() {
                         etRoom.setText(roomResult.success.room)
 
                         etUrls.apply {
-                            setAdapter(
-                                ArrayAdapter(
-                                    requireContext(),
-                                    android.R.layout.simple_list_item_1,
-                                    roomResult.success.sites.split(",")
+                            roomResult.success.sites.split(",").let { urls ->
+                                setAdapter(
+                                    ArrayAdapter(
+                                        requireContext(),
+                                        android.R.layout.simple_list_item_1,
+                                        urls
+                                    )
                                 )
-                            )
+                                setText(urls[0], false)
+                            }
                         }
 
                     }
+                }
+                if (roomResult.error != null) {
+                    showLToast(roomResult.error)
                 }
             }
 

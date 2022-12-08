@@ -1,5 +1,6 @@
 package com.example.alpha.ui.login
 
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -21,15 +22,15 @@ class RoomViewModel @Inject constructor(private val roomRepository: RoomReposito
 
     fun getRoom(token: String) {
         viewModelScope.launch {
-            // can be launched in a separate asynchronous job
-            val result = roomRepository.getRoom(token)
 
-            if (result is Result.Success) {
-                _roomResult.postValue(RoomResult(success = result.data.toRoomView()))
-            } else {
-                _roomResult.postValue(RoomResult(error = R.string.failure))
+            when (val result = roomRepository.getRoom(token)) {
+                is Result.Success -> {
+                    _roomResult.postValue(RoomResult(success = result.data.toRoomView()))
+                }
+                is Result.Error -> {
+                    _roomResult.postValue(RoomResult(error = result.exception.message))
+                }
             }
         }
-
     }
 }

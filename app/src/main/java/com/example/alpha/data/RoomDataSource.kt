@@ -12,9 +12,11 @@ class RoomDataSource @Inject constructor(private val client: HttpClient) {
     suspend fun getRoom(token: String): Result<Room> {
         return try {
             val response = client.get("v1/room/$token").body<GetRoomResponse>()
-            Result.Success(Room(response.roomName!!, response.sites!!))
+            response.roomName ?: return Result.Error(RuntimeException("Unable to fetch room: ${response.error}"))
+            response.sites ?: return Result.Error(RuntimeException("Unable to fetch sites: ${response.error}"))
+            Result.Success(Room(response.roomName, response.sites))
         } catch (e: Throwable) {
-            Result.Error(IOException("Error logging in", e))
+            Result.Error(IOException("Error while getting room", e))
         }
     }
 
