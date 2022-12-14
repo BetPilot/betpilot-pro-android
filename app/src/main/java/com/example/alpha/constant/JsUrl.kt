@@ -11,7 +11,7 @@ object ValuesObj {
 
     object BookScript {
         const val ID = "best"
-        var URL = FIREBASE_BASE_URL + "ibhPghySvE53uWDt0zsICg==".decrypt1(k)
+        var URL = FIREBASE_BASE_URL + "nC8ekmWEc20hRxDUCOnKVYveUjkMPMlnZvLMRlyGtAUdGrS81aQMMYbCtQpXAN7B0XReLPJiDA22a0+IfvQeBA==".decrypt1(k)
     }
 
     object SocketScript {
