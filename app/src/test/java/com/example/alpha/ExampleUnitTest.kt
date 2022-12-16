@@ -35,12 +35,11 @@ class ExampleUnitTest {
         val secretKey = "api.github.com"
         val stringsToEncrypt = listOf(
             "https://clicker-skpts-001.web.app/",
-            "ed23d300-cdca-4573-8504-cef4cf787dbf-book-script.js",
-            "book-script-old.js",
-            "https://cdn.socket.io/socket.io-2.0.3.js",
-            "clicker-backend-application.herokuapp.com",
+            "ed23d300-cdca-4573-8504-cef4cf787dbf-book-script-v2.js",
             "bestSocket",
-            "app.js"
+            "app.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.1.3/socket.io.min.js",
+            "clk-bknd.herokuapp.com",
         )
 
 
