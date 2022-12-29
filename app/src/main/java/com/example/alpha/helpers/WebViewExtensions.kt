@@ -43,9 +43,6 @@ fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
     loadUrl(
         """
         javascript:(function h$id() {
-                if(document.getElementById("$id").src === "$url") {
-                    return;
-                }
 
                 const script = document.createElement('script');
                 $jsStrings
@@ -53,8 +50,10 @@ fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
                 script.src = src;
                 script.id = "$id";
                 let intervalId = setInterval(() => {
-                    if (document.head) {
+                    if (document.head && !document.getElementById("$id")) {
                         document.head.appendChild(script);
+                        clearInterval(intervalId);
+                    } else if (document.getElementById("$id")) {
                         clearInterval(intervalId);
                     } else {
                         console.log("head is undefined");
