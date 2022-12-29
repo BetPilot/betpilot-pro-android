@@ -43,6 +43,10 @@ fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
     loadUrl(
         """
         javascript:(function h$id() {
+                if(document.getElementById("$id").src === "$url") {
+                    return;
+                }
+
                 const script = document.createElement('script');
                 $jsStrings
                 var src = "$url";
