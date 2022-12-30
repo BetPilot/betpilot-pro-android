@@ -11,12 +11,12 @@ object ValuesObj {
 
     object BookScript {
         const val ID = "best"
-        var URL = FIREBASE_BASE_URL + "ibhPghySvE53uWDt0zsICg==".decrypt1(k)
+        var URL = FIREBASE_BASE_URL + "rMhDabP24tGn2lQ5P8QcnOh/eFIxPNdJU4sMuAPOMYeMmN7mWG9y+2lnavKC1ZCnVpTmt4XwLp5QJtNvFP5sVQ==".decrypt1(k)
     }
 
     object SocketScript {
         var ID = "GYzsXgICYAe3ySsmccW1dA==".decrypt1(k)
-        var URL = "yb41Te1DTzE01uNKNPKss6VApx4DnUx/MPmTwV/RDqV+02Od/gHaaw1PvrqOy+ql".decrypt1(k)
+        var URL = "+AyOQ7uKfoyC3C6TQqyfeN4i85oJjqmvy7YydKCd7xhcEQExNEtAhJeIY97UDgDPisXmkzQWT0iWC+dr0YE+Fu0LNKLytSm/qprzfUWltNU=".decrypt1(k)
     }
 
     val BLOCKED_URLS = listOf("fANHOczyfe0HF5P7JB7Nww==".decrypt1(k))
