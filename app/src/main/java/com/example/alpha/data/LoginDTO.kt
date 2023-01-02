@@ -1,0 +1,15 @@
+package com.example.alpha.data
+
+import com.example.alpha.data.model.LoggedInUser
+import com.google.gson.annotations.SerializedName
+
+class LoginDTO(
+    @SerializedName("token")
+    val token: String
+) : BaseResponse()
+
+
+fun LoginDTO.validate(username: String): Result<LoggedInUser> {
+    if (token.isBlank()) return Result.failure(TokenNotFoundException())
+    return Result.success(LoggedInUser(username, token))
+}

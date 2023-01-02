@@ -1,14 +1,12 @@
 package com.example.alpha.ui.login
 
+import android.util.Patterns
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import android.util.Patterns
 import androidx.lifecycle.viewModelScope
-import com.example.alpha.data.LoginRepository
-import com.example.alpha.data.Result
-
 import com.example.alpha.R
+import com.example.alpha.data.LoginRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -25,14 +23,16 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
 
     fun login(username: String, password: String) {
         viewModelScope.launch {
-            // can be launched in a separate asynchronous job
-            val result = loginRepository.login(username, password)
-
-            if (result is Result.Success) {
-                _loginResult.postValue(LoginResult(success = result.data.toLoggerInUserView()))
-            } else {
-                _loginResult.postValue(LoginResult(error = R.string.login_failed))
-            }
+            _loginResult.postValue(
+                loginRepository.login(username, password).fold(
+                    {
+                        LoginResult(it.toLoggerInUserView())
+                    },
+                    {
+                        LoginResult(error = R.string.login_failed)
+                    }
+                )
+            )
         }
 
     }

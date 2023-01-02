@@ -28,14 +28,14 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            app:prefixText="https://"
             android:paddingVertical="@dimen/input_fragment_inputs_spacing">
 
             <AutoCompleteTextView
                 android:id="@+id/et_urls"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:hint="Website"
-                android:inputType="none" />
+                android:hint="Website" />
 
         </com.google.android.material.textfield.TextInputLayout>
 

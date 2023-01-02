@@ -132,6 +132,7 @@ class WebViewFragment : Fragment() {
         isAdmin = inputViewModel.isAdmin.value!!,
         token = userViewModel.currentLoggedInUser.value!!.token,
         socketUser = userViewModel.currentLoggedInUser.value!!.id,
+        allowedSites = emptyList(),
         room = roomViewModel.roomResult.value!!.success!!.room
     )
 }

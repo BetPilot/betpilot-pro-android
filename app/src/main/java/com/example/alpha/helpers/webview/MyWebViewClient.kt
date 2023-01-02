@@ -29,7 +29,7 @@ class MyWebViewClient(
                 "var token = \"${input.token}\"; window.token = token;",
                 "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
                 "var roomName = \"${input.room}\"; window.roomName = roomName;",
-                "var allowedsites = \"${input.allowedsites}\"; window.allowedsites = allowedsites;"
+                "var allowedsites = \"${input.allowedSites}\"; window.allowedsites = allowedsites;"
             )
             val jsStringData = jsStrings.joinToString(separator = " ")
 
@@ -74,5 +74,5 @@ data class Input(
     val token: String,
     val socketUser: String,
     val room: String,
-    val allowedsites: String
+    val allowedSites: List<String>
 )

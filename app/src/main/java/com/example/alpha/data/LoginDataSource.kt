@@ -1,5 +1,6 @@
 package com.example.alpha.data
 
+import arrow.core.valid
 import com.example.alpha.data.model.LoggedInUser
 import io.ktor.client.*
 import io.ktor.client.call.*
@@ -13,14 +14,14 @@ import javax.inject.Inject
 class LoginDataSource @Inject constructor(private val client: HttpClient) {
 
     suspend fun login(username: String, password: String): Result<LoggedInUser> {
-        return try {
-            val response = client.post("v1/user/login"){
+        val loginDTO = try {
+            client.post("v1/user/login") {
                 setBody(LoginPayload(username, password))
-            }.body<LoginResponse>()
-            Result.Success(LoggedInUser(username, response.token!!))
-        } catch (e: Throwable) {
-            Result.Error(IOException("Error logging in", e))
+            }.body<LoginDTO>()
+        } catch (e: Exception) {
+            return Result.failure(e)
         }
+        return loginDTO.validate(username)
     }
 
     fun logout() {

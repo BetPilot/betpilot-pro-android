@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import com.example.alpha.BuildConfig
 import com.example.alpha.R
 import com.example.alpha.databinding.FragmentInputBinding
 import com.example.alpha.helpers.input
@@ -18,7 +17,6 @@ import com.example.alpha.helpers.watchLiveData
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
 import com.example.alpha.ui.login.onLogout
-import com.example.alpha.ui.login.removeLoggedInUserView
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -57,14 +55,15 @@ class InputFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.apply {
-            tvMode.text = if(BuildConfig.IS_ADMIN) "Admin Mode" else "Worker Mode"
 
             fab.setOnClickListener {
                 inputViewModel.let { vm ->
+                    val isAdmin = roomViewModel.roomResult.value!!.success?.isAdmin == true
+
                     vm.setUrl(etUrls.input())
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
-                    vm.setIsAdmin(BuildConfig.IS_ADMIN)
+                    vm.setIsAdmin(isAdmin)
                 }
                 navAction(R.id.home_to_webview)
             }
@@ -81,7 +80,7 @@ class InputFragment : Fragment() {
                         etRoom.setText(roomResult.success.room)
 
                         etUrls.apply {
-                            roomResult.success.sites.split(",").let { urls ->
+                            roomResult.success.sites.let { urls ->
                                 setAdapter(
                                     ArrayAdapter(
                                         requireContext(),
@@ -92,6 +91,9 @@ class InputFragment : Fragment() {
                                 setText(urls[0], false)
                             }
                         }
+
+
+                        tvMode.text = if(roomResult.success.isAdmin) "Admin Mode" else "Worker Mode"
 
                     }
                 }

@@ -1,14 +1,11 @@
 package com.example.alpha.ui.login
 
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.alpha.data.Result
-
-import com.example.alpha.R
 import com.example.alpha.data.RoomRepository
+import com.example.alpha.data.uiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -23,14 +20,17 @@ class RoomViewModel @Inject constructor(private val roomRepository: RoomReposito
     fun getRoom(token: String) {
         viewModelScope.launch {
 
-            when (val result = roomRepository.getRoom(token)) {
-                is Result.Success -> {
-                    _roomResult.postValue(RoomResult(success = result.data.toRoomView()))
-                }
-                is Result.Error -> {
-                    _roomResult.postValue(RoomResult(error = result.exception.message))
-                }
-            }
+            _roomResult.postValue(
+                roomRepository.getRoom(token).fold(
+                    {
+                        RoomResult(it.toRoomUI())
+                    },
+                    {
+                        RoomResult(error = it.uiMessage())
+                    }
+                )
+            )
+
         }
     }
 }
