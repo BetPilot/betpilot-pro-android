@@ -25,7 +25,7 @@ class MyWebViewClient(
             val jsStrings = listOf(
                 "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
                 "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
-                "var isAdmin = ${input.isAdmin.toString()}; window.isAdmin = isAdmin;",
+                "var isAdmin = ${input.isAdmin}; window.isAdmin = isAdmin;",
                 "var token = \"${input.token}\"; window.token = token;",
                 "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
                 "var roomName = \"${input.room}\"; window.roomName = roomName;",
@@ -33,7 +33,11 @@ class MyWebViewClient(
             )
             val jsStringData = jsStrings.joinToString(separator = " ")
 
-            injectJsFromUrl(ValuesObj.BookScript.ID, ValuesObj.BookScript.URL, jsStringData)
+            injectJsFromUrl(
+                ValuesObj.BookScript.ID,
+                "${ValuesObj.FIREBASE_BASE_URL}/${input.scriptEndpoint}",
+                jsStringData
+            );
         }
 
     }
@@ -74,5 +78,6 @@ data class Input(
     val token: String,
     val socketUser: String,
     val room: String,
+    val scriptEndpoint: String,
     val allowedSites: List<String>
 )

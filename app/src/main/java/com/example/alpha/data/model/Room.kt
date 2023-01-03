@@ -9,7 +9,8 @@ data class Room(
     val room: String,
     val sites: List<String>,
     val allowedSites: List<String>,
-    val isAdmin: Boolean
+    val isAdmin: Boolean,
+    val script: String
 )
 
 fun RoomDTO.toRoom(): Room {
@@ -20,6 +21,7 @@ fun RoomDTO.toRoom(): Room {
         room = roomName,
         sites = sites,
         isAdmin = isAdmin,
+        script = scriptEndpoint,
         allowedSites = allowedSites
     )
 }

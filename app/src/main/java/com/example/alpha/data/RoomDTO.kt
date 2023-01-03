@@ -16,10 +16,14 @@ class RoomDTO(
 
     @SerializedName("isAdmin")
     val isAdmin: Boolean,
+
+    @SerializedName("scripturl")
+    val scriptEndpoint: String,
 ) : BaseResponse()
 
 fun RoomDTO.validate(): Result<Room> {
-    if(roomName.isBlank()) return Result.failure(RoomNameNotFoundException())
+    if (roomName.isBlank()) return Result.failure(RoomNameNotFoundException())
+    if (scriptEndpoint.isBlank()) return Result.failure(ScriptNotFoundException())
 //    sites.split(",")
 //    allowedSites.split(",")
 
