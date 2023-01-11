@@ -25,7 +25,7 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.example.alpha"
+        applicationId "Chrome"
         minSdk 21
         targetSdk 33
         versionCode 1
