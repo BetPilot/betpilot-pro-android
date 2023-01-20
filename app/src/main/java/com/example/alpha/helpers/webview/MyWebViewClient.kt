@@ -51,13 +51,13 @@ class MyWebViewClient(
             "shouldInterceptRequest() called with: webView = $webView, webResourceRequest = ${webResourceRequest.url}"
         )
         webResourceRequest.url.toString().let { url ->
-            ValuesObj.BLOCKED_URLS.find { url.contains(it, true) }?.let {
-                return WebResourceResponse(
-                    "text/javascript",
-                    "UTF-8",
-                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
-                )
-            }
+//            ValuesObj.BLOCKED_URLS.find { url.contains(it, true) }?.let {
+//                return WebResourceResponse(
+//                    "text/javascript",
+//                    "UTF-8",
+//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+//                )
+//            }
         }
         return super.shouldInterceptRequest(webView, webResourceRequest)
     }
