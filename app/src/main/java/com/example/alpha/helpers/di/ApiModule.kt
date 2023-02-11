@@ -89,8 +89,11 @@ object ApiModule {
         }
 
         install(DefaultRequest) {
-            host = Backend.URL
-            port = Backend.PORT
+            url {
+                protocol = URLProtocol.HTTPS
+                host = Backend.URL
+                port = Backend.PORT
+            }
             contentType(ContentType.Application.Json)
         }
     }
