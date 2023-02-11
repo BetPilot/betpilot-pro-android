@@ -11,7 +11,7 @@ val ENABLE_API_LOGS = BuildConfig.DEBUG
 
 object Backend {
     const val k = "api.github.com"
-    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)
+    var URL = "0BfafLI/lqMWl+ZnprdnxrauSwhQBa0nsVOxDybHUa8=".decrypt1(k)
     const val PORT = 80
     const val TIME_OUT = 60_000
 }
