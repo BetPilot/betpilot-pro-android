@@ -40,7 +40,7 @@ class ExampleUnitTest {
             "app.js",
             "https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.1.3/socket.io.min.js",
             "clk-baknd.herokuapp.com",
-            "https://clk-baknd.onrender.com",
+            "clk-baknd.onrender.com",
         )
 
 
