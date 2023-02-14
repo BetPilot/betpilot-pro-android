@@ -14,9 +14,12 @@ import com.example.alpha.helpers.input
 import com.example.alpha.helpers.navAction
 import com.example.alpha.helpers.showLToast
 import com.example.alpha.helpers.watchLiveData
+import com.example.alpha.managers.AppManager
+import com.example.alpha.managers.PreferenceManager
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
 import com.example.alpha.ui.login.onLogout
+import com.example.alpha.utils.enums.LogoutReason.USER_REQUESTED
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -36,6 +39,9 @@ class InputFragment : Fragment() {
 
     @Inject
     lateinit var prefs: SharedPreferences
+
+    @Inject lateinit var appManager: AppManager
+    @Inject lateinit var prefsManager: PreferenceManager
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,7 +75,11 @@ class InputFragment : Fragment() {
             }
 
             fabLogout.setOnClickListener {
+                if (!prefsManager.isFirstTime()) {
+                    showLToast("Session Expired")
+                }
                 prefs.onLogout()
+                appManager.onLogout(USER_REQUESTED)
             }
 
             watchLiveData(roomViewModel.roomResult) {

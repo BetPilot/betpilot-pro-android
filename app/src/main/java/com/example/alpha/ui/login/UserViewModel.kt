@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-
 import com.example.alpha.ui.login.SharedPreferencesConstants.LOGGED_IN_USER
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -53,7 +52,6 @@ fun <T> SharedPreferences.getObject(key: String?, cl: Class<T>) = key?.let {
     }
 }
 
-fun SharedPreferences.clearAll() = edit().clear().apply()
 
 fun SharedPreferences.getLoggedInUserView() =
     getObject(LOGGED_IN_USER, LoggedInUserView::class.java)

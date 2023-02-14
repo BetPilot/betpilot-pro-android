@@ -3,6 +3,7 @@ package com.example.alpha.helpers
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.widget.Toast
@@ -37,8 +38,8 @@ fun Context.showError(errorCode: String, message: String, block: () -> Unit) =
 fun Context.showDeviceError(errorCode: String, block: () -> Unit) =
     showError(errorCode, "Device Verification Failed", block)
 
-fun <T> Context.openScreen(java: Class<T>) =
-    openScreen(Intent(this, java))
+fun <T> Context.openScreen(java: Class<T>, extras: Bundle? = null) =
+    openScreen(Intent(this, java).apply { extras?.let { putExtras(it) } })
 
 fun Context.openScreen(intent: Intent) =
     this.startActivity(intent)

@@ -1,0 +1,43 @@
+@file:Suppress("unused")
+
+package com.example.alpha.managers
+
+import android.content.SharedPreferences
+import android.util.Log
+import com.example.alpha.managers.PreferenceManager.Companion.Keys.FIRST_TIME
+import com.example.alpha.utils.clearAll
+import com.example.alpha.utils.enums.LogoutReason
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class PreferenceManager @Inject constructor(
+    val sharedPreferences: SharedPreferences
+) {
+
+    private val editor: SharedPreferences.Editor = sharedPreferences.edit()
+
+    companion object {
+        private const val TAG = "PreferenceManager"
+        const val FILE_NAME = "preferences"
+
+        object Keys {
+            const val FIRST_TIME = "ft"
+        }
+
+    }
+
+    fun isFirstTime() = run {
+        sharedPreferences.getBoolean(FIRST_TIME, true)
+    }
+
+    fun hasSeenFirstTimeJourney() = run {
+        editor.putBoolean(FIRST_TIME, false).apply()
+    }
+
+    fun onLogout(reason: LogoutReason) {
+        Log.d(TAG, "onLogout() called")
+        sharedPreferences.clearAll()
+    }
+}
+

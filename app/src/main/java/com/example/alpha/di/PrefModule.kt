@@ -1,9 +1,10 @@
 @file:Suppress("unused")
 
-package com.example.alpha.helpers.di
+package com.example.alpha.di
 
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
+import com.example.alpha.managers.PreferenceManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,5 +19,5 @@ object PrefModule {
     @Singleton
     @Provides
     fun provideSharedPreferences(@ApplicationContext appContext: Context) =
-        appContext.getSharedPreferences("Prefs", MODE_PRIVATE)!!
+        appContext.getSharedPreferences(PreferenceManager.FILE_NAME, MODE_PRIVATE)!!
 }
