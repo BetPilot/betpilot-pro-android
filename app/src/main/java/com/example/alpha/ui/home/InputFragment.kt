@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
@@ -20,6 +21,7 @@ import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
 import com.example.alpha.ui.login.onLogout
 import com.example.alpha.helpers.enums.LogoutReason.USER_REQUESTED
+import com.example.alpha.helpers.utils.versionText
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -61,6 +63,11 @@ class InputFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.apply {
+
+            tvUser.setOnLongClickListener {
+                showLToast(versionText)
+                true
+            }
 
             fab.setOnClickListener {
                 inputViewModel.let { vm ->
