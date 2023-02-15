@@ -1,5 +1,7 @@
 package com.example.alpha.ui.webview
 
+import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,6 +11,7 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.addCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -17,11 +20,13 @@ import com.example.alpha.databinding.FragmentDashboardBinding
 import com.example.alpha.helpers.MLog
 import com.example.alpha.helpers.navActionUp
 import com.example.alpha.helpers.showSToast
+import com.example.alpha.helpers.utils.showAlertDialog
 import com.example.alpha.helpers.watchLiveData
 import com.example.alpha.helpers.webview.*
 import com.example.alpha.ui.home.InputViewModel
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -102,24 +107,22 @@ class WebViewFragment : Fragment() {
         }
 
         requireActivity().onBackPressedDispatcher.addCallback {
-            if (isBackPressed) {
-                toast?.cancel()
-                navActionUp()
-            } else {
-                toast = showSToast("Press back again to exit.")
-                isBackPressed = true
-            }
-            lifecycleScope.launch {
-                delay(3000)
-                if (isActive)
-                    isBackPressed = false
-            }
+            showExitConfirmationDialog()
         }
 
 
     }
 
-    private var toast: Toast? = null
+    private fun showExitConfirmationDialog() {
+        requireContext().showAlertDialog(
+            title = "Are you sure?",
+            positiveButton = "Exit",
+            positiveButtonClickListener = { _: DialogInterface, _: Int -> navActionUp() },
+            negativeButton = "Cancel",
+            negativeButtonClickListener = { dialog: DialogInterface, _: Int -> dialog.dismiss() },
+        )
+    }
+
 
     private fun createInput(
         inputViewModel: InputViewModel,

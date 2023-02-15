@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
@@ -16,21 +17,28 @@ import androidx.activity.viewModels
 import com.example.alpha.databinding.ActivityLoginBinding
 
 import com.example.alpha.helpers.MLog
+import com.example.alpha.helpers.ls
 import com.example.alpha.helpers.showLToast
+import com.example.alpha.managers.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "LoginActivity"
+        const val PARAM_REASON = "pr"
     }
 
     private val loginViewModel: LoginViewModel by viewModels()
     private val userViewModel: UserViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
+    @Inject lateinit var prefsManager: PreferenceManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        Log.d(TAG, "onCreate() called with: savedInstanceState = $savedInstanceState")
         super.onCreate(savedInstanceState)
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
@@ -63,6 +71,7 @@ class LoginActivity : AppCompatActivity() {
                     showLoginFailed(loginResult.error)
                 }
                 if (loginResult.success != null) {
+                    prefsManager.hasSeenFirstTimeJourney()
                     userViewModel.saveLoggedInUser(loginResult.success)
 
                     setResult(Activity.RESULT_OK)
@@ -108,7 +117,6 @@ class LoginActivity : AppCompatActivity() {
                 MLog.d(TAG, "Back Button Pressed")
             }
 
-            showLToast("Session Expired")
         }
 
     }

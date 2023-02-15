@@ -11,6 +11,8 @@ import com.example.alpha.helpers.*
 import com.example.alpha.ui.login.LoginActivity
 import com.example.alpha.ui.login.UserViewModel
 import com.example.alpha.ui.login.onLogout
+import com.example.alpha.helpers.enums.LoginReason
+import com.example.alpha.helpers.enums.LogoutReason
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay

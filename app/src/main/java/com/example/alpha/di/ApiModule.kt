@@ -1,4 +1,4 @@
-package com.example.alpha.helpers.di
+package com.example.alpha.di
 
 import android.content.SharedPreferences
 import com.example.alpha.Backend
