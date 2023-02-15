@@ -1,6 +1,6 @@
 package com.example.alpha.managers
 
-import com.example.alpha.utils.enums.LogoutReason
+import com.example.alpha.helpers.enums.LogoutReason
 import javax.inject.Inject
 import javax.inject.Singleton
 

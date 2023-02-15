@@ -1,4 +1,4 @@
-package com.example.alpha.utils
+package com.example.alpha.helpers.utils
 
 import android.content.SharedPreferences
 

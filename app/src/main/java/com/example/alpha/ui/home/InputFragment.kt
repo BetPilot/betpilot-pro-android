@@ -19,7 +19,7 @@ import com.example.alpha.managers.PreferenceManager
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
 import com.example.alpha.ui.login.onLogout
-import com.example.alpha.utils.enums.LogoutReason.USER_REQUESTED
+import com.example.alpha.helpers.enums.LogoutReason.USER_REQUESTED
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
