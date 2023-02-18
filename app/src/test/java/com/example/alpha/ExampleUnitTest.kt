@@ -3,6 +3,7 @@ package com.example.alpha
 import com.example.alpha.helpers.decodeHex
 import com.example.alpha.helpers.decrypt
 import com.example.alpha.helpers.encrypt
+import com.example.alpha.helpers.parseIgnorePatterns
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -49,5 +50,47 @@ class ExampleUnitTest {
             val encryptedValue = toEncrypt.encrypt(secretKey)
             println("encryptedValue: $encryptedValue")
         }
+    }
+
+    @Test
+    fun testEmptySplitting() {
+        val testString = ""
+
+        val splitted = parseIgnorePatterns(testString)
+
+        val expected: List<String> = listOf()
+        assertEquals(expected, splitted)
+
+    }
+
+    @Test
+    fun testEmptyStringWithSpacesSplitting() {
+        val testString = "    "
+
+        val splitted = parseIgnorePatterns(testString)
+
+        val expected: List<String> = listOf()
+        assertEquals(expected, splitted)
+    }
+
+    @Test
+    fun testEmptyStringWithSpacesAndCommaSplitting() {
+        val testString = " ,   "
+
+        val splitted = parseIgnorePatterns(testString)
+
+        val expected: List<String> = listOf()
+        assertEquals(expected, splitted)
+
+    }
+
+    @Test
+    fun testValidPatternWithSpacesAndCommaSplitting() {
+        val testString = "  ,app.js  , abc.js  "
+
+        val splitted = parseIgnorePatterns(testString)
+
+        val expected: List<String> = listOf("app.js", "abc.js")
+        assertEquals(expected, splitted)
     }
 }

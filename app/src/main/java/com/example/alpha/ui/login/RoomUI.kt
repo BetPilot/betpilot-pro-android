@@ -9,6 +9,7 @@ data class RoomUI(
     val room: String,
     val sites: List<String>,
     val allowedSites: List<String>,
+    val ignorePatterns: List<String>,
     val scriptEndpoint: String,
     val isAdmin: Boolean
 )
@@ -17,6 +18,7 @@ fun Room.toRoomUI() = RoomUI(
     room = room,
     sites = sites,
     allowedSites = allowedSites,
+    ignorePatterns = ignorePatterns,
     scriptEndpoint = script,
     isAdmin = isAdmin
 )

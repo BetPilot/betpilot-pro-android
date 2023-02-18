@@ -136,6 +136,7 @@ class WebViewFragment : Fragment() {
         token = userViewModel.currentLoggedInUser.value!!.token,
         socketUser = userViewModel.currentLoggedInUser.value!!.id,
         allowedSites = roomViewModel.roomResult.value!!.success!!.allowedSites,
+        ignorePatterns = roomViewModel.roomResult.value!!.success!!.ignorePatterns,
         scriptEndpoint = roomViewModel.roomResult.value!!.success!!.scriptEndpoint,
         room = roomViewModel.roomResult.value!!.success!!.room
     )

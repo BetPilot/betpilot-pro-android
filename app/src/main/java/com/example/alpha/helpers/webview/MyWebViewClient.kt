@@ -50,14 +50,19 @@ class MyWebViewClient(
             TAG,
             "shouldInterceptRequest() called with: webView = $webView, webResourceRequest = ${webResourceRequest.url}"
         )
+
+        val blockedUrls: List<String> = listOf("RANDOM_VALUE_TO_DISABLE_THIS")
+
+        val finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
+
         webResourceRequest.url.toString().let { url ->
-//            ValuesObj.BLOCKED_URLS.find { url.contains(it, true) }?.let {
-//                return WebResourceResponse(
-//                    "text/javascript",
-//                    "UTF-8",
-//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
-//                )
-//            }
+            finalBlockingUrls.find { url.contains(it, true) }?.let {
+                return WebResourceResponse(
+                    "text/javascript",
+                    "UTF-8",
+                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+                )
+            }
         }
         return super.shouldInterceptRequest(webView, webResourceRequest)
     }
@@ -79,5 +84,6 @@ data class Input(
     val socketUser: String,
     val room: String,
     val scriptEndpoint: String,
-    val allowedSites: List<String>
+    val allowedSites: List<String>,
+    val ignorePatterns: List<String>
 )

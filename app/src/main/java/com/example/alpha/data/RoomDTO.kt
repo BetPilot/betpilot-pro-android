@@ -19,13 +19,15 @@ class RoomDTO(
 
     @SerializedName("scripturl")
     val scriptEndpoint: String,
+
+    @SerializedName("ignorePatterns")
+    val IgnorePatterns: String,
+
 ) : BaseResponse()
 
 fun RoomDTO.validate(): Result<Room> {
     if (roomName.isBlank()) return Result.failure(RoomNameNotFoundException())
     if (scriptEndpoint.isBlank()) return Result.failure(ScriptNotFoundException())
-//    sites.split(",")
-//    allowedSites.split(",")
 
     return Result.success(toRoom())
 }

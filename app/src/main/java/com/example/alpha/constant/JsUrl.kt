@@ -24,6 +24,4 @@ object ValuesObj {
                 .decrypt1(k)
     }
 
-    val BLOCKED_URLS = listOf("RANDOM_VALUE_TO_DISABLE_THIS")
-
 }
