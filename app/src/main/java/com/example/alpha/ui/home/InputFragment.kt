@@ -21,6 +21,7 @@ import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
 import com.example.alpha.ui.login.onLogout
 import com.example.alpha.helpers.enums.LogoutReason.USER_REQUESTED
+import com.example.alpha.helpers.utils.toastOnLongPress
 import com.example.alpha.helpers.utils.versionText
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -64,10 +65,7 @@ class InputFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.apply {
 
-            tvUser.setOnLongClickListener {
-                showLToast(versionText)
-                true
-            }
+            tvUser.toastOnLongPress(versionText)
 
             fab.setOnClickListener {
                 inputViewModel.let { vm ->
