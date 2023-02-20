@@ -84,7 +84,7 @@ class InputFragment : Fragment() {
                     showLToast("Session Expired")
                 }
                 prefs.onLogout()
-                appManager.onLogout(USER_REQUESTED)
+                appManager.onLogout()
             }
 
             watchLiveData(roomViewModel.roomResult) {

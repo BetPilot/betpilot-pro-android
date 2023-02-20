@@ -1,6 +1,7 @@
 package com.example.alpha.managers
 
 import com.example.alpha.helpers.enums.LogoutReason
+import com.example.alpha.helpers.enums.LogoutReason.USER_REQUESTED
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -10,7 +11,7 @@ class AppManager @Inject constructor(
 ){
 
 
-    fun onLogout(reason: LogoutReason) = run {
+    fun onLogout(reason: LogoutReason = USER_REQUESTED) = run {
         preferenceManager.onLogout(reason)
     }
 }

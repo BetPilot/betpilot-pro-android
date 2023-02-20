@@ -3,7 +3,9 @@ package com.example.alpha.di
 import android.content.SharedPreferences
 import com.example.alpha.Backend
 import com.example.alpha.ENABLE_API_LOGS
-import com.example.alpha.api.ApiResponseCodes
+import com.example.alpha.api.ApiResponseCodes.FORBIDDEN
+import com.example.alpha.api.ApiResponseCodes.UNAUTHORIZED
+import com.example.alpha.api.getApiResponseCode
 import com.example.alpha.api.toApiResponseCode
 import com.example.alpha.data.LoginDataSource
 import com.example.alpha.data.LoginRepository
@@ -78,12 +80,10 @@ object ApiModule {
         }
 
         install(ResponseObserver) {
-            onResponse { response ->
-                response.status.value.let {
-                    when (it.toApiResponseCode()) {
-                        ApiResponseCodes.FORBIDDEN -> onTokenExpired(prefs)
-                        else -> {}
-                    }
+            onResponse {
+                when (it.getApiResponseCode()) {
+                    FORBIDDEN, UNAUTHORIZED -> onTokenExpired(prefs)
+                    else -> {}
                 }
             }
         }

@@ -1,5 +1,8 @@
 package com.example.alpha.api
 
+import io.ktor.client.statement.*
+import io.ktor.http.*
+
 enum class ApiResponseCodes(val code: Int) {
 
     UNKNOWN(-1),
@@ -30,6 +33,10 @@ enum class ApiResponseCodes(val code: Int) {
 
 }
 
-fun Int.toApiResponseCode(): ApiResponseCodes {
-    return ApiResponseCodes.values().find { it.code == this } ?: ApiResponseCodes.UNKNOWN
-}
+fun Int.toApiResponseCode() =
+    ApiResponseCodes.values().find { it.code == this } ?: ApiResponseCodes.UNKNOWN
+
+
+fun HttpStatusCode.toApiResponseCode() = value.toApiResponseCode()
+
+fun HttpResponse.getApiResponseCode() = status.toApiResponseCode()
