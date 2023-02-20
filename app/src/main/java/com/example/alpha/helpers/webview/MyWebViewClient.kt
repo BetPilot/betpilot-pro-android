@@ -1,5 +1,6 @@
 package com.example.alpha.helpers.webview
 
+import android.util.Log
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -13,6 +14,11 @@ class MyWebViewClient(
     private val input: Input,
     private val webViewViewModel: TracerViewModel?
 ) : WebViewClient() {
+
+    init {
+        MLog.d(TAG, "input received: $input")
+    }
+
     companion object {
         private const val TAG = "MyWebViewClient"
     }

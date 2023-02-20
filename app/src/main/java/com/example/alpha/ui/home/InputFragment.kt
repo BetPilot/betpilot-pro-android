@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
@@ -14,15 +13,14 @@ import com.example.alpha.databinding.FragmentInputBinding
 import com.example.alpha.helpers.input
 import com.example.alpha.helpers.navAction
 import com.example.alpha.helpers.showLToast
+import com.example.alpha.helpers.utils.toastOnLongPress
+import com.example.alpha.helpers.utils.versionText
 import com.example.alpha.helpers.watchLiveData
 import com.example.alpha.managers.AppManager
 import com.example.alpha.managers.PreferenceManager
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
 import com.example.alpha.ui.login.onLogout
-import com.example.alpha.helpers.enums.LogoutReason.USER_REQUESTED
-import com.example.alpha.helpers.utils.toastOnLongPress
-import com.example.alpha.helpers.utils.versionText
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -71,7 +69,7 @@ class InputFragment : Fragment() {
                 inputViewModel.let { vm ->
                     val isAdmin = roomViewModel.roomResult.value!!.success?.isAdmin == true
 
-                    vm.setUrl(etUrls.input())
+                    vm.setUrl("${etUrlsLayout.prefixText}${etUrls.input()}")
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
                     vm.setIsAdmin(isAdmin)

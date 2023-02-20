@@ -17,6 +17,12 @@ data class Room(
 
 fun RoomDTO.toRoom(): Room {
     val sites = sites.split(",")
+        .map {
+            it.trim()
+            .removePrefix("https://")
+            .removePrefix("http://")
+        }
+        .filter { it.isNotBlank() }
     val allowedSites = allowedSites.split(",")
     val ignorePatterns = parseIgnorePatterns(IgnorePatterns)
 
