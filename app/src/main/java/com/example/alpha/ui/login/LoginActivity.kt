@@ -14,12 +14,12 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import com.example.alpha.BuildConfig
 import com.example.alpha.databinding.ActivityLoginBinding
 
 import com.example.alpha.helpers.MLog
-import com.example.alpha.helpers.ls
-import com.example.alpha.helpers.showLToast
 import com.example.alpha.managers.PreferenceManager
+import com.example.alpha.managers.SessionManager
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -28,14 +28,13 @@ class LoginActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "LoginActivity"
-        const val PARAM_REASON = "pr"
     }
 
     private val loginViewModel: LoginViewModel by viewModels()
-    private val userViewModel: UserViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
     @Inject lateinit var prefsManager: PreferenceManager
+    @Inject lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Log.d(TAG, "onCreate() called with: savedInstanceState = $savedInstanceState")
@@ -46,6 +45,7 @@ class LoginActivity : AppCompatActivity() {
 
         binding.apply {
             loginViewModel.loginFormState.observe(this@LoginActivity, Observer {
+//                MLog.d(TAG, "observe() called with loginFormState: $it")
                 val loginState = it ?: return@Observer
 
                 // disable login button unless both username / password is valid
@@ -64,6 +64,7 @@ class LoginActivity : AppCompatActivity() {
             })
 
             loginViewModel.loginResult.observe(this@LoginActivity, Observer {
+                MLog.d(TAG, "observe() called with loginResult: $it")
                 val loginResult = it ?: return@Observer
 
                 loading.visibility = View.INVISIBLE
@@ -72,7 +73,7 @@ class LoginActivity : AppCompatActivity() {
                 }
                 if (loginResult.success != null) {
                     prefsManager.hasSeenFirstTimeJourney()
-                    userViewModel.saveLoggedInUser(loginResult.success)
+                    sessionManager.addSession(loginResult.success)
 
                     setResult(Activity.RESULT_OK)
 
@@ -121,6 +122,27 @@ class LoginActivity : AppCompatActivity() {
 
     }
 
+    override fun onStop() {
+        MLog.d(TAG, "onStop() called")
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        MLog.d(TAG, "onDestroy() called")
+        super.onDestroy()
+    }
+
+    override fun onResume() {
+        MLog.d(TAG, "onResume() called")
+        super.onResume()
+
+        if(BuildConfig.DEBUG){
+            binding.apply {
+                username.setText("android1")
+                password.setText("123123")
+            }
+        }
+    }
 
     private fun showLoginFailed(@StringRes errorString: Int) {
         Toast.makeText(applicationContext, errorString, Toast.LENGTH_SHORT).show()

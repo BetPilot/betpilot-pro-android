@@ -1,6 +1,5 @@
 package com.example.alpha
 
-import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -8,14 +7,12 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.example.alpha.databinding.ActivityMainBinding
 import com.example.alpha.helpers.*
+import com.example.alpha.helpers.enums.LogoutReason.SESSION_EXPIRED
+import com.example.alpha.managers.SessionManager
 import com.example.alpha.ui.login.LoginActivity
 import com.example.alpha.ui.login.UserViewModel
-import com.example.alpha.ui.login.onLogout
-import com.example.alpha.helpers.enums.LoginReason
-import com.example.alpha.helpers.enums.LogoutReason
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -30,10 +27,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
     @Inject
-    lateinit var prefs: SharedPreferences
+    lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        watchLiveData(userViewModel.currentLoggedInUser) {
+            MLog.d(TAG, "watchLiveData() called with currentLoggedInUser: $it")
+            if (it == null) {
+                whenNoSessionFound()
+                return@watchLiveData
+            }
+        }
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -43,23 +48,24 @@ class MainActivity : AppCompatActivity() {
         val navController = findNavController(R.id.nav_host_fragment_activity_main)
         navView.setupWithNavController(navController)
 
-        watchLiveData(userViewModel.currentLoggedInUser) {
-            if (it == null) {
-                openScreen(LoginActivity::class.java)
-                return@watchLiveData
-            }
+    }
 
-            MLog.d(message = it.toString())
-            MLog.d(message = it.token)
-        }
+    private fun whenNoSessionFound() {
+        MLog.d(TAG, "whenNoSessionFound() called")
+        openLoginScreen()
+    }
 
+    private fun openLoginScreen() {
+        MLog.d(TAG, "openLoginScreen() called")
+        openScreen(LoginActivity::class.java)
     }
 
     override fun onResume() {
+        MLog.d(TAG, "onResume() called")
         super.onResume()
         if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING && userViewModel.currentLoggedInUser.value != null) {
             showDeviceError("E4742") {
-                prefs.onLogout()
+                sessionManager.removeCurrentSession(SESSION_EXPIRED)
             }
         }
     }

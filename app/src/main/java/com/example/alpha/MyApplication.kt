@@ -1,8 +1,7 @@
 package com.example.alpha
 
 import android.app.Application
-import com.example.alpha.managers.AppManager
-import com.example.alpha.managers.PreferenceManager
+import com.example.alpha.managers.SessionManager
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -10,5 +9,5 @@ import javax.inject.Inject
 class MyApplication : Application() {
 
     @Inject
-    lateinit var appManager: AppManager
+    lateinit var sessionManager: SessionManager
 }

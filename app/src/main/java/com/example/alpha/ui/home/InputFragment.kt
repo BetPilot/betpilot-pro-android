@@ -2,6 +2,7 @@ package com.example.alpha.ui.home
 
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,23 +11,20 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.example.alpha.R
 import com.example.alpha.databinding.FragmentInputBinding
-import com.example.alpha.helpers.input
-import com.example.alpha.helpers.navAction
-import com.example.alpha.helpers.showLToast
+import com.example.alpha.helpers.*
 import com.example.alpha.helpers.utils.toastOnLongPress
 import com.example.alpha.helpers.utils.versionText
-import com.example.alpha.helpers.watchLiveData
-import com.example.alpha.managers.AppManager
+import com.example.alpha.managers.SessionManager
 import com.example.alpha.managers.PreferenceManager
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
-import com.example.alpha.ui.login.onLogout
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 
 @AndroidEntryPoint
 class InputFragment : Fragment() {
+
 
     private var _binding: FragmentInputBinding? = null
 
@@ -41,8 +39,15 @@ class InputFragment : Fragment() {
     @Inject
     lateinit var prefs: SharedPreferences
 
-    @Inject lateinit var appManager: AppManager
-    @Inject lateinit var prefsManager: PreferenceManager
+    @Inject
+    lateinit var sessionManager: SessionManager
+
+    @Inject
+    lateinit var prefsManager: PreferenceManager
+
+    companion object {
+        private const val TAG = "InputFragment"
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -55,8 +60,15 @@ class InputFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        MLog.d(TAG, "onDestroyView() called")
         super.onDestroyView()
         _binding = null
+    }
+
+    override fun onResume() {
+        MLog.d(TAG, "onResume() called")
+        userViewModel.refreshLoggedInUser()
+        super.onResume()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -78,14 +90,11 @@ class InputFragment : Fragment() {
             }
 
             fabLogout.setOnClickListener {
-                if (!prefsManager.isFirstTime()) {
-                    showLToast("Session Expired")
-                }
-                prefs.onLogout()
-                appManager.onLogout()
+                sessionManager.removeCurrentSession()
             }
 
             watchLiveData(roomViewModel.roomResult) {
+                MLog.d(TAG, "watchLiveData() called with: roomResult = $it")
                 val roomResult = it ?: return@watchLiveData
 
                 if (roomResult.success != null) {
@@ -106,7 +115,8 @@ class InputFragment : Fragment() {
                         }
 
 
-                        tvMode.text = if(roomResult.success.isAdmin) "Admin Mode" else "Worker Mode"
+                        tvMode.text =
+                            if (roomResult.success.isAdmin) "Admin Mode" else "Worker Mode"
 
                     }
                 }
@@ -115,13 +125,14 @@ class InputFragment : Fragment() {
                 }
             }
 
-            watchLiveData(userViewModel.currentLoggedInUser) { loggedInUserView ->
-                loggedInUserView?.token?.let {
-                    roomViewModel.getRoom(it)
-                }
-
-                loggedInUserView?.id?.let {
-                    this.tvUser.text = "Welcome, $it"
+            watchLiveData(userViewModel.currentLoggedInUser) { currentLoggedInUser ->
+                MLog.d(
+                    TAG,
+                    "watchLiveData() called with: currentLoggedInUser = $currentLoggedInUser"
+                )
+                currentLoggedInUser?.let { it ->
+                    roomViewModel.getRoom(it.token)
+                    tvUser.text = "Welcome, ${it.id}"
                 }
             }
         }

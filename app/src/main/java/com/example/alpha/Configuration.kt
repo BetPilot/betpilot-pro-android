@@ -3,7 +3,7 @@ package com.example.alpha
 import com.example.alpha.helpers.decrypt1
 
 
-val ALLOW_USB_DEBUGGING = BuildConfig.DEBUG
+val ALLOW_USB_DEBUGGING = false
 
 val ENABLE_LOGS = BuildConfig.DEBUG
 

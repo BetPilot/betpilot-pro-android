@@ -12,6 +12,7 @@ import com.example.alpha.data.LoginRepository
 import com.example.alpha.data.RoomDataSource
 import com.example.alpha.data.RoomRepository
 import com.example.alpha.helpers.MLog
+import com.example.alpha.managers.SessionManager
 import com.example.alpha.ui.login.onLogout
 import dagger.Module
 import dagger.Provides
@@ -50,7 +51,7 @@ object ApiModule {
 
     @Singleton
     @Provides
-    fun provideKtorHttpClient(prefs: SharedPreferences) = HttpClient(Android) {
+    fun provideKtorHttpClient(sessionManager: SessionManager) = HttpClient(Android) {
 
         install(Resources)
 
@@ -82,7 +83,7 @@ object ApiModule {
         install(ResponseObserver) {
             onResponse {
                 when (it.getApiResponseCode()) {
-                    FORBIDDEN, UNAUTHORIZED -> onTokenExpired(prefs)
+                    FORBIDDEN, UNAUTHORIZED -> sessionManager.onTokenExpired()
                     else -> {}
                 }
             }
@@ -98,8 +99,5 @@ object ApiModule {
         }
     }
 
-    private fun onTokenExpired(prefs: SharedPreferences) {
-        prefs.onLogout()
-    }
 
 }

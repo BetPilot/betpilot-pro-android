@@ -4,9 +4,9 @@ package com.example.alpha.managers
 
 import android.content.SharedPreferences
 import android.util.Log
-import com.example.alpha.managers.PreferenceManager.Companion.Keys.FIRST_TIME
-import com.example.alpha.helpers.utils.clearAll
 import com.example.alpha.helpers.enums.LogoutReason
+import com.example.alpha.helpers.utils.clearAll
+import com.example.alpha.managers.PreferenceManager.Companion.Keys.FIRST_TIME
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,6 +23,7 @@ class PreferenceManager @Inject constructor(
 
         object Keys {
             const val FIRST_TIME = "ft"
+            const val LOGGED_IN_USER = "logged_in_user"
         }
 
     }

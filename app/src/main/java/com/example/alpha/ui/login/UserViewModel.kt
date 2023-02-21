@@ -4,46 +4,39 @@ import android.content.SharedPreferences
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.example.alpha.ui.login.SharedPreferencesConstants.LOGGED_IN_USER
+import com.example.alpha.helpers.MLog
+import com.example.alpha.managers.PreferenceManager.Companion.Keys.LOGGED_IN_USER
+import com.example.alpha.managers.SessionManager
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class UserViewModel @Inject constructor(private val prefs: SharedPreferences) :
-    ViewModel() {
+class UserViewModel @Inject constructor(
+    val sessionManager: SessionManager,
+) : ViewModel() {
 
-    private val prefsListener =
-        SharedPreferences.OnSharedPreferenceChangeListener { _: SharedPreferences?, key: String? ->
-            when (key) {
-                LOGGED_IN_USER -> refreshLoggedInUser()
-            }
-        }
-
+    companion object {
+        private const val TAG = "UserViewModel"
+    }
 
     private val _currentLoggedInUser = MutableLiveData<LoggedInUserView>()
     val currentLoggedInUser: LiveData<LoggedInUserView> = _currentLoggedInUser
 
 
     init {
-        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        MLog.d(TAG, "init() called")
         refreshLoggedInUser()
+        sessionManager.addSessionRemovedListener { refreshLoggedInUser() }
+        sessionManager.addSessionAddedListener { refreshLoggedInUser() }
     }
 
-    private fun refreshLoggedInUser() {
-        _currentLoggedInUser.postValue(prefs.getLoggedInUserView())
-    }
-
-    fun saveLoggedInUser(user: LoggedInUserView?) {
-        prefs.putLoggedInUserView(user)
+    fun refreshLoggedInUser() {
+        MLog.d(TAG, "refreshLoggedInUser() called")
+        _currentLoggedInUser.postValue(sessionManager.getCurrentSession())
     }
 
 }
-
-object SharedPreferencesConstants {
-    const val LOGGED_IN_USER = "logged_in_user"
-}
-
 
 fun <T> SharedPreferences.getObject(key: String?, cl: Class<T>) = key?.let {
     getString(key, null)?.let {
