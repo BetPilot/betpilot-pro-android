@@ -3,9 +3,26 @@ package com.example.alpha
 import com.example.alpha.helpers.decrypt1
 
 
-val ALLOW_USB_DEBUGGING = false
+const val ALLOW_USB_DEBUGGING = true
+
+val isDebugMode = BuildConfig.DEBUG
+
+val ENABLE_FILL_LOGIN_DETAILS = isDebugMode
+val ENABLE_INITIATE_LOGIN = isDebugMode
+
+//const val LOGIN_DETAILS_USERNAME = "OldDemo1"
+//const val LOGIN_DETAILS_PASSWORD = "707070"
+
+//const val LOGIN_DETAILS_USERNAME = "OldDemo"
+//const val LOGIN_DETAILS_PASSWORD = "123123"
+
+const val LOGIN_DETAILS_USERNAME = "Raj1"
+const val LOGIN_DETAILS_PASSWORD = "707070"
+
 
 val ENABLE_LOGS = BuildConfig.DEBUG
+const val LOG_TAG = "ButtonPro"
+val JS_LOG_TAG : String = "JSButtonPro"
 
 val ENABLE_API_LOGS = BuildConfig.DEBUG
 

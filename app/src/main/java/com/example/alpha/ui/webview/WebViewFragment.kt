@@ -1,38 +1,43 @@
 package com.example.alpha.ui.webview
 
-import android.app.Dialog
+import AllPaanel
+import android.app.Instrumentation
 import android.content.DialogInterface
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
-import android.widget.Toast
 import androidx.activity.addCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.test.uiautomator.UiDevice
 import com.example.alpha.BuildConfig
 import com.example.alpha.databinding.FragmentDashboardBinding
+import com.example.alpha.helpers.Javascript
 import com.example.alpha.helpers.MLog
 import com.example.alpha.helpers.navActionUp
-import com.example.alpha.helpers.showSToast
+import com.example.alpha.helpers.runJS
 import com.example.alpha.helpers.utils.showAlertDialog
 import com.example.alpha.helpers.watchLiveData
 import com.example.alpha.helpers.webview.*
+import com.example.alpha.toJson
 import com.example.alpha.ui.home.InputViewModel
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.alpha.utils.ioDispatcher
+import com.example.alpha.utils.mainDispatcher
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
-class WebViewFragment : Fragment() {
+class WebViewFragment : Fragment(), View.OnTouchListener {
     private var isBackPressed = false
 
     private var _binding: FragmentDashboardBinding? = null
@@ -96,6 +101,17 @@ class WebViewFragment : Fragment() {
 
                 myWebViewClient(input)
                 myJSInterface()
+
+setOnTouchListener(this@WebViewFragment)
+
+                refresh.setOnClickListener { runJS(Javascript.refreshPage) }
+//                enterCreds.setOnClickListener{ runJS(AllPaanel.enterCreds("Klraj543", "Raj909090"))}
+                enterCreds.setOnClickListener { loginWith("D54321", "Loky8080") }
+//                enterCreds.setOnClickListener{ runJS(AllPaanel.CLICK_ODDS_BACK_1)}
+//                enterCreds.setOnClickListener{ runJS(AllPaanel.ENTER_BET)}
+//                enterCreds.setOnClickListener{ runJS(AllPaanel.CLICK_PLACE_BET)}
+
+
                 loadUrl(input.url)
             }
 
@@ -104,6 +120,11 @@ class WebViewFragment : Fragment() {
                     navActionUp()
                 }
             }
+
+            runtime = Runtime.getRuntime()
+            instrumentation = Instrumentation()
+
+
         }
 
         requireActivity().onBackPressedDispatcher.addCallback {
@@ -111,7 +132,101 @@ class WebViewFragment : Fragment() {
         }
 
 
+//        device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+//Instrumentation().uiAutomation.injectInputEvent()
+
     }
+
+    private lateinit var runtime: Runtime
+
+//    private fun loginWithRT(username: String, pass: String) {
+//        runCatching {
+//            runtime.apply {
+//                pressTab()
+//                Thread.sleep(1000)
+//                enterText(username)
+//                Thread.sleep(1000)
+//                pressTab()
+//                Thread.sleep(1000)
+//                enterText(pass)
+//                Thread.sleep(1000)
+//                pressEnter()
+//            }
+//        }.onFailure {
+//            it.printStackTrace()
+//        }
+//
+//
+////        device.apply {
+////            pressTab()
+////            enterText(username)
+////            pressTab()
+////            enterText(pass)
+////            pressEnter()
+////        }
+//    }
+
+    private fun loginWith(u: String, p: String) = loginWithJS(u, p)
+    private lateinit var instrumentation: Instrumentation
+//    private fun loginWithI(username: String, pass: String) {
+//        runCatching {
+//
+////            val input = BaseInputConnection(binding.webView)
+//            lifecycleScope.launch(ioDispatcher) {
+//                withContext(mainDispatcher) {
+//                    binding.webView.runJS(AllPaanel.FOCUS_USERNAME)
+//                    delay(1000)
+//                }
+//                instrumentation.sendStringSync(username)
+//                delay(1000)
+//                withContext(mainDispatcher) {
+//                    binding.webView.runJS(AllPaanel.FOCUS_PASSWORD)
+//                    delay(1000)
+//                }
+//                instrumentation.sendStringSync(pass)
+//                delay(1000)
+//                withContext(mainDispatcher) {
+//                    binding.webView.runJS(AllPaanel.CLICK_LOGIN_BUTTON)
+//                }
+//            }
+//
+//        }.onFailure {
+//            it.printStackTrace()
+//        }
+//
+//
+////        device.apply {
+////            pressTab()
+////            enterText(username)
+////            pressTab()
+////            enterText(pass)
+////            pressEnter()
+////        }
+//    }
+
+    private fun loginWithJS(username: String, pass: String) {
+        runCatching {
+//            val input = BaseInputConnection(binding.webView)
+            binding.webView.runJS(AllPaanel.enterCreds(username, pass))
+
+        }.onFailure {
+            it.printStackTrace()
+        }
+
+
+//        device.apply {
+//            pressTab()
+//            enterText(username)
+//            pressTab()
+//            enterText(pass)
+//            pressEnter()
+//        }
+    }
+
+    private fun UiDevice.enterText(text: String) = executeShellCommand("input text $text")
+
+
+//    private lateinit var device: UiDevice
 
     private fun showExitConfirmationDialog() {
         requireContext().showAlertDialog(
@@ -138,6 +253,24 @@ class WebViewFragment : Fragment() {
         allowedSites = roomViewModel.roomResult.value!!.success!!.allowedSites,
         ignorePatterns = roomViewModel.roomResult.value!!.success!!.ignorePatterns,
         scriptEndpoint = roomViewModel.roomResult.value!!.success!!.scriptEndpoint,
-        room = roomViewModel.roomResult.value!!.success!!.room
+        room = roomViewModel.roomResult.value!!.success!!.room,
+        sitePassword = inputViewModel.sitePassword.value!!,
+        siteUsername = inputViewModel.sitePassword.value!!
     )
+
+    override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+        Log.e(TAG, "onTouch: ")
+        binding.webView.hitTestResult.apply {
+            println("$type : $extra")
+        }
+        return false
+    }
 }
+
+private fun Runtime.pressTab() = pressKey(61)
+private fun Runtime.pressEnter() = pressKey(66)
+
+
+private fun Runtime.enterText(s: String) = exec("input text $s")
+private fun Runtime.pressKey(i: Int) = exec("input keyevent $i")
+private fun UiDevice.pressTab() = pressKeyCode(61)

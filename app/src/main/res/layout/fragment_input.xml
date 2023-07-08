@@ -20,7 +20,7 @@
             android:id="@+id/tv_user"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="50dp"
+            android:layout_marginVertical="10dp"
             android:textSize="20sp"
             tools:text="Welcome, user1" />
 
@@ -84,6 +84,36 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_room"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:editable="false"
+                android:hint="Room" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="@dimen/input_fragment_inputs_spacing">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_site_username"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:editable="false"
+                android:hint="Room" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="@dimen/input_fragment_inputs_spacing">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_site_password"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:editable="false"

@@ -1,12 +1,15 @@
 package com.example.alpha.helpers.webview
 
+import AllPaanel
 import android.util.Log
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import com.example.alpha.constant.ValuesObj
 import com.example.alpha.helpers.*
+import com.example.alpha.helpers.Javascript.testJS
 import java.io.ByteArrayInputStream
 
 
@@ -23,28 +26,44 @@ class MyWebViewClient(
         private const val TAG = "MyWebViewClient"
     }
 
+    override fun onLoadResource(view: WebView?, url: String?) {
+        MLog.d(TAG, "onLoadResource() called with: view = $view, url = $url")
+        super.onLoadResource(view, url)
+    }
+
     override fun onPageFinished(view: WebView?, url: String?) {
         MLog.d(TAG, "onPageFinished: called")
-        webViewViewModel?.addLogs("Loaded URL: $url")
-        view?.apply {
-            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
-            val jsStrings = listOf(
-                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
-                "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
-                "var isAdmin = ${input.isAdmin}; window.isAdmin = isAdmin;",
-                "var token = \"${input.token}\"; window.token = token;",
-                "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
-                "var roomName = \"${input.room}\"; window.roomName = roomName;",
-                "var allowedsites = \"${input.allowedSites}\"; window.allowedsites = allowedsites;"
-            )
-            val jsStringData = jsStrings.joinToString(separator = " ")
+//        webViewViewModel?.addLogs("Loaded URL: $url")
+//        view?.apply {
+//            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
+//            val jsStrings = listOf(
+//                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
+//                "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
+//                "var isAdmin = ${input.isAdmin}; window.isAdmin = isAdmin;",
+//                "var token = \"${input.token}\"; window.token = token;",
+//                "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
+//                "var roomName = \"${input.room}\"; window.roomName = roomName;",
+//                "var allowedsites = \"${input.allowedSites}\"; window.allowedsites = allowedsites;"
+//            )
+//            val jsStringData = jsStrings.joinToString(separator = " ")
+//
+//            val url1 = "${ValuesObj.FIREBASE_BASE_URL}/${input.scriptEndpoint}"
+//            Log.e(TAG, "onPageFinished: scriptUrl: $url1")
+//
+//
+//            injectJsFromUrl(
+//                ValuesObj.BookScript.ID,
+//                "",
+//                jsStringData
+//            )
+//            injectJsFromAsset("script.js")
+//        }
 
-            injectJsFromUrl(
-                ValuesObj.BookScript.ID,
-                "${ValuesObj.FIREBASE_BASE_URL}/${input.scriptEndpoint}",
-                jsStringData
-            );
+        view?.apply {
+            runJS(testJS)
+            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
         }
+
 
     }
 
@@ -52,24 +71,22 @@ class MyWebViewClient(
         webView: WebView?,
         webResourceRequest: WebResourceRequest
     ): WebResourceResponse? {
-        MLog.d(
-            TAG,
-            "shouldInterceptRequest() called with: webView = $webView, webResourceRequest = ${webResourceRequest.url}"
-        )
+//        MLog.d(TAG, "shouldInterceptRequest(): request = $webResourceRequest")
+        MLog.d(TAG, "shouldInterceptRequest(): request = ${webResourceRequest.url}")
 
-        val blockedUrls: List<String> = listOf("RANDOM_VALUE_TO_DISABLE_THIS")
-
-        val finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
-
-        webResourceRequest.url.toString().let { url ->
-            finalBlockingUrls.find { url.contains(it, true) }?.let {
-                return WebResourceResponse(
-                    "text/javascript",
-                    "UTF-8",
-                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
-                )
-            }
-        }
+//        val blockedUrls: List<String> = listOf("RANDOM_VALUE_TO_DISABLE_THIS")
+//
+//        val finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
+//
+//        webResourceRequest.url.toString().let { url ->
+//            finalBlockingUrls.find { url.contains(it, true) }?.let {
+//                return WebResourceResponse(
+//                    "text/javascript",
+//                    "UTF-8",
+//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+//                )
+//            }
+//        }
         return super.shouldInterceptRequest(webView, webResourceRequest)
     }
 }
@@ -91,5 +108,7 @@ data class Input(
     val room: String,
     val scriptEndpoint: String,
     val allowedSites: List<String>,
-    val ignorePatterns: List<String>
+    val ignorePatterns: List<String>,
+    val siteUsername: String,
+    val sitePassword: String,
 )

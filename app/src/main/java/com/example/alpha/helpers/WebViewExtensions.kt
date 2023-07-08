@@ -2,6 +2,11 @@ package com.example.alpha.helpers
 
 import android.util.Base64
 import android.webkit.WebView
+import com.example.alpha.JS_LOG_TAG
+import com.example.alpha.LOG_TAG
+import com.example.alpha.helpers.Javascript.scriptFooter
+import com.example.alpha.helpers.Javascript.scriptHeader
+import com.example.alpha.helpers.Javascript.standardJSFunctions
 import java.io.InputStream
 
 const val TAG = "WebViewExtensions"
@@ -62,4 +67,35 @@ fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
             })();
         """
     )
+}
+
+fun WebView.runJS(s: String) {
+    loadUrl(
+        """
+            javascript:(function() {
+            $standardJSFunctions
+            $scriptHeader
+            $s
+            $scriptFooter
+            })()
+            """
+    )
+}
+
+
+object Javascript{
+
+    val standardJSFunctions = """
+    const xp = (path) => document.evaluate(path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+    const sop = (s) => console.log("$JS_LOG_TAG: " + s);
+   
+    
+""".trimIndent()
+
+    const val scriptHeader = """sop("Executing JS Snippet");"""
+    const val scriptFooter = """sop("Ends JS Snippet");"""
+
+    const val testJS = """sop('Testing JS');"""
+    const val refreshPage = """location.reload(true);"""
+    const val click = """.click();"""
 }

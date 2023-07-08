@@ -18,19 +18,34 @@ class InputViewModel : ViewModel() {
     private val _isAdmin = MutableLiveData(false)
     val isAdmin: LiveData<Boolean> = _isAdmin
 
-    fun setUrl(url:String){
+    private val _siteUsername = MutableLiveData<String>()
+    val siteUsername: LiveData<String> = _siteUsername
+
+    private val _sitePassword = MutableLiveData<String>()
+    val sitePassword: LiveData<String> = _sitePassword
+
+
+    fun setUrl(url: String) {
         _url.postValue(url)
     }
 
-    fun setBookmarkStake(stake:String){
+    fun setBookmarkStake(stake: String) {
         _bookMarkStake.postValue(stake)
     }
 
-    fun setFancyStake(url:String){
+    fun setFancyStake(url: String) {
         _fancyStake.postValue(url)
     }
 
     fun setIsAdmin(url: Boolean) {
         _isAdmin.postValue(url)
+    }
+
+    fun setSiteUsername(url: String) {
+        _siteUsername.postValue(url)
+    }
+
+    fun setSitePassword(url: String) {
+        _sitePassword.postValue(url)
     }
 }

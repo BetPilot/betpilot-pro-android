@@ -14,7 +14,10 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.viewModels
-import com.example.alpha.BuildConfig
+import com.example.alpha.ENABLE_FILL_LOGIN_DETAILS
+import com.example.alpha.ENABLE_INITIATE_LOGIN
+import com.example.alpha.LOGIN_DETAILS_PASSWORD
+import com.example.alpha.LOGIN_DETAILS_USERNAME
 import com.example.alpha.databinding.ActivityLoginBinding
 
 import com.example.alpha.helpers.MLog
@@ -109,8 +112,7 @@ class LoginActivity : AppCompatActivity() {
                 }
 
                 login.setOnClickListener {
-                    loading.visibility = View.VISIBLE
-                    loginViewModel.login(username.text.toString(), password.text.toString())
+                    initiateLoginProcess()
                 }
             }
 
@@ -120,6 +122,13 @@ class LoginActivity : AppCompatActivity() {
 
         }
 
+    }
+
+    private fun initiateLoginProcess() {
+        binding.apply {
+            loading.visibility = View.VISIBLE
+            loginViewModel.login(username.text.toString(), password.text.toString())
+        }
     }
 
     override fun onStop() {
@@ -136,10 +145,13 @@ class LoginActivity : AppCompatActivity() {
         MLog.d(TAG, "onResume() called")
         super.onResume()
 
-        if(BuildConfig.DEBUG){
+        if(ENABLE_FILL_LOGIN_DETAILS){
             binding.apply {
-                username.setText("android1")
-                password.setText("123123")
+                username.setText(LOGIN_DETAILS_USERNAME)
+                password.setText(LOGIN_DETAILS_PASSWORD)
+            }
+            if(ENABLE_INITIATE_LOGIN){
+                initiateLoginProcess()
             }
         }
     }

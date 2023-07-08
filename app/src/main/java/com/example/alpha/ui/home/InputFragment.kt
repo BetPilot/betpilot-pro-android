@@ -85,6 +85,10 @@ class InputFragment : Fragment() {
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
                     vm.setIsAdmin(isAdmin)
+                    vm.apply {
+                        setSiteUsername(etSiteUsername.input())
+                        setSitePassword(etSitePassword.input())
+                    }
                 }
                 navAction(R.id.home_to_webview)
             }
@@ -134,6 +138,11 @@ class InputFragment : Fragment() {
                     roomViewModel.getRoom(it.token)
                     tvUser.text = "Welcome, ${it.id}"
                 }
+            }
+
+            if (devMode) {
+                etSiteUsername.setText("D54321")
+                etSitePassword.setText("Loky8080")
             }
         }
     }
