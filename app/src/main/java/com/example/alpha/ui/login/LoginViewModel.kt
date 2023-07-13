@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.alpha.R
+import com.example.alpha.data.LoginDTO
 import com.example.alpha.data.LoginRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -21,18 +22,13 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
     private val _loginResult = MutableLiveData<LoginResult>()
     val loginResult: LiveData<LoginResult> = _loginResult
 
+    val _loginResultNew = MutableLiveData<LoginDTO?>()
+//    val loginResult: LiveData<LoginResult> = _loginResult
+
     fun login(username: String, password: String) {
         viewModelScope.launch {
-            _loginResult.postValue(
-                loginRepository.login(username, password).fold(
-                    {
-                        LoginResult(it.toLoggerInUserView())
-                    },
-                    {
-                        LoginResult(error = R.string.login_failed)
-                    }
-                )
-            )
+            val loginNewRes = loginRepository.loginNew(username, password)
+            _loginResultNew.postValue(loginNewRes)
         }
 
     }

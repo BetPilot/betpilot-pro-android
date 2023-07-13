@@ -20,21 +20,23 @@
         tools:targetApi="31">
         <activity
             android:name=".ui.login.LoginActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/title_login"
             android:launchMode="singleInstance"
             android:resizeableActivity="false"
-            tools:ignore="NonResizeableActivity" />
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:resizeableActivity="false"
-            tools:ignore="NonResizeableActivity">
+            tools:ignore="NonResizeableActivity" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:resizeableActivity="false"
+            tools:ignore="NonResizeableActivity">
+
 
             <meta-data
                 android:name="android.app.lib_name"

@@ -11,10 +11,15 @@ import javax.inject.Inject
 class LoginDataSource @Inject constructor(private val client: HttpClient) {
 
     suspend fun login(username: String, password: String) = runCatching {
-        client.post("v1/user/login") {
-            setBody(LoginPayload(username, password))
-        }.body<LoginDTO>().validate(username).getOrThrow()
+        client.get("login?username=$username&password=$password")
+            .body<LoginDTO>()
+            .validate(username).getOrThrow()
     }
+
+    suspend fun loginNew(username: String, password: String): LoginDTO = runCatching {
+        client.get("login?username=$username&password=$password")
+            .body<LoginDTO>()
+    }.getOrThrow()
 
     fun logout() {
         // TODO: revoke authentication

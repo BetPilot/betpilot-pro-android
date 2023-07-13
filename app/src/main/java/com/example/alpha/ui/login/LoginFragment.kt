@@ -15,7 +15,10 @@ import androidx.navigation.fragment.findNavController
 import com.example.alpha.databinding.FragmentLoginBinding
 
 import com.example.alpha.R
+import com.example.alpha.helpers.MLog
+import com.example.alpha.helpers.log
 import com.example.alpha.helpers.showLToast
+import com.example.alpha.toJson
 
 class LoginFragment : Fragment() {
 
@@ -29,7 +32,7 @@ class LoginFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
 
         _binding = FragmentLoginBinding.inflate(inflater, container, false)
@@ -70,6 +73,17 @@ class LoginFragment : Fragment() {
                     updateUiWithUser(it)
                 }
             })
+
+        loginViewModel._loginResultNew.observe(viewLifecycleOwner) {
+            log(it.toJson())
+            if (it == null) showLToast("Login Failed")
+            else {
+                val welcome = "Welcome, ${it.username}"
+                findNavController().popBackStack()
+                showLToast(welcome)
+            }
+
+        }
 
         val afterTextChangedListener = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {

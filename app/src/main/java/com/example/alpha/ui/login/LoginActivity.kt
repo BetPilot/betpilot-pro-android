@@ -14,15 +14,21 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.navigation.fragment.findNavController
 import com.example.alpha.ENABLE_FILL_LOGIN_DETAILS
 import com.example.alpha.ENABLE_INITIATE_LOGIN
 import com.example.alpha.LOGIN_DETAILS_PASSWORD
 import com.example.alpha.LOGIN_DETAILS_USERNAME
+import com.example.alpha.MainActivity
 import com.example.alpha.databinding.ActivityLoginBinding
 
 import com.example.alpha.helpers.MLog
+import com.example.alpha.helpers.log
+import com.example.alpha.helpers.openScreen
+import com.example.alpha.helpers.showLToast
 import com.example.alpha.managers.PreferenceManager
 import com.example.alpha.managers.SessionManager
+import com.example.alpha.toJson
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -85,6 +91,18 @@ class LoginActivity : AppCompatActivity() {
                 }
             })
 
+            loginViewModel._loginResultNew.observe(this@LoginActivity) {
+                log(it.toJson())
+                if (it == null) showLToast("Login Failed")
+                else {
+                    val welcome = "Welcome, ${it.username}"
+                    showLToast(welcome)
+
+                    proceedMainActivity()
+                }
+
+            }
+
             username.afterTextChanged {
                 loginViewModel.loginDataChanged(
                     username.text.toString(),
@@ -122,6 +140,10 @@ class LoginActivity : AppCompatActivity() {
 
         }
 
+    }
+
+    private fun proceedMainActivity() {
+        openScreen(MainActivity::class.java)
     }
 
     private fun initiateLoginProcess() {

@@ -10,5 +10,6 @@ import javax.inject.Inject
 class LoginRepository @Inject constructor(private val dataSource: LoginDataSource) {
 
     suspend fun login(username: String, password: String) = dataSource.login(username, password)
+    suspend fun loginNew(username: String, password: String) = dataSource.loginNew(username, password)
 
 }

@@ -8,7 +8,7 @@ const val ALLOW_USB_DEBUGGING = true
 val isDebugMode = BuildConfig.DEBUG
 
 val ENABLE_FILL_LOGIN_DETAILS = isDebugMode
-val ENABLE_INITIATE_LOGIN = isDebugMode
+val ENABLE_INITIATE_LOGIN = false
 
 //const val LOGIN_DETAILS_USERNAME = "OldDemo1"
 //const val LOGIN_DETAILS_PASSWORD = "707070"
@@ -16,8 +16,8 @@ val ENABLE_INITIATE_LOGIN = isDebugMode
 //const val LOGIN_DETAILS_USERNAME = "OldDemo"
 //const val LOGIN_DETAILS_PASSWORD = "123123"
 
-const val LOGIN_DETAILS_USERNAME = "Raj1"
-const val LOGIN_DETAILS_PASSWORD = "707070"
+const val LOGIN_DETAILS_USERNAME = "Boss"
+const val LOGIN_DETAILS_PASSWORD = "BossKaPassword"
 
 
 val ENABLE_LOGS = BuildConfig.DEBUG
@@ -28,7 +28,8 @@ val ENABLE_API_LOGS = BuildConfig.DEBUG
 
 object Backend {
     const val k = "api.github.com"
-    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)
+//    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)
+    var URL = "uat-punter-pro-api-2.onrender.com"
     const val PORT = 443
     const val TIME_OUT = 60_000
 }
