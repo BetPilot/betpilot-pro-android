@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun whenNoSessionFound() {
         MLog.d(TAG, "whenNoSessionFound() called")
-        openLoginScreen()
+//        openLoginScreen()
     }
 
     private fun openLoginScreen() {

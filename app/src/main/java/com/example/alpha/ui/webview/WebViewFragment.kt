@@ -117,7 +117,7 @@ setOnTouchListener(this@WebViewFragment)
 
             watchLiveData(userViewModel.currentLoggedInUser) {
                 if (it == null) {
-                    navActionUp()
+//                    navActionUp()
                 }
             }
 
@@ -248,21 +248,21 @@ setOnTouchListener(this@WebViewFragment)
         bookMarkStake = inputViewModel.bookMarkStake.value!!,
         fancyStake = inputViewModel.fancyStake.value!!,
         isAdmin = inputViewModel.isAdmin.value!!,
-        token = userViewModel.currentLoggedInUser.value!!.token,
-        socketUser = userViewModel.currentLoggedInUser.value!!.id,
-        allowedSites = roomViewModel.roomResult.value!!.success!!.allowedSites,
-        ignorePatterns = roomViewModel.roomResult.value!!.success!!.ignorePatterns,
-        scriptEndpoint = roomViewModel.roomResult.value!!.success!!.scriptEndpoint,
-        room = roomViewModel.roomResult.value!!.success!!.room,
+        token = userViewModel.currentLoggedInUser.value?.token ?: "",
+        socketUser = userViewModel.currentLoggedInUser.value?.id ?: "",
+        allowedSites = roomViewModel.roomResult.value?.success?.allowedSites ?: emptyList(),
+        ignorePatterns = roomViewModel.roomResult.value?.success?.ignorePatterns ?: emptyList(),
+        scriptEndpoint = roomViewModel.roomResult.value?.success?.scriptEndpoint ?: "",
+        room = roomViewModel.roomResult.value?.success?.room ?: "",
         sitePassword = inputViewModel.sitePassword.value!!,
         siteUsername = inputViewModel.sitePassword.value!!
     )
 
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-        Log.e(TAG, "onTouch: ")
-        binding.webView.hitTestResult.apply {
-            println("$type : $extra")
-        }
+//        Log.e(TAG, "onTouch: ")
+//        binding.webView.hitTestResult.apply {
+//            println("$type : $extra")
+//        }
         return false
     }
 }

@@ -79,7 +79,7 @@ class InputFragment : Fragment() {
 
             fab.setOnClickListener {
                 inputViewModel.let { vm ->
-                    val isAdmin = roomViewModel.roomResult.value!!.success?.isAdmin == true
+                    val isAdmin = roomViewModel.roomResult.value?.success?.isAdmin == true
 
                     vm.setUrl("${etUrlsLayout.prefixText}${etUrls.input()}")
                     vm.setBookmarkStake(etBookmarkStake.input())
@@ -141,6 +141,7 @@ class InputFragment : Fragment() {
             }
 
             if (devMode) {
+                etUrls.setText("khatuexch.com")
                 etSiteUsername.setText("D54321")
                 etSitePassword.setText("Loky8080")
             }

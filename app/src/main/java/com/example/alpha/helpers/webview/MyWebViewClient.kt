@@ -15,7 +15,7 @@ import java.io.ByteArrayInputStream
 
 class MyWebViewClient(
     private val input: Input,
-    private val webViewViewModel: TracerViewModel?
+    private val webViewViewModel: TracerViewModel?,
 ) : WebViewClient() {
 
     init {
@@ -59,9 +59,21 @@ class MyWebViewClient(
 //            injectJsFromAsset("script.js")
 //        }
 
+        val isBoss = true
+        val bossId = "Raj00"
+
         view?.apply {
             runJS(testJS)
-            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
+//            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
+
+
+            injectJsFromAsset(
+                prependStatements = """
+                window.ENABLE_SEND = $isBoss;
+                window.BOSS_ID = '$bossId';
+            """.trimIndent(),
+                file = "controller.js"
+            )
         }
 
 
@@ -69,7 +81,7 @@ class MyWebViewClient(
 
     override fun shouldInterceptRequest(
         webView: WebView?,
-        webResourceRequest: WebResourceRequest
+        webResourceRequest: WebResourceRequest,
     ): WebResourceResponse? {
 //        MLog.d(TAG, "shouldInterceptRequest(): request = $webResourceRequest")
         MLog.d(TAG, "shouldInterceptRequest(): request = ${webResourceRequest.url}")
@@ -93,7 +105,7 @@ class MyWebViewClient(
 
 fun WebView.myWebViewClient(
     input: Input,
-    webViewViewModel: TracerViewModel? = null
+    webViewViewModel: TracerViewModel? = null,
 ) {
     webViewClient = MyWebViewClient(input, webViewViewModel)
 }

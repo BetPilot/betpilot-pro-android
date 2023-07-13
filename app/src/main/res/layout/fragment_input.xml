@@ -79,6 +79,7 @@
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
+            android:visibility="gone"
             android:layout_height="wrap_content"
             android:paddingVertical="@dimen/input_fragment_inputs_spacing">
 
@@ -100,6 +101,7 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_site_username"
                 android:layout_width="match_parent"
+                android:visibility="gone"
                 android:layout_height="wrap_content"
                 android:editable="false"
                 android:hint="Room" />
@@ -115,6 +117,7 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_site_password"
                 android:layout_width="match_parent"
+                android:visibility="gone"
                 android:layout_height="wrap_content"
                 android:editable="false"
                 android:hint="Room" />

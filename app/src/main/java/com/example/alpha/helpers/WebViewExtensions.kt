@@ -11,7 +11,7 @@ import java.io.InputStream
 
 const val TAG = "WebViewExtensions"
 
-fun WebView.injectJsFromAsset(file: String) {
+fun WebView.injectJsFromAsset(file: String, prependStatements: String = "") {
     MLog.d(TAG, "injectJsFromAsset() called with: file = $file")
     try {
         val inputStream: InputStream = context.assets.open(file)
@@ -20,13 +20,16 @@ fun WebView.injectJsFromAsset(file: String) {
         inputStream.close()
         val encoded: String = Base64.encodeToString(buffer, Base64.NO_WRAP)
         loadUrl(
-            "javascript:(function() {" +
-                    "var parent = document.getElementsByTagName('head').item(0);" +
-                    "var script = document.createElement('script');" +
-                    "script.type = 'text/javascript';" +
-                    "script.innerHTML = window.atob('" + encoded + "');" +
-                    "parent.appendChild(script)" +
-                    "})()"
+            """
+            javascript:(function() {
+                $prependStatements
+                var parent = document.getElementsByTagName('head').item(0);
+                var script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.innerHTML = window.atob('" + encoded + "');
+                parent.appendChild(script)
+            })()
+            """.trimIndent()
         )
     } catch (e: Exception) {
         e.printStackTrace()
@@ -83,7 +86,7 @@ fun WebView.runJS(s: String) {
 }
 
 
-object Javascript{
+object Javascript {
 
     val standardJSFunctions = """
     const xp = (path) => document.evaluate(path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
