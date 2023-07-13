@@ -52,7 +52,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Fancy Stake"
-                android:text="0"
+                android:text="100"
                 android:inputType="number"
                 android:selectAllOnFocus="true" />
 
@@ -68,9 +68,9 @@
                 android:id="@+id/et_bookmark_stake"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="0"
+                android:text="100"
                 android:inputType="number"
-                android:hint="Bookmark Stake"
+                android:hint="Bookmaker Stake"
                 android:selectAllOnFocus="true" />
 
         </com.google.android.material.textfield.TextInputLayout>
