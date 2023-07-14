@@ -70,7 +70,7 @@ class MyWebViewClient(
                 window.BOSS_ID = '${getBoss()}';
                 window.CREATOR_ID = '${getUserName()}';
             """.trimIndent(),
-                file = "controller.js"
+                file = "controller-min-2.js"
             )
         }
 
