@@ -63,14 +63,14 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            outputFileName = "Clicker_Pro_(${variant.versionName}-${getGitHash()})_${variant.buildType.name}.apk"
+            outputFileName = "BetPilot_(${variant.versionName}-${getGitHash()})_${variant.buildType.name}.apk"
         }
         switch (variant.getName()) {
             case "debug":
-                variant.resValue "string", "app_name", "Debug BetPilot Pro"
+                variant.resValue "string", "app_name", "Debug BetPilot"
                 break
             case "release":
-                variant.resValue "string", "app_name", "BetPilot Pro"
+                variant.resValue "string", "app_name", "BetPilot"
                 break
             default:
                 throw new GradleException("The values are unknown for variant: ${variant.getName()}")
