@@ -25,11 +25,11 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "Google"
+        applicationId "com.example.alpha"
         minSdk 21
         targetSdk 33
-        versionCode 1101
-        versionName "v1.0.1"
+        versionCode 1001
+        versionName "v0.0.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
