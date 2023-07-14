@@ -76,7 +76,7 @@ class InputFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
 
-        binding.tvMode.text = if (getIsBoss()) "Boss" else "Employee"
+        binding.tvMode.text = if (getIsBoss()) "Pilot" else "Passenger"
         binding.tvUser.text = "Welcome, ${getUserName()}"
 
         binding.apply {

@@ -44,6 +44,7 @@
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
+            android:visibility="gone"
             android:layout_height="wrap_content"
             android:paddingVertical="@dimen/input_fragment_inputs_spacing">
 
@@ -62,6 +63,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:paddingVertical="@dimen/input_fragment_inputs_spacing">
 
             <com.google.android.material.textfield.TextInputEditText
