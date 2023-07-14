@@ -100,6 +100,7 @@ class InputFragment : Fragment() {
             }
 
             fabLogout.setOnClickListener {
+                clearPrefs()
 //                sessionManager.removeCurrentSession()
                 requireActivity().openScreen(LoginActivity::class.java)
                 requireActivity().finish()

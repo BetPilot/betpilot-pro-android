@@ -1,11 +1,15 @@
 package com.example.alpha.helpers
 
 import com.example.alpha.MyApplication
+import com.example.alpha.helpers.utils.clearAll
 
 val myApp = MyApplication.INSTANCE!!
 
 val prefsManager
     get() = myApp.prefsManager
+
+fun clearPrefs() = prefsManager.sharedPreferences.clearAll()
+
 
 fun saveUserName(s: String){
     prefsManager.save("USERNAME", s)
