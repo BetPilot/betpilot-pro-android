@@ -22,12 +22,12 @@ fun WebView.injectJsFromAsset(file: String, prependStatements: String = "") {
         loadUrl(
             """
             javascript:(function() {
-                $prependStatements
+                $prependStatements;
                 var parent = document.getElementsByTagName('head').item(0);
                 var script = document.createElement('script');
                 script.type = 'text/javascript';
-                script.innerHTML = window.atob('" + encoded + "');
-                parent.appendChild(script)
+                script.innerHTML = window.atob('$encoded');
+                parent.appendChild(script);
             })()
             """.trimIndent()
         )

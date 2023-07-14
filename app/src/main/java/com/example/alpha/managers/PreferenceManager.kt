@@ -12,7 +12,7 @@ import javax.inject.Singleton
 
 @Singleton
 class PreferenceManager @Inject constructor(
-    val sharedPreferences: SharedPreferences
+    val sharedPreferences: SharedPreferences,
 ) {
 
     private val editor: SharedPreferences.Editor = sharedPreferences.edit()
@@ -39,6 +39,14 @@ class PreferenceManager @Inject constructor(
     fun onLogout(reason: LogoutReason) {
         Log.d(TAG, "onLogout() called")
         sharedPreferences.clearAll()
+    }
+
+    fun save(s: String, s1: String) {
+        editor.putString(s, s1).commit()
+    }
+
+    fun get(s: String): String? {
+        return sharedPreferences.getString(s, null)
     }
 }
 

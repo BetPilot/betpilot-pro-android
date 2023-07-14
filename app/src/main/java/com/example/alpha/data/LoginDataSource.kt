@@ -16,9 +16,9 @@ class LoginDataSource @Inject constructor(private val client: HttpClient) {
             .validate(username).getOrThrow()
     }
 
-    suspend fun loginNew(username: String, password: String): LoginDTO = runCatching {
+    suspend fun loginNew(username: String, password: String) = runCatching {
         client.get("login?username=$username&password=$password")
-            .body<LoginDTO>()
+            .body<BaseRes<LoginDTO>>()
     }.getOrThrow()
 
     fun logout() {

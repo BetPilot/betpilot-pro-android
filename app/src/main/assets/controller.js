@@ -1,6 +1,6 @@
-const ENABLE_SEND = true;
-const BOSS_ID = "";
-
+const ENABLE_SEND = window.ENABLE_SEND;
+const BOSS_ID = window.BOSS_ID;
+const CREATOR_ID = window.CREATOR_ID;
 
 const xhrInterceptor = (data) => {
     try {
@@ -180,9 +180,7 @@ const basePayload = (obj) => {
 const ifKhatuExch = () => { return window.location.host == 'khatuexch.com' }
 
 const getCreatorId = () => {
-    if (ifKhatuExch()) {
-        return userInfo().name;
-    } else return ""
+    return CREATOR_ID;
 };
 
 const wapisBhejPayload = (joBhejnaHai) => {

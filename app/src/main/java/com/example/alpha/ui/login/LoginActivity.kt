@@ -25,6 +25,10 @@ import com.example.alpha.databinding.ActivityLoginBinding
 import com.example.alpha.helpers.MLog
 import com.example.alpha.helpers.log
 import com.example.alpha.helpers.openScreen
+import com.example.alpha.helpers.saveBoss
+import com.example.alpha.helpers.saveIsBoss
+import com.example.alpha.helpers.savePassword
+import com.example.alpha.helpers.saveUserName
 import com.example.alpha.helpers.showLToast
 import com.example.alpha.managers.PreferenceManager
 import com.example.alpha.managers.SessionManager
@@ -42,8 +46,10 @@ class LoginActivity : AppCompatActivity() {
     private val loginViewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
-    @Inject lateinit var prefsManager: PreferenceManager
-    @Inject lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var prefsManager: PreferenceManager
+    @Inject
+    lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Log.d(TAG, "onCreate() called with: savedInstanceState = $savedInstanceState")
@@ -98,6 +104,14 @@ class LoginActivity : AppCompatActivity() {
                     val welcome = "Welcome, ${it.username}"
                     showLToast(welcome)
 
+
+                    saveUserName(it.username)
+                    saveIsBoss(it.isBoss)
+                    savePassword(binding.password.text.toString())
+                    if (!it.isBoss) {
+                        saveBoss(it.boss)
+                    }
+
                     proceedMainActivity()
                 }
 
@@ -142,8 +156,10 @@ class LoginActivity : AppCompatActivity() {
 
     }
 
+
     private fun proceedMainActivity() {
         openScreen(MainActivity::class.java)
+        finish()
     }
 
     private fun initiateLoginProcess() {
@@ -167,12 +183,12 @@ class LoginActivity : AppCompatActivity() {
         MLog.d(TAG, "onResume() called")
         super.onResume()
 
-        if(ENABLE_FILL_LOGIN_DETAILS){
+        if (ENABLE_FILL_LOGIN_DETAILS) {
             binding.apply {
                 username.setText(LOGIN_DETAILS_USERNAME)
                 password.setText(LOGIN_DETAILS_PASSWORD)
             }
-            if(ENABLE_INITIATE_LOGIN){
+            if (ENABLE_INITIATE_LOGIN) {
                 initiateLoginProcess()
             }
         }

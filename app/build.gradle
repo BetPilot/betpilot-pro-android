@@ -67,10 +67,10 @@ android {
         }
         switch (variant.getName()) {
             case "debug":
-                variant.resValue "string", "app_name", "Debug Clicker Pro"
+                variant.resValue "string", "app_name", "Debug BetPilot Pro"
                 break
             case "release":
-                variant.resValue "string", "app_name", "Clicker Pro"
+                variant.resValue "string", "app_name", "BetPilot Pro"
                 break
             default:
                 throw new GradleException("The values are unknown for variant: ${variant.getName()}")

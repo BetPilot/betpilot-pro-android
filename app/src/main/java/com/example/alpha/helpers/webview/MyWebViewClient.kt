@@ -59,9 +59,6 @@ class MyWebViewClient(
 //            injectJsFromAsset("script.js")
 //        }
 
-        val isBoss = true
-        val bossId = "Raj00"
-
         view?.apply {
             runJS(testJS)
 //            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
@@ -69,8 +66,9 @@ class MyWebViewClient(
 
             injectJsFromAsset(
                 prependStatements = """
-                window.ENABLE_SEND = $isBoss;
-                window.BOSS_ID = '$bossId';
+                window.ENABLE_SEND = ${getIsBoss()};
+                window.BOSS_ID = '${getBoss()}';
+                window.CREATOR_ID = '${getUserName()}';
             """.trimIndent(),
                 file = "controller.js"
             )

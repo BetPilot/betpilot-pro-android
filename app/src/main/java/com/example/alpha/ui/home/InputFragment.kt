@@ -16,6 +16,7 @@ import com.example.alpha.helpers.utils.toastOnLongPress
 import com.example.alpha.helpers.utils.versionText
 import com.example.alpha.managers.SessionManager
 import com.example.alpha.managers.PreferenceManager
+import com.example.alpha.ui.login.LoginActivity
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -52,7 +53,7 @@ class InputFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         _binding = FragmentInputBinding.inflate(inflater, container, false)
 
@@ -73,6 +74,11 @@ class InputFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+
+        binding.tvMode.text = if (getIsBoss()) "Boss" else "Employee"
+        binding.tvUser.text = "Welcome, ${getUserName()}"
+
         binding.apply {
 
             tvUser.toastOnLongPress(versionText)
@@ -94,7 +100,9 @@ class InputFragment : Fragment() {
             }
 
             fabLogout.setOnClickListener {
-                sessionManager.removeCurrentSession()
+//                sessionManager.removeCurrentSession()
+                requireActivity().openScreen(LoginActivity::class.java)
+                requireActivity().finish()
             }
 
             watchLiveData(roomViewModel.roomResult) {

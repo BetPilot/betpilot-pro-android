@@ -28,7 +28,8 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
     fun login(username: String, password: String) {
         viewModelScope.launch {
             val loginNewRes = loginRepository.loginNew(username, password)
-            _loginResultNew.postValue(loginNewRes)
+            val data = loginNewRes.data
+            _loginResultNew.postValue(data)
         }
 
     }

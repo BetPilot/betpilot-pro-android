@@ -4,7 +4,7 @@ import com.example.alpha.data.model.LoggedInUser
 import com.google.gson.annotations.SerializedName
 
 
-
+class BaseRes<T>(val status: Int, val data: T?)
 class LoginDTO(
     @SerializedName("isBoss")
     val isBoss: Boolean,
@@ -15,7 +15,7 @@ class LoginDTO(
     @SerializedName("username")
     val username: String,
 
-) : BaseResponse()
+)
 
 
 fun LoginDTO.validate(username: String): Result<LoggedInUser> {
