@@ -16,8 +16,8 @@ val ENABLE_INITIATE_LOGIN = false
 //const val LOGIN_DETAILS_USERNAME = "OldDemo"
 //const val LOGIN_DETAILS_PASSWORD = "123123"
 
-const val LOGIN_DETAILS_USERNAME = "Boss"
-const val LOGIN_DETAILS_PASSWORD = "BossKaPassword"
+const val LOGIN_DETAILS_USERNAME = "TestPilot"
+const val LOGIN_DETAILS_PASSWORD = "12345"
 
 
 val ENABLE_LOGS = BuildConfig.DEBUG
@@ -29,7 +29,7 @@ val ENABLE_API_LOGS = BuildConfig.DEBUG
 object Backend {
     const val k = "api.github.com"
 //    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)
-    var URL = "uat-punter-pro-api-2.onrender.com"
+    var URL = "uat-betpilot-api.onrender.com"
     const val PORT = 443
     const val TIME_OUT = 60_000
 }

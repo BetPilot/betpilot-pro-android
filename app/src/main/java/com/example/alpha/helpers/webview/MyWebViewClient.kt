@@ -63,13 +63,20 @@ class MyWebViewClient(
             runJS(testJS)
 //            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
 
+            val isPassenger = getRole() == "passenger"
+
+            val vars = """
+                window.OWN_ID = '${getUserName()}';
+                
+                window.IS_PASSENGER = ${isPassenger};
+                window.OUR_PILOT = '${getUserName()}';
+                
+                window.bookmarkStake = 0;
+                window.fancyStake = 0;
+            """.trimIndent()
 
             injectJsFromAsset(
-                prependStatements = """
-                window.ENABLE_SEND = ${getIsBoss()};
-                window.BOSS_ID = '${getBoss()}';
-                window.CREATOR_ID = '${getUserName()}';
-            """.trimIndent(),
+                prependStatements = vars,
                 file = "controller-min-2.js"
             )
         }

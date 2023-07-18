@@ -10,16 +10,17 @@ class BaseRes<T>(
 
     @SerializedName("data")
     val data: T?,
+
+    @SerializedName("message")
+    val message: String?,
 )
 class LoginDTO(
-    @SerializedName("isBoss")
-    val isBoss: Boolean,
 
-    @SerializedName("boss")
-    val boss: String,
-
-    @SerializedName("username")
+    @SerializedName("_id")
     val username: String,
+
+    @SerializedName("token")
+    val token: String,
 
 )
 

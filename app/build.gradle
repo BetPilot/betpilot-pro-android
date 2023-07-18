@@ -63,7 +63,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            outputFileName = "BetPilot_(${variant.versionName}-${getGitHash()})_${variant.buildType.name}.apk"
+            outputFileName = "BetPilot(${variant.versionName}-${getGitHash()})_${variant.buildType.name}.apk"
         }
         switch (variant.getName()) {
             case "debug":

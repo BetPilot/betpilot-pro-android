@@ -28,6 +28,7 @@ import com.example.alpha.helpers.openScreen
 import com.example.alpha.helpers.saveBoss
 import com.example.alpha.helpers.saveIsBoss
 import com.example.alpha.helpers.savePassword
+import com.example.alpha.helpers.saveToken
 import com.example.alpha.helpers.saveUserName
 import com.example.alpha.helpers.showLToast
 import com.example.alpha.managers.PreferenceManager
@@ -106,11 +107,8 @@ class LoginActivity : AppCompatActivity() {
 
 
                     saveUserName(it.username)
-                    saveIsBoss(it.isBoss)
                     savePassword(binding.password.text.toString())
-                    if (!it.isBoss) {
-                        saveBoss(it.boss)
-                    }
+                    saveToken(it.token)
 
                     proceedMainActivity()
                 }

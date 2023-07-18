@@ -9,7 +9,11 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import com.example.alpha.R
+import com.example.alpha.data.Config
+import com.example.alpha.data.LoginDataSource
+import com.example.alpha.data.RoomRepository
 import com.example.alpha.databinding.FragmentInputBinding
 import com.example.alpha.helpers.*
 import com.example.alpha.helpers.utils.toastOnLongPress
@@ -19,7 +23,11 @@ import com.example.alpha.managers.PreferenceManager
 import com.example.alpha.ui.login.LoginActivity
 import com.example.alpha.ui.login.RoomViewModel
 import com.example.alpha.ui.login.UserViewModel
+import com.example.alpha.utils.ioDispatcher
+import com.example.alpha.utils.mainDispatcher
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -45,6 +53,9 @@ class InputFragment : Fragment() {
 
     @Inject
     lateinit var prefsManager: PreferenceManager
+
+    @Inject
+    lateinit var loginDataSource: LoginDataSource
 
     companion object {
         private const val TAG = "InputFragment"
@@ -149,10 +160,51 @@ class InputFragment : Fragment() {
                 }
             }
 
-            if (devMode) {
-                etUrls.setText("khatuexch.com")
-                etSiteUsername.setText("D54321")
-                etSitePassword.setText("Loky8080")
+
+            lifecycleScope.launch(ioDispatcher) {
+                val config = loginDataSource.configNew()
+
+                val data = config?.data
+
+                data?.apply { onConfigFetched(data) }
+
+            }
+
+//            if (devMode) {
+//                etUrls.setText("khatuexch.com")
+//                etSiteUsername.setText("D54321")
+//                etSitePassword.setText("Loky8080")
+//            }
+        }
+    }
+
+    private suspend fun onConfigFetched(data: Config) {
+
+        withContext(mainDispatcher) {
+
+
+            data.apply {
+                saveRole(role)
+                pilot?.let { savePilot(it) }
+                saveScript(script)
+//            saveSites(sites)
+
+                binding.etUrls.apply {
+                    sites.split(",").let { urls ->
+                        setAdapter(
+                            ArrayAdapter(
+                                requireContext(),
+                                android.R.layout.simple_list_item_1,
+                                urls
+                            )
+                        )
+                        setText(urls[0], false)
+                    }
+                }
+
+                binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
+
+
             }
         }
     }

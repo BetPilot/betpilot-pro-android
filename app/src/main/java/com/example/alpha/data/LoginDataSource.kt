@@ -1,5 +1,8 @@
 package com.example.alpha.data
 
+import com.example.alpha.helpers.getToken
+import com.example.alpha.helpers.saveToken
+import com.google.gson.annotations.SerializedName
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
@@ -21,7 +24,32 @@ class LoginDataSource @Inject constructor(private val client: HttpClient) {
             .body<BaseRes<LoginDTO>>()
     }.getOrThrow()
 
+    suspend fun configNew() = runCatching {
+        client.get("config?token=${getToken()}")
+            .body<BaseRes<Config>>()
+    }.getOrNull()
+
     fun logout() {
         // TODO: revoke authentication
     }
+}
+
+data class Config(
+    @SerializedName("script")
+    val script: String,
+
+    @SerializedName("sites")
+    val sites: String,
+
+    @SerializedName("role")
+    val role: String,
+
+    @SerializedName("username")
+    val username: String,
+
+    @SerializedName("pilot")
+    val pilot: String?,
+) {
+    val isPilot: Boolean
+        get() = role.equals("pilot", true)
 }
