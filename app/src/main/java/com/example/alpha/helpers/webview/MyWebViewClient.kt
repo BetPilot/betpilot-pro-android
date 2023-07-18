@@ -7,6 +7,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import com.example.alpha.BuildConfig
 import com.example.alpha.constant.ValuesObj
 import com.example.alpha.helpers.*
 import com.example.alpha.helpers.Javascript.testJS
@@ -66,6 +67,8 @@ class MyWebViewClient(
             val isPassenger = getRole() == "passenger"
 
             val vars = """
+                
+                window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
                 window.OWN_ID = '${getUserName()}';
                 
                 window.IS_PASSENGER = ${isPassenger};

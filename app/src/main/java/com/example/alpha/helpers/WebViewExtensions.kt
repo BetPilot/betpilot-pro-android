@@ -1,6 +1,7 @@
 package com.example.alpha.helpers
 
 import android.util.Base64
+import android.util.Log
 import android.webkit.WebView
 import com.example.alpha.JS_LOG_TAG
 import com.example.alpha.LOG_TAG
@@ -12,7 +13,10 @@ import java.io.InputStream
 const val TAG = "WebViewExtensions"
 
 fun WebView.injectJsFromAsset(file: String, prependStatements: String = "") {
-    MLog.d(TAG, "injectJsFromAsset() called with: file = $file")
+    MLog.d(
+        TAG,
+        "injectJsFromAsset() called with: file = $file, prependStatements = $prependStatements"
+    )
     try {
         val inputStream: InputStream = context.assets.open(file)
         val buffer = ByteArray(inputStream.available())

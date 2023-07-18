@@ -37,12 +37,12 @@
 
 
 ///////////////////////////////////////////////////////////////
-const START_TIME = Date.now();
+window.BETPILOT_START_TIME = Date.now();
 
-log('Bet Pilot Script Starts at ' + START_TIME);
+log('Bet Pilot Script Starts at ' + BETPILOT_START_TIME);
 
 function log(m) {
-    if (ENABLE_LOG) {
+    if (window.ENABLE_LOG) {
         console.log(m);
     }
 };
@@ -765,10 +765,10 @@ body{
 
 
 
-const END_TIME = Date.now();
+window.END_TIME = Date.now();
 
 log('Bet Pilot Script Completed at ' + END_TIME);
-log('Total Time taken by Bet Pilot ' + (END_TIME - START_TIME) + 'ms');
+log('Total Time taken by Bet Pilot ' + (END_TIME - BETPILOT_START_TIME) + 'ms');
 
 
 

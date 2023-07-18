@@ -104,9 +104,9 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
 setOnTouchListener(this@WebViewFragment)
 
-                refresh.setOnClickListener { runJS(Javascript.refreshPage) }
+//                refresh.setOnClickListener { runJS(Javascript.refreshPage) }
 //                enterCreds.setOnClickListener{ runJS(AllPaanel.enterCreds("Klraj543", "Raj909090"))}
-                enterCreds.setOnClickListener { loginWith("D54321", "Loky8080") }
+//                enterCreds.setOnClickListener { loginWith("D54321", "Loky8080") }
 //                enterCreds.setOnClickListener{ runJS(AllPaanel.CLICK_ODDS_BACK_1)}
 //                enterCreds.setOnClickListener{ runJS(AllPaanel.ENTER_BET)}
 //                enterCreds.setOnClickListener{ runJS(AllPaanel.CLICK_PLACE_BET)}
