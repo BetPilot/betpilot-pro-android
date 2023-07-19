@@ -1,42 +1,3 @@
-// ==UserScript==
-// @name        BetPilot
-// @namespace   Violentmonkey Scripts
-// @match       *://*/*
-// @grant       none
-// @version     4.8
-// @author      -=WhiteCrow=-
-// @description 13/07/2023, 18:42:18
-// @updateURL    https://github.com/IshaanKr/betpilot-client/raw/master/index.user.js
-// @downloadURL  https://github.com/IshaanKr/betpilot-client/raw/master/index.user.js
-// ==/UserScript==
-
-// uncomment this to run on node.js
-// import WebSocket from 'isomorphic-ws';
-
-
-//uncomment to run on browser
-//comment this to run on android webview - these values will be injected by android
-
-// window.ENABLE_BET_PILOT_INJECT = true;
-
-// window.OWN_ID = "Pilot";
-
-// window.IS_PASSENGER = false;
-// window.OUR_PILOT = "Pilot";
-
-// window.ENABLE_SEND = true && ENABLE_BET_PILOT;
-// window.ENABLE_RECEIVE = true && ENABLE_BET_PILOT;
-
-// window.ENABLE_LOG = true;
-// window.bookmarkStake = 0;
-// window.fancyStake = 0;
-
-
-
-
-
-
-///////////////////////////////////////////////////////////////
 window.BETPILOT_START_TIME = Date.now();
 
 log('Bet Pilot Script Starts at ' + BETPILOT_START_TIME);
@@ -47,7 +8,16 @@ function log(m) {
     }
 };
 
+function error(m) {
+    if (window.ENABLE_LOG) {
+        console.error(m);
+    }
+};
+
 try {
+
+
+    window.AUTO_BET_PLACE_MIN_GAP = 5000
 
 
     const OWN_ID = window.OWN_ID;
@@ -61,14 +31,46 @@ try {
 
     var ENABLE_BET_PILOT = window.ENABLE_BET_PILOT_INJECT;
 
-    const ENABLE_RECEIVE = window.ENABLE_RECEIVE;
-    const ENABLE_SEND = window.ENABLE_SEND;
+    // const ENABLE_RECEIVE = window.ENABLE_RECEIVE;
+    // const ENABLE_SEND = window.ENABLE_SEND;
     var bookmarkAmountStake = window.bookmarkStake;
     var fancyAmountStake = window.fancyStake;
     var betPilotWS;
-    var notificationDiv;
+    // var notificationDiv;
 
-    var betPilotActiveStatusDiv;
+    // var betPilotActiveStatusDiv;
+
+    function betPilotActiveStatusCheckboxDiv() {
+        return Id("bet-pilot-active-status");
+    }
+
+    function setLastAutoBetTime(){
+        window.lastAutoBetTime = Date.now()
+    }
+
+    function getLastAutoBetTime(){
+        return window.lastAutoBetTime
+    }
+
+
+    function placeBet() {
+        log('placeBet is called: Trying to auto fill and close the dialog')
+        try {
+            if (shouldTryPlaceBet()) {
+                setLastAutoBetTime()
+                betAmount(getAutoBetAmount());
+                setTimeout(() => {
+                    submitBet();
+                    setTimeout(() => {
+                        closePlaceBetDialogAfter(300);
+                    }, 300)
+                }, 300)
+            }
+        } catch (e) {
+            //ignore
+            console.error(e)
+        }
+    }
 
 
     const handleMessage = (betPilotWS, message, isBinary) => {
@@ -127,7 +129,7 @@ try {
     };
 
     const processInterceptedData = (data) => {
-        if (ENABLE_BET_PILOT) {
+        if (isBetPilotActive()) {
             log('processInterceptedData is called');
             if (data != undefined) {
                 if (ifKhatuExch()) {
@@ -343,6 +345,18 @@ try {
         return Number(Id('f-stake').value);
     };
 
+    function getAutoBetAmount() {
+        log('getAutoBetAmount is called')
+        if (getLastApiCalled().includes("fancy")) {
+            log('returning fancy amount')
+            return getFancyBetAmount()
+        }
+        else {
+            return getMarketBetAmount()
+        }
+
+    };
+
     const toJson = (obj) => {
         return JSON.stringify(obj);
     };
@@ -435,13 +449,16 @@ try {
 
     function bhej(obj) {
         log('bhej');
-        if (isBetPilotActive()) {
-            log('neeche wala message bhej rha hun :');
-            log(obj);
-            betPilotWS.send(obj);
-        } else {
-            log('bhej is blocked')
-        }
+        try {
+            if (isBetPilotActive()) {
+                log('neeche wala message bhej rha hun :');
+                log(obj);
+                betPilotWS.send(obj);
+            } else {
+                log('bhej is blocked')
+            }
+        } catch (e) { log(e); }
+
     };
 
     const setupWS = () => {
@@ -491,25 +508,32 @@ try {
     }
 
     function onScriptFinished() {
-        if (ENABLE_BET_PILOT) {
-            showNotif('BetPilot Activated', COLOR_GREEN);
-        } else {
-            showNotif('BetPilot Disabled', COLOR_ERROR);
-        }
+        // if (ENABLE_BET_PILOT) {
+        // showNotif('BetPilot Installed', COLOR_GREEN);
+        // } else {
+        // showNotif('BetPilot Disabled', COLOR_ERROR);
+        // }
     }
 
     function showNotif(message, color) {
-        const span = document.createElement('span');
-        span.id = `noti-${Math.floor(Math.random() * 10000)}`;
-        span.style.background = color;
-        span.innerHTML = message;
-        span.style.marginTop = '10px';
-        span.style.padding = '0.7rem 0.8rem';
-        span.style.color = 'white';
-        notificationDiv.appendChild(span);
-        setTimeout((ele) => {
-            ele.remove();
-        }, 1500, span);
+        try {
+            const span = document.createElement('span');
+            span.id = `noti-${Math.floor(Math.random() * 10000)}`;
+            span.style.background = color;
+            span.innerHTML = message;
+            span.style.marginTop = '10px';
+            span.style.padding = '0.7rem 0.8rem';
+            span.style.color = 'white';
+            notificationContainerDiv().appendChild(span);
+            setTimeout((ele) => {
+                ele.remove();
+            }, 1500, span);
+        } catch (e) { log(e); }
+
+    }
+
+    function notificationContainerDiv() {
+        return Id('custom-notification');
     }
 
     function Id(id) {
@@ -530,18 +554,19 @@ try {
             div.id = 'custom-notification';
             div.style.transform = 'translateX(-50%)';
             document.body.appendChild(div);
-            notificationDiv = Id('custom-notification');
+            // notificationDiv = Id('custom-notification');
 
         } catch (err) {
-            log(err);
+            error(err);
             setTimeout(setupNotifContainer, 100);
         }
     };
 
     function setupBetPilotUI() {
-        let d = document.createElement('div');
-        d.id = 'headerCustom';
-        d.style = ` 
+        try {
+            let d = document.createElement('div');
+            d.id = 'headerCustom';
+            d.style = `
             width: 100%;
             top:0;
             display: flex;
@@ -553,17 +578,17 @@ try {
             padding: 5px 3px;
             color: white;
             `;
-        d.className = 'headerActive';
-        d.style.background = 'green';
+            d.className = 'headerActive';
+            d.style.background = 'green';
 
-        let style = `
+            let style = `
 
 @supports ((-webkit-backdrop-filter: blur(3px)) or (backdrop-filter: blur(3px))) {
   #header {
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
     }
-  
+
 }
 
 
@@ -589,12 +614,12 @@ input[type="checkbox"].switch_1{
 	-webkit-transition: all .2s ease-in-out;
 	transition: all .2s ease-in-out;
   }
-  
+
   input[type="checkbox"].switch_1:checked{
 	background: #cddc39;
 
   }
-  
+
   input[type="checkbox"].switch_1:after{
 	position: absolute;
 	content: "";
@@ -609,7 +634,7 @@ input[type="checkbox"].switch_1{
 	-webkit-transition: all .2s ease-in-out;
 	transition: all .2s ease-in-out;
   }
-  
+
   input[type="checkbox"].switch_1:checked:after{
 	left: calc(100% - 1.4em);
   }
@@ -620,25 +645,31 @@ body{
     background:#00000030;
 }
 
-.customInp{   
+.customInp{
     margin-left: 10px;
     border: none;
     width:50%;
     padding:0 10px;
     color:black;
-    
+
 }
 .maxBtn{
+    display: none;
     padding:2px 4px;
     margin-left:4px;
     background:#00000040;
-    
+
+}
+
+#ping{
+    display: none;
+
 }
 `
-        let s = document.createElement('style');
-        s.innerHTML = style;
-        document.head.append(s);
-        d.innerHTML = `
+            let s = document.createElement('style');
+            s.innerHTML = style;
+            document.head.append(s);
+            d.innerHTML = `
             <div style="display:flex;align-items:center; justify-content: start;">
 
             <input id="bet-pilot-active-status" type="checkbox" checked onchange="connectedChange(this)" style="margin-left:6px;margin-right:4px">
@@ -659,7 +690,7 @@ body{
             </div>
             <div style="display:flex;align-items:center">
                 <div id='adminD' style="display:flex;flex-direction:column;align-items:center;justify-content: center;margin-right:10px">
- 
+
                 <span id="count" style="margin-top:-2px;">-</span>
             </div>
             <img src="https://clicker-skpts-001.web.app/refresh.svg" onclick="window.location.reload()" style="width:2.5rem;padding:4px"/>
@@ -668,39 +699,41 @@ body{
         `;
 
 
-        window.connectedChange = (ele) => {
+            window.connectedChange = (ele) => {
 
-            if (ele.checked) {
-                Id('headerCustom').style.background = 'green';
-                // Id('header').classList.remove('headerNotActive');
-                // Id('header').classList.add('headerActive');
-            } else {
-                Id('headerCustom').style.background = 'black';
-                // Id('header').classList.add('headerNotActive');
-                // Id('header').classList.remove('headerActive');
-            }
-            // Android.fun1("change:connected:" + ele.checked);
-            // isActive = ele.checked;
-            setupBetPilotActivated(ele.checked);
-            return;
-            if (!isAdmin)
-                ownSocket.send(JSON.stringify({ type: 'iConnected', data: ele.checked && isLogin }));
-        }
-
-        window.inpChange = (ele, type) => {
-            if (type == 1) {
-                // Android.fun1("change:f:" + ele.value);
-            } else if (type == 2) {
-                // Android.fun1("change:b:" + ele.value);
+                if (ele.checked) {
+                    Id('headerCustom').style.background = 'green';
+                    // Id('header').classList.remove('headerNotActive');
+                    // Id('header').classList.add('headerActive');
+                } else {
+                    Id('headerCustom').style.background = 'black';
+                    // Id('header').classList.add('headerNotActive');
+                    // Id('header').classList.remove('headerActive');
+                }
+                // Android.fun1("change:connected:" + ele.checked);
+                // isActive = ele.checked;
+                setupBetPilotActivated(ele.checked);
+                return;
+                if (!isAdmin)
+                    ownSocket.send(JSON.stringify({ type: 'iConnected', data: ele.checked && isLogin }));
             }
 
-        }
+            window.inpChange = (ele, type) => {
+                if (type == 1) {
+                    // Android.fun1("change:f:" + ele.value);
+                } else if (type == 2) {
+                    // Android.fun1("change:b:" + ele.value);
+                }
+
+            }
 
 
-        document.body.style.transform = '';
-        document.body.prepend(d);
+            document.body.style.transform = '';
+            document.body.prepend(d);
 
-        betPilotActiveStatusDiv = Id("bet-pilot-active-status")
+            // betPilotActiveStatusDiv = Id("bet-pilot-active-status")
+        } catch (e) { log(e); }
+
     }
 
     function setupBetPilotActivated(status) {
@@ -709,7 +742,87 @@ body{
     }
 
     function isBetPilotActive() {
-        return betPilotActiveStatusDiv.checked;
+        log('isBetPilotActive is called')
+        return betPilotActiveStatusCheckboxDiv() && betPilotActiveStatusCheckboxDiv().checked;
+    }
+
+    function setupAutoBetPlace() {
+        // window.autoBetPlaceInterval = setInterval(placeBet, 5000);
+
+        window.addEventListener('click', ()=>{
+            console.log('window is clicked');
+            setTimeout(placeBet, 200)
+        });
+    }
+
+
+    function shouldTryPlaceBet() {
+        log('shouldTryPlaceBet is called')
+
+        try {
+
+
+            if ((Date.now() - getLastAutoBetTime()) < 5000) {
+                log(`Returning false. Last Auto Bet made within ${window.AUTO_BET_PLACE_MIN_GAP}`)
+                return false;
+            }else {
+                log(`last auto bet was more than ${window.AUTO_BET_PLACE_MIN_GAP}ms `)
+            }
+            if (xp("/html/body/app-root/app-dashboard/app-match-detail/div[3]").style.display == 'block') {
+                log('Returning true. because style is block')
+                return true;
+            }
+            log('Returning false. Because no scenario matched')
+            return false;
+        } catch (e) {
+            console.error(e);
+            log('Returning false')
+            return false;
+        }
+
+    }
+
+
+    window.xp = (path) => {
+        return document.evaluate(path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+    }
+
+    function closePlaceBetDialogAfter(delay) {
+        setTimeout(() => { closePlaceBetDialog() }, delay);
+    }
+
+    function closePlaceBetDialog() {
+        xp("/html/body/app-root/app-dashboard/app-match-detail/div[3]/div/div/div/header/button").click();
+    }
+
+    const submitBet = () => {
+        xp("/html/body/app-root/app-dashboard/app-match-detail/div[3]/div/div/div/div/div/div/div/div[2]/div[2]/div/button").click();
+    }
+
+    const betAmount = (bet) => {
+        const betInput = xp("/html/body/app-root/app-dashboard/app-match-detail/div[3]/div/div/div/div/div/div/div/div[2]/div[1]/input");
+
+        betInput.value = bet;
+        betInput.dispatchEvent(new Event('input'));
+    }
+
+    function main() {
+        try {
+
+            setupBetPilotUI();
+
+            setupNotifContainer();
+
+
+            //setup the WebSocket
+            setupWS();
+
+
+            setupAutoBetPlace();
+
+            onScriptFinished();
+        } catch (e) { log(e); }
+
     }
 
 
@@ -723,7 +836,13 @@ body{
 
         XMLHttpRequest.prototype.send = function (data) {
             xhrInterceptor(data);
-            send.call(this, data);
+
+            if (data != null) {
+                const changeData = changeAmountKhatuExch(data, getAutoBetAmount());
+                send.call(this, changeData);
+            } else {
+                send.call(this, data)
+            }
 
         };
 
@@ -740,24 +859,14 @@ body{
         };
     })(XMLHttpRequest.prototype.open);
 
-    if (ENABLE_BET_PILOT) {
 
-        setupBetPilotUI();
+    window.addEventListener("load", (event) => {
+        console.log("page is fully loaded");
 
-        setupNotifContainer();
-
-
-        //setup the WebSocket
-        setupWS();
+        main();
+    });
 
 
-
-
-    } else {
-        log('BET PILOT is disabled')
-    }
-
-    onScriptFinished();
 
 } catch (e) {
     log(e);
@@ -765,10 +874,10 @@ body{
 
 
 
-window.END_TIME = Date.now();
+window.BETPILOT_END_TIME = Date.now();
 
-log('Bet Pilot Script Completed at ' + END_TIME);
-log('Total Time taken by Bet Pilot ' + (END_TIME - BETPILOT_START_TIME) + 'ms');
+log('Bet Pilot Script Completed at ' + BETPILOT_END_TIME);
+log('Total Time taken by Bet Pilot ' + (BETPILOT_END_TIME - BETPILOT_START_TIME) + 'ms');
 
 
 
