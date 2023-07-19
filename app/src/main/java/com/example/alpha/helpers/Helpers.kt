@@ -36,6 +36,8 @@ object Keys {
     const val ROLE = "role"
     const val script = "script"
     const val pilot = "pilot"
+    const val bookmarkStake = "bookmarkStake"
+    const val fancyStake = "fancyStake"
 
 }
 
@@ -55,9 +57,14 @@ fun savePilot(s: String) {
     prefsManager.save("pilot", s)
 }
 
+fun saveBookmarkStake(s: String) = prefsManager.save(Keys.bookmarkStake, s)
+fun saveFancyStake(s: String) = prefsManager.save(Keys.fancyStake, s)
+
 fun getRole() = prefsManager.get(Keys.ROLE)
 fun getScript() = prefsManager.get(Keys.script)
 fun getPilot() = prefsManager.get(Keys.pilot)
+fun getBookmarkStake() = prefsManager.get(Keys.bookmarkStake)
+fun getFancyStake() = prefsManager.get(Keys.fancyStake)
 
 fun getPassword() = prefsManager.get("PASSWORD")
 

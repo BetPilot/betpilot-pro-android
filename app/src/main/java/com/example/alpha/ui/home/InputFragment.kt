@@ -107,6 +107,9 @@ class InputFragment : Fragment() {
                         setSitePassword(etSitePassword.input())
                     }
                 }
+
+                saveBookmarkStake(etBookmarkStake.input())
+                saveFancyStake(etFancyStake.input())
                 navAction(R.id.home_to_webview)
             }
 

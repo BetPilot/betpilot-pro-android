@@ -76,8 +76,8 @@ class MyWebViewClient(
                 window.IS_PASSENGER = ${isPassenger};
                 window.OUR_PILOT = '${getPilot()}';
                 
-                window.bookmarkStake = 0;
-                window.fancyStake = 0;
+                window.bookmarkStake = ${getBookmarkStake()};
+                window.fancyStake = ${getFancyStake()};
             """.trimIndent()
 
             injectJsFromAsset(
