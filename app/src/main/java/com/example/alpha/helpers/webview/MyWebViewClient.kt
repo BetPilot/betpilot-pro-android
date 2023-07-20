@@ -66,7 +66,7 @@ class MyWebViewClient(
 
             val isPassenger = getRole() == "passenger"
             val enableSelfPilot = false
-            val pilot = if(enableSelfPilot) getUserName() else getPilot()
+            val pilot = if (enableSelfPilot) getUserName() else getPilot()
 
             val vars = """
                 
@@ -82,9 +82,13 @@ class MyWebViewClient(
                 window.fancyStake = ${getFancyStake()};
             """.trimIndent()
 
+            val url1 = if (devMode)
+                "https://betpilot-79205.web.app/uatbetpilot.js"
+            else
+                "https://betpilot-79205.web.app/betpilot.js"
             injectJsFromUrl(
                 id = "betpilot",
-                url = "https://betpilot-79205.web.app/betpilot.js",
+                url = url1,
                 jsStrings = vars
             )
         }
