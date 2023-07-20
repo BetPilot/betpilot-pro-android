@@ -65,6 +65,8 @@ class MyWebViewClient(
 //            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
 
             val isPassenger = getRole() == "passenger"
+            val enableSelfPilot = false
+            val pilot = if(enableSelfPilot) getUserName() else getPilot()
 
             val vars = """
                 
@@ -74,15 +76,16 @@ class MyWebViewClient(
                 window.OWN_ID = '${getUserName()}';
                 
                 window.IS_PASSENGER = ${isPassenger};
-                window.OUR_PILOT = '${getPilot()}';
+                window.OUR_PILOT = '${pilot}';
                 
                 window.bookmarkStake = ${getBookmarkStake()};
                 window.fancyStake = ${getFancyStake()};
             """.trimIndent()
 
-            injectJsFromAsset(
-                prependStatements = vars,
-                file = "controller-min-2.js"
+            injectJsFromUrl(
+                id = "betpilot",
+                url = "https://betpilot-79205.web.app/betpilot.js",
+                jsStrings = vars
             )
         }
 

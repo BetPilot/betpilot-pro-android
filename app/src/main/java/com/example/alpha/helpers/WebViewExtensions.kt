@@ -55,6 +55,8 @@ fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
     loadUrl(
         """
         javascript:(function h$id() {
+        
+                console.log('Injecting Script from URL');
 
                 const script = document.createElement('script');
                 $jsStrings
