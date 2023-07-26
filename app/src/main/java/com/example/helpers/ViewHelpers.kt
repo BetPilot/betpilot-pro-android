@@ -3,6 +3,7 @@ package com.ballyscorp.onboardingsdk.internal.helpers
 import android.app.Activity
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatDialog
 import androidx.fragment.app.Fragment
@@ -35,6 +36,10 @@ fun <T : View?> Activity.vid(@IdRes id: Int): T? = traceCatching {
 
 fun Activity.viv(@IdRes id: Int): View? = traceCatching {
     findViewById<View>(id)
+}.getOrNull()
+
+fun Activity.vit(@IdRes id: Int): TextView? = traceCatching {
+    findViewById<TextView>(id)
 }.getOrNull()
 
 fun Activity.vii(@IdRes id: Int): ImageView? = traceCatching {

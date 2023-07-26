@@ -48,6 +48,8 @@ fun saveRole(s: String) {
 fun save(key: String, value: String) = prefsManager.save(key, value)
 fun save(key: String, value: Int) = prefsManager.save(key, value.toString())
 
+fun pString(key: String) = prefsManager.get(key)
+
 fun saveScript(s: String) {
     prefsManager.save("script", s)
 }

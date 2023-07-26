@@ -7,7 +7,9 @@ import com.example.betpilot.KhatuExch
 import com.example.betpilot.api.ApiResponseCodes
 import com.example.betpilot.api.getApiResponseCode
 import com.example.betpilot.helpers.MLog
+import com.example.pro.khatu.models.KhatuLoginPayload
 import com.example.pro.khatu.models.KhatuLoginResponse
+import com.example.pro.khatuApi
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.engine.android.Android
@@ -31,7 +33,7 @@ import javax.inject.Inject
  */
 class KhatuLoginApi @Inject constructor() {
 
-    private val client: HttpClient =HttpClient(Android) {
+    private val client: HttpClient = HttpClient(Android) {
 
         install(Resources)
 
@@ -64,9 +66,11 @@ class KhatuLoginApi @Inject constructor() {
             onResponse {
                 when (it.getApiResponseCode()) {
                     ApiResponseCodes.FORBIDDEN,
-                    ApiResponseCodes.UNAUTHORIZED -> {
+                    ApiResponseCodes.UNAUTHORIZED,
+                    -> {
 //                        sessionManager.onTokenExpired()
                     }
+
                     else -> {}
                 }
             }
@@ -83,15 +87,32 @@ class KhatuLoginApi @Inject constructor() {
     }
 
     suspend fun login(username: String, password: String) = traceCatching {
-        client.post("/user/login") {
+        client.post("user/login") {
             setBody(
-                listOf(
-                    "username" to username,
-                    "password" to password,
-                    "type" to "C"
-                ).toJson()
+                KhatuLoginPayload(
+                    username = username,
+                    password = password
+                )
             )
         }.body<KhatuLoginResponse>()
+    }
+
+    suspend fun loginR(username: String, password: String) = traceCatching {
+//        client.post("user/login") {
+//            setBody(
+//                KhatuLoginPayload(
+//                    username = username,
+//                    password = password
+//                )
+//            )
+//        }.body<KhatuLoginResponse>()
+
+        khatuApi.login(
+            KhatuLoginPayload(
+                username = username,
+                password = password
+            )
+        ).body()!!
     }
 }
 
@@ -100,7 +121,7 @@ fun List<Pair<String, String>>.toJson(): String {
 
     result.append("{")
 
-    forEach { pair->
+    forEach { pair ->
         result.append("\"${pair.first}\":\"${pair.second}\"")
     }
 

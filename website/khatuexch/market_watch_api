@@ -1,0 +1,18 @@
+curl 'https://khatuexch.com/api/match/marketWatch' \
+  -H 'authority: khatuexch.com' \
+  -H 'accept: application/json, text/plain, */*' \
+  -H 'accept-language: en-GB,en;q=0.8' \
+  -H 'authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJicm93c2VyX2luZm8iOiJNb3ppbGxhLzUuMCAoWDExOyBMaW51eCB4ODZfNjQpIEFwcGxlV2ViS2l0LzUzNy4zNiAoS0hUTUwsIGxpa2UgR2Vja28pIENocm9tZS8xMDcuMC4wLjAgU2FmYXJpLzUzNy4zNiIsImV4cCI6MTY5MDQyNTI4OSwiaXBfYWRkcmVzcyI6IjI0MDE6NDkwMDoxYzhhOjkyYTg6YTM1OjMzZjY6OGE0NjplZDZiIiwibG9naW5fZGF0ZV90aW1lIjoiMjAyMy0wNy0yNiAyMDowNDo0OSIsIm5hbWUiOiJSYWowMCIsIm5iZiI6MTQ0NDQ3ODQwMCwicGFyZW50X2lkIjo4ODYsInBhcmVudF9pZHMiOiIsMSwyLDg4NiwiLCJ1c2VyX2lkIjozNDY5LCJ1c2VyX25hbWUiOiJSYWowMCIsInVzZXJfdHlwZV9pZCI6N30.PvMYw5ob374g3QpAynZhtZpcDGsfhO3PlK4jHiTy1Lk' \
+  -H 'content-type: application/json' \
+  -H 'origin: https://khatuexch.com' \
+  -H 'referer: https://khatuexch.com/m/main/inPlay' \
+  -H 'sec-ch-ua: "Brave";v="107", "Chromium";v="107", "Not=A?Brand";v="24"' \
+  -H 'sec-ch-ua-mobile: ?0' \
+  -H 'sec-ch-ua-platform: "Linux"' \
+  -H 'sec-fetch-dest: empty' \
+  -H 'sec-fetch-mode: cors' \
+  -H 'sec-fetch-site: same-origin' \
+  -H 'sec-gpc: 1' \
+  -H 'user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Safari/537.36' \
+  --data-raw '{"sport_id":"4","in_play_page":1}' \
+  --compressed

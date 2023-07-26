@@ -23,6 +23,7 @@ import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
 import com.example.betpilot.utils.ioDispatcher
 import com.example.betpilot.utils.mainDispatcher
+import com.example.pro.ProActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -176,6 +177,13 @@ class InputFragment : Fragment() {
 //                etSiteUsername.setText("D54321")
 //                etSitePassword.setText("Loky8080")
 //            }
+        }
+
+        binding.betpilotProButton.setOnClickListener {
+            requireActivity().apply {
+                openScreen(ProActivity::class.java)
+                finish()
+            }
         }
     }
 

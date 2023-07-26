@@ -33,7 +33,8 @@ object Backend {
 }
 
 object KhatuExch {
-    var URL = "khatuexch.com/api/"
+    var URL = "khatuexch.com/api"
+    var URLR = "https://khatuexch.com/api/"
     const val PORT = 443
     const val TIME_OUT = 60_000
 }

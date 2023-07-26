@@ -1,0 +1,136 @@
+package com.example.pro.khatu
+
+import android.annotation.SuppressLint
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.ballyscorp.onboardingsdk.internal.helpers.ioDispatcher
+import com.ballyscorp.onboardingsdk.internal.helpers.log
+import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
+import com.ballyscorp.onboardingsdk.internal.helpers.vid
+import com.example.betpilot.R
+import com.example.betpilot.helpers.openScreen
+import com.example.betpilot.helpers.save
+import com.example.betpilot.toJson
+import com.example.pro.khatuApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class KhatuCricketActivity : AppCompatActivity() {
+
+    val khatuCricketAdapter = KhatuCricketAdapter()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_khatu_cricket)
+
+        recyclerView?.layoutManager = LinearLayoutManager(this@KhatuCricketActivity)
+
+        recyclerView?.adapter = khatuCricketAdapter
+
+
+        khatuCricketAdapter.setOnItemClickListener {
+            println("$it is clicked")
+
+            Prefs.MATCH_NAME.save(it.matchName)
+            Prefs.MATCH_ID.save(it.matchId)
+
+            openScreen(KhatuCricketPlaceBetActivity::class.java)
+            finish()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        lifecycleScope.launch(ioDispatcher) {
+
+            val res = khatuApi.marketWatchCricket()
+
+
+            val cricketNames = res.body()?.data?.map {
+                KhatuCricketAdapterItem(
+                    matchName = it.match_name,
+                    matchId = it.match_id
+                )
+            }
+
+            log(cricketNames.toJson())
+
+            withContext(mainDispatcher) {
+                setupRV(cricketNames)
+            }
+
+
+        }
+    }
+
+    private fun setupRV(cricketNames: List<KhatuCricketAdapterItem>?) {
+//        recyclerView.layoutManager = LinearLayoutManager(this@KhatuCricket)
+        khatuCricketAdapter.setRVData(cricketNames!!)
+
+    }
+
+    val recyclerView
+        get() = vid<RecyclerView>(R.id.recycler_view)
+}
+
+class KhatuCricketAdapter : RecyclerView.Adapter<KhatuCricketAdapter.ViewHolder>() {
+
+    var data = listOf<KhatuCricketAdapterItem>()
+
+    var clickListener: KhatuCricketAdapterClickListener? = null
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        // inflates the card_view_design view
+        // that is used to hold list item
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.activity_khatu_cricket_rv_item, parent, false)
+
+        return ViewHolder(view)
+    }
+
+    override fun getItemCount(): Int {
+        return data.size
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val item = data[position]
+
+
+        holder.matchName.setText(item.matchName)
+
+        holder.root.setOnClickListener { clickListener?.invoke(item) }
+    }
+
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun setRVData(list: List<KhatuCricketAdapterItem>) {
+        data = list
+        notifyDataSetChanged()
+    }
+
+    fun setOnItemClickListener(block: KhatuCricketAdapterClickListener) {
+        clickListener = block
+    }
+
+
+    // Holds the views for adding it to image and text
+    class ViewHolder(ItemView: View) : RecyclerView.ViewHolder(ItemView) {
+        val root: View = itemView.findViewById(R.id.root)
+        val matchName: TextView = itemView.findViewById(R.id.khatu_cricket_match_name)
+    }
+}
+
+data class KhatuCricketAdapterItem(
+    val matchName: String,
+    val matchId: String,
+)
+
+typealias KhatuCricketAdapterClickListener = (KhatuCricketAdapterItem) -> Unit

@@ -16,7 +16,7 @@
         android:layout_marginVertical="10dp"
         android:enabled="true"
         android:paddingVertical="10dp"
-        android:text="Username"
+        tools:text="Username"
         android:textSize="18sp" />
 
     <EditText
@@ -28,7 +28,7 @@
         android:layout_marginVertical="10dp"
         android:enabled="true"
         android:paddingVertical="10dp"
-        android:text="Password"
+        tools:text="Password"
         android:textSize="18sp" />
 
     <com.google.android.material.button.MaterialButton
