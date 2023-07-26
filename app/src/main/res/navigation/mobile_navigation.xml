@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/navigation_home"
-        android:name="com.example.alpha.ui.home.InputFragment"
+        android:name="com.example.betpilot.ui.home.InputFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_input">
         <action
@@ -18,7 +18,7 @@
 
     <fragment
         android:id="@+id/navigation_webview"
-        android:name="com.example.alpha.ui.webview.WebViewFragment"
+        android:name="com.example.betpilot.ui.webview.WebViewFragment"
         android:label="@string/title_webview"
         tools:layout="@layout/fragment_dashboard" />
 

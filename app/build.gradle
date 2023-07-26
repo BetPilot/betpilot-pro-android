@@ -21,11 +21,11 @@ appProperties.load(new FileInputStream(appPropertiesFile))
 final BUILD_TIME = new Date().time
 
 android {
-    namespace 'com.example.alpha'
+    namespace 'com.example.betpilot'
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.example.alpha"
+        applicationId "com.example.betpilot"
         minSdk 21
         targetSdk 33
         versionCode 1001

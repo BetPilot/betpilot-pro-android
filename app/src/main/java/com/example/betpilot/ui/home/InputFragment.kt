@@ -1,0 +1,213 @@
+package com.example.betpilot.ui.home
+
+import android.content.SharedPreferences
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
+import com.example.betpilot.R
+import com.example.betpilot.data.Config
+import com.example.betpilot.data.LoginDataSource
+import com.example.betpilot.databinding.FragmentInputBinding
+import com.example.betpilot.helpers.*
+import com.example.betpilot.helpers.utils.toastOnLongPress
+import com.example.betpilot.helpers.utils.versionText
+import com.example.betpilot.managers.SessionManager
+import com.example.betpilot.managers.PreferenceManager
+import com.example.betpilot.ui.login.LoginActivity
+import com.example.betpilot.ui.login.RoomViewModel
+import com.example.betpilot.ui.login.UserViewModel
+import com.example.betpilot.utils.ioDispatcher
+import com.example.betpilot.utils.mainDispatcher
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+
+@AndroidEntryPoint
+class InputFragment : Fragment() {
+
+
+    private var _binding: FragmentInputBinding? = null
+
+    private val binding get() = _binding!!
+
+    private val inputViewModel: InputViewModel by activityViewModels()
+
+    private val userViewModel: UserViewModel by activityViewModels()
+
+    private val roomViewModel: RoomViewModel by activityViewModels()
+
+    @Inject
+    lateinit var prefs: SharedPreferences
+
+    @Inject
+    lateinit var sessionManager: SessionManager
+
+    @Inject
+    lateinit var prefsManager: PreferenceManager
+
+    @Inject
+    lateinit var loginDataSource: LoginDataSource
+
+    companion object {
+        private const val TAG = "InputFragment"
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = FragmentInputBinding.inflate(inflater, container, false)
+
+        return binding.root
+    }
+
+    override fun onDestroyView() {
+        MLog.d(TAG, "onDestroyView() called")
+        super.onDestroyView()
+        _binding = null
+    }
+
+    override fun onResume() {
+        MLog.d(TAG, "onResume() called")
+        userViewModel.refreshLoggedInUser()
+        super.onResume()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+
+        binding.tvMode.text = if (getIsBoss()) "Pilot" else "Passenger"
+        binding.tvUser.text = "Welcome, ${getUserName()}"
+
+        binding.apply {
+
+            tvUser.toastOnLongPress(versionText)
+
+            fab.setOnClickListener {
+                inputViewModel.let { vm ->
+                    val isAdmin = roomViewModel.roomResult.value?.success?.isAdmin == true
+
+                    vm.setUrl("${etUrlsLayout.prefixText}${etUrls.input()}")
+                    vm.setBookmarkStake(etBookmarkStake.input())
+                    vm.setFancyStake(etFancyStake.input())
+                    vm.setIsAdmin(isAdmin)
+                    vm.apply {
+                        setSiteUsername(etSiteUsername.input())
+                        setSitePassword(etSitePassword.input())
+                    }
+                }
+
+                saveBookmarkStake(etBookmarkStake.input())
+                saveFancyStake(etFancyStake.input())
+                navAction(R.id.home_to_webview)
+            }
+
+            fabLogout.setOnClickListener {
+                clearPrefs()
+//                sessionManager.removeCurrentSession()
+                requireActivity().openScreen(LoginActivity::class.java)
+                requireActivity().finish()
+            }
+
+            watchLiveData(roomViewModel.roomResult) {
+                MLog.d(TAG, "watchLiveData() called with: roomResult = $it")
+                val roomResult = it ?: return@watchLiveData
+
+                if (roomResult.success != null) {
+                    binding.apply {
+                        etRoom.setText(roomResult.success.room)
+
+                        etUrls.apply {
+                            roomResult.success.sites.let { urls ->
+                                setAdapter(
+                                    ArrayAdapter(
+                                        requireContext(),
+                                        android.R.layout.simple_list_item_1,
+                                        urls
+                                    )
+                                )
+                                setText(urls[0], false)
+                            }
+                        }
+
+
+                        tvMode.text =
+                            if (roomResult.success.isAdmin) "Admin Mode" else "Worker Mode"
+
+                    }
+                }
+                if (roomResult.error != null) {
+                    showLToast(roomResult.error)
+                }
+            }
+
+            watchLiveData(userViewModel.currentLoggedInUser) { currentLoggedInUser ->
+                MLog.d(
+                    TAG,
+                    "watchLiveData() called with: currentLoggedInUser = $currentLoggedInUser"
+                )
+                currentLoggedInUser?.let { it ->
+                    roomViewModel.getRoom(it.token)
+                    tvUser.text = "Welcome, ${it.id}"
+                }
+            }
+
+
+            lifecycleScope.launch(ioDispatcher) {
+                val config = loginDataSource.configNew()
+
+                val data = config?.data
+
+                data?.apply { onConfigFetched(data) }
+
+            }
+
+//            if (devMode) {
+//                etUrls.setText("khatuexch.com")
+//                etSiteUsername.setText("D54321")
+//                etSitePassword.setText("Loky8080")
+//            }
+        }
+    }
+
+    private suspend fun onConfigFetched(data: Config) {
+
+        withContext(mainDispatcher) {
+
+
+            data.apply {
+                saveRole(role)
+                pilot?.let { savePilot(it) }
+                saveScript(script)
+//            saveSites(sites)
+
+                binding.etUrls.apply {
+                    sites.split(",").let { urls ->
+                        setAdapter(
+                            ArrayAdapter(
+                                requireContext(),
+                                android.R.layout.simple_list_item_1,
+                                urls
+                            )
+                        )
+                        setText(urls[0], false)
+                    }
+                }
+
+                binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
+
+
+            }
+        }
+    }
+
+}

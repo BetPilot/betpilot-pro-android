@@ -1,0 +1,37 @@
+/*
+ * Created by ishaan on 14/07/23, 5:01 pm
+ * Copyright (c) 2023 . All rights reserved by Bally's Corporation.
+ * Last modified 14/07/23, 5:01 pm
+ */
+
+package com.ballyscorp.onboardingsdk.internal.helpers
+
+import android.util.Log
+
+var DEFAULT_LOG_TAG = "DEFAULT_TAG"
+
+var ENABLE_LOGS = true
+
+fun Any.log(s: String) = _log(s, this::class.java.simpleName.toString())
+fun Any.logw(s: String) = logWarning(s, this::class.java.simpleName.toString())
+
+fun _log(s : String, tag : String = DEFAULT_LOG_TAG) {
+    if (ENABLE_LOGS) Log.i(DEFAULT_LOG_TAG, "[$tag] $s")
+}
+
+fun logWarning(s : String, tag : String = DEFAULT_LOG_TAG) = _logWarning(s, tag = tag)
+
+fun logError(s : String, tag : String = DEFAULT_LOG_TAG) {
+    _logError(s, tag = tag)
+}
+
+fun _logError(s : String, tag : String = DEFAULT_LOG_TAG) {
+    if (ENABLE_LOGS) Log.e(DEFAULT_LOG_TAG, "[$tag] $s")
+    
+}
+
+fun _logWarning(s : String, tag : String = DEFAULT_LOG_TAG) {
+    if (ENABLE_LOGS) {
+        Log.w(DEFAULT_LOG_TAG, "[$tag] $s")
+    }
+}

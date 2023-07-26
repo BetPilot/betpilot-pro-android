@@ -1,0 +1,46 @@
+package com.ballyscorp.onboardingsdk.internal.helpers
+
+import android.app.Activity
+import android.view.View
+import android.widget.ImageView
+import androidx.annotation.IdRes
+import androidx.appcompat.app.AppCompatDialog
+import androidx.fragment.app.Fragment
+
+fun View?.visible() = this?.run { visibility = View.VISIBLE }
+
+fun View?.gone() = this?.run { visibility = View.GONE }
+
+fun View?.invisible() = this?.run { visibility = View.INVISIBLE }
+
+val View.screenLocation
+    get(): IntArray {
+        val point = IntArray(2)
+        getLocationOnScreen(point)
+        return point
+    }
+
+
+fun <T : View?> Fragment.vid(@IdRes id: Int): T? = traceCatching {
+    requireActivity().vid<T>(id)
+}.getOrNull()
+
+fun Fragment.viv(@IdRes id: Int): View? = traceCatching {
+    requireActivity().vid<View>(id)
+}.getOrNull()
+
+fun <T : View?> Activity.vid(@IdRes id: Int): T? = traceCatching {
+    findViewById<T>(id)
+}.getOrNull()
+
+fun Activity.viv(@IdRes id: Int): View? = traceCatching {
+    findViewById<View>(id)
+}.getOrNull()
+
+fun Activity.vii(@IdRes id: Int): ImageView? = traceCatching {
+    findViewById<ImageView>(id)
+}.getOrNull()
+
+fun <T : View?> AppCompatDialog.vid(@IdRes id: Int): T? = traceCatching {
+    findViewById<T>(id)
+}.getOrNull()

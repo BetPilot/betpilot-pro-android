@@ -1,0 +1,54 @@
+package com.example.betpilot.data
+
+import com.example.betpilot.helpers.getToken
+import com.google.gson.annotations.SerializedName
+import io.ktor.client.*
+import io.ktor.client.call.*
+import io.ktor.client.request.*
+import javax.inject.Inject
+
+/**
+ * Class that handles authentication w/ login credentials and retrieves user information.
+ */
+class LoginDataSource @Inject constructor(private val client: HttpClient) {
+
+    suspend fun login(username: String, password: String) = runCatching {
+        client.get("login?username=$username&password=$password")
+            .body<LoginDTO>()
+            .validate(username).getOrThrow()
+    }
+
+    suspend fun loginNew(username: String, password: String) = runCatching {
+        client.get("login?username=$username&password=$password")
+            .body<BaseRes<LoginDTO>>()
+    }.getOrThrow()
+
+    suspend fun configNew() = runCatching {
+        client.get("config?token=${getToken()}")
+            .body<BaseRes<Config>>()
+    }.getOrNull()
+
+    fun logout() {
+        // TODO: revoke authentication
+    }
+}
+
+data class Config(
+    @SerializedName("script")
+    val script: String,
+
+    @SerializedName("sites")
+    val sites: String,
+
+    @SerializedName("role")
+    val role: String,
+
+    @SerializedName("username")
+    val username: String,
+
+    @SerializedName("pilot")
+    val pilot: String?,
+) {
+    val isPilot: Boolean
+        get() = role.equals("pilot", true)
+}

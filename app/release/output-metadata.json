@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "com.example.alpha.Chrome",
+  "variantName": "release",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 1001,
+      "versionName": "v0.0.3",
+      "outputFile": "BetPilot(v0.0.3-9d94258)_release.apk"
+    }
+  ],
+  "elementType": "File"
+}
