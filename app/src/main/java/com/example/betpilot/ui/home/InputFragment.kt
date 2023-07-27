@@ -24,6 +24,10 @@ import com.example.betpilot.ui.login.UserViewModel
 import com.example.betpilot.utils.ioDispatcher
 import com.example.betpilot.utils.mainDispatcher
 import com.example.pro.ProActivity
+import com.example.pro.khatu.persist
+import com.example.pro.khatu.save
+import com.example.state.PREF_APP_OUR_PILOT
+import com.example.state.PREF_APP_ROLE
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -194,7 +198,15 @@ class InputFragment : Fragment() {
 
             data.apply {
                 saveRole(role)
-                pilot?.let { savePilot(it) }
+                role.persist(PREF_APP_ROLE)
+
+
+                pilot?.let {
+                    savePilot(pilot)
+                    pilot.persist(PREF_APP_OUR_PILOT)
+                }
+
+
                 saveScript(script)
 //            saveSites(sites)
 

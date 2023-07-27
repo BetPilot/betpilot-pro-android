@@ -12,8 +12,7 @@ import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
 import com.ballyscorp.onboardingsdk.internal.helpers.vit
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
-import com.example.betpilot.helpers.pString
-import com.example.betpilot.helpers.showSToast
+import com.example.betpilot.helpers.getValueFromPrefs
 import com.example.betpilot.helpers.showSToastM
 import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
@@ -25,9 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.util.Calendar
-import java.util.Date
 
 class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
@@ -107,8 +104,8 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     override fun onStart() {
         super.onStart()
 
-        vit(R.id.match_id)?.text = Prefs.MATCH_ID.prefs()
-        vit(R.id.match_name)?.text = Prefs.MATCH_NAME.prefs()
+        vit(R.id.match_id)?.text = Prefs.MATCH_ID.value()
+        vit(R.id.match_name)?.text = Prefs.MATCH_NAME.value()
 
         getMarketDetailJob = getMarketDetailFromServer()
     }
@@ -125,7 +122,7 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
                     if (isActive) {
                         log("Getting Market Data : ${System.currentTimeMillis()}")
                         val res =
-                            khatuApi.cricketMatchDetail(GetMatchDetailPayload(match_id = Prefs.MATCH_ID.prefs()!!))
+                            khatuApi.cricketMatchDetail(GetMatchDetailPayload(match_id = Prefs.MATCH_ID.value()!!))
                                 .body()!!
 
 
@@ -169,12 +166,12 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
                 lifecycleScope.launch(ioDispatcher) {
                     traceCatching {
                         val body = PlaceMarketBetPayload(
-                            match_id = Prefs.MATCH_ID.prefs()!!,
+                            match_id = Prefs.MATCH_ID.value()!!,
                             is_back = "0",
                             marketName = "Match Odds",
                             odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
                             stack = 100,
-                            user_id = Prefs.USER_ID.prefs()?.toInt()!!,
+                            user_id = Prefs.USER_ID.value()?.toInt()!!,
                             market_id = matchOddsMarket.market_id!!,
                             selection_id = teamOne.selection_id
                         )
@@ -288,7 +285,14 @@ suspend fun TextView.setTextM(name: String) = withContext(mainDispatcher) {
     setText(name)
 }
 
-fun String.prefs() = pString(this)
+fun String.value() = getValueFromPrefs(this)
 
+fun String.persist(key: String) = com.example.betpilot.helpers.save(key, this)
+fun Int.persist(key: String) = toString().persist(key)
+
+@Deprecated(
+    message = "Use persist()",
+    ReplaceWith("s.persist(this)")
+)
 fun String.save(s: String) = com.example.betpilot.helpers.save(this, s)
-fun String.save(i: Int) = save(i.toString())
+fun String.save(i: Int) = i.toString().persist(this)

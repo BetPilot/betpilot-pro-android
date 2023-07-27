@@ -1,0 +1,21 @@
+package com.example.state
+
+const val PREF_APP_TOKEN = "PREF_APP_TOKEN"
+
+const val PREF_APP_PASSWORD = "PREF_APP_PASS"
+
+const val PREF_APP_USERNAME = "PREF_APP_USERNAME"
+
+const val PREF_APP_ROLE = "PREF_APP_ROLE"
+
+const val PREF_APP_OUR_PILOT = "PREF_APP_OUR_PILOT"
+
+
+
+
+
+
+const val PREF_WEBSITE_TOKEN = "PREF_WEBSITE_TOKEN"
+
+const val PREF_MATCH_ID = "PREF_MATCH_ID"
+const val PREF_MATCH_NAME = "PREF_MATCH_NAME"

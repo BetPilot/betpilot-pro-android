@@ -1,10 +1,7 @@
 package com.example.betpilot.ui.login
 
 import android.app.Activity
-import androidx.lifecycle.Observer
 import android.os.Bundle
-import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatActivity
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
@@ -14,14 +11,17 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Observer
 import com.example.betpilot.ENABLE_FILL_LOGIN_DETAILS
 import com.example.betpilot.ENABLE_INITIATE_LOGIN
 import com.example.betpilot.LOGIN_DETAILS_PASSWORD
 import com.example.betpilot.LOGIN_DETAILS_USERNAME
 import com.example.betpilot.MainActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
-
 import com.example.betpilot.helpers.MLog
+import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.log
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.savePassword
@@ -32,6 +32,11 @@ import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.toJson
 import com.example.pro.ProActivity
+import com.example.pro.khatu.persist
+import com.example.pro.khatu.save
+import com.example.state.PREF_APP_PASSWORD
+import com.example.state.PREF_APP_TOKEN
+import com.example.state.PREF_APP_USERNAME
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -47,6 +52,7 @@ class LoginActivity : AppCompatActivity() {
 
     @Inject
     lateinit var prefsManager: PreferenceManager
+
     @Inject
     lateinit var sessionManager: SessionManager
 
@@ -107,6 +113,10 @@ class LoginActivity : AppCompatActivity() {
                     saveUserName(it.username)
                     savePassword(binding.password.text.toString())
                     saveToken(it.token)
+
+                    it.username.persist(PREF_APP_USERNAME)
+                    binding.password.input().persist(PREF_APP_PASSWORD)
+                    it.token.persist(PREF_APP_TOKEN)
 
                     proceedMainActivity()
                 }
@@ -197,7 +207,6 @@ class LoginActivity : AppCompatActivity() {
             }
         }
     }
-
 
 
     private fun showLoginFailed(@StringRes errorString: Int) {

@@ -19,6 +19,8 @@ import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.save
 import com.example.betpilot.toJson
 import com.example.pro.khatuApi
+import com.example.state.PREF_MATCH_ID
+import com.example.state.PREF_MATCH_NAME
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,8 +40,12 @@ class KhatuCricketActivity : AppCompatActivity() {
         khatuCricketAdapter.setOnItemClickListener {
             println("$it is clicked")
 
-            Prefs.MATCH_NAME.save(it.matchName)
-            Prefs.MATCH_ID.save(it.matchId)
+            it.matchName.persist(Prefs.MATCH_NAME)
+            it.matchName.persist(PREF_MATCH_NAME)
+
+
+            it.matchId.persist(Prefs.MATCH_ID)
+            it.matchId.persist(PREF_MATCH_ID)
 
             openScreen(KhatuCricketPlaceBetActivity::class.java)
         }
