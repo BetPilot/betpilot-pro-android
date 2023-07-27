@@ -19,6 +19,7 @@ import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatuApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -109,16 +110,26 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         return lifecycleScope.launch(ioDispatcher) {
             traceCatching {
 
-                log("Getting Market Data : ${System.currentTimeMillis()}")
-                val res =
-                    khatuApi.cricketMatchDetail(GetMatchDetailPayload(match_id = Prefs.MATCH_ID.prefs()!!))
-                        .body()!!
+                while (true) {
+                    if (isActive) {
+                        log("Getting Market Data : ${System.currentTimeMillis()}")
+                        val res =
+                            khatuApi.cricketMatchDetail(GetMatchDetailPayload(match_id = Prefs.MATCH_ID.prefs()!!))
+                                .body()!!
 
-                setupPlaceBetData(res)
 
-                delay(10000L)
+                        log("Complete Getting Market Data : ${System.currentTimeMillis()}")
 
-                getMarketDetailJob = getMarketDetailFromServer()
+                        setupPlaceBetData(res)
+
+                        log("Complete Setting Market Data : ${System.currentTimeMillis()}")
+
+                        delay(10000L)
+
+                        log("Complete Getting and Setting Market Data : ${System.currentTimeMillis()}")
+                    }
+
+                }
             }
         }
     }
@@ -126,7 +137,7 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     private suspend fun setupPlaceBetData(res: KhatuCricketGetMatchDetailResponse) {
         res.data.fancies.forEachIndexed { index, fancy ->
             traceCatching {
-                fancyTitleList!!.get(index)!!.setText(fancy.name)
+                fancyTitleList!!.get(index)!!.setTextMain(fancy.name)
             }
         }
 
@@ -134,11 +145,11 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         val matchOddsMarket = res.data.markets.first { it.name == "Match Odds" }
 
         val teamOne = matchOddsMarket.runner_json[0]
-        teamOneTitle?.setText(teamOne.name)
+        teamOneTitle?.setTextMain(teamOne.name)
 
-        teamOneLay?.setText(teamOne.lay.firstOrNull()!!.price)
+        teamOneLay?.setTextMain(teamOne.lay.firstOrNull()!!.price)
         teamOneLay?.setTag(teamOne.lay.firstOrNull()!!)
-        withContext(mainDispatcher){
+        withContext(mainDispatcher) {
 
             teamOneLay?.setOnClickListener {
                 lifecycleScope.launch(ioDispatcher) {
@@ -166,30 +177,30 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         }
 
 
-        teamOneBack?.setText(teamOne.back.firstOrNull()!!.price)
+        teamOneBack?.setTextMain(teamOne.back.firstOrNull()!!.price)
         teamOneBack?.setTag(teamOne.back.firstOrNull()!!)
 //        teamOneBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
         val teamTwo = matchOddsMarket.runner_json[1]
-        teamTwoTitle?.setText(teamTwo.name)
+        teamTwoTitle?.setTextMain(teamTwo.name)
 
-        teamTwoLay?.setText(teamTwo.lay.firstOrNull()!!.price)
+        teamTwoLay?.setTextMain(teamTwo.lay.firstOrNull()!!.price)
         teamTwoLay?.setTag(teamTwo.lay.firstOrNull()!!)
 //        teamTwoLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
 
-        teamTwoBack?.setText(teamTwo.back.firstOrNull()!!.price)
+        teamTwoBack?.setTextMain(teamTwo.back.firstOrNull()!!.price)
         teamTwoBack?.setTag(teamTwo.back.firstOrNull()!!)
 //        teamTwoBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
         val teamThree = matchOddsMarket.runner_json[2]
-        teamThreeTitle?.setText(teamThree.name)
+        teamThreeTitle?.setTextMain(teamThree.name)
 
-        teamThreeLay?.setText(teamThree.lay.firstOrNull()!!.price)
+        teamThreeLay?.setTextMain(teamThree.lay.firstOrNull()!!.price)
         teamThreeLay?.setTag(teamThree.lay.firstOrNull()!!)
 //        teamThreeLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
-        teamThreeBack?.setText(teamThree.back.firstOrNull()!!.price)
+        teamThreeBack?.setTextMain(teamThree.back.firstOrNull()!!.price)
         teamThreeBack?.setTag(teamThree.back.firstOrNull()!!)
 //        teamThreeBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
@@ -231,6 +242,10 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 //            }
 //        }
     }
+}
+
+suspend fun TextView.setTextMain(name: String) = withContext(mainDispatcher) {
+    setText(name)
 }
 
 fun String.prefs() = pString(this)

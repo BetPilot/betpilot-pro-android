@@ -22,7 +22,7 @@ val ENABLE_LOGS = BuildConfig.DEBUG
 const val LOG_TAG = "ButtonPro"
 val JS_LOG_TAG : String = "JSButtonPro"
 
-val ENABLE_API_LOGS = BuildConfig.DEBUG
+val ENABLE_API_LOGS = false
 
 object Backend {
     const val k = "api.github.com"
