@@ -32,7 +32,15 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity() {
     var teamTwoTitle: TextView? = null
     var teamThreeTitle: TextView? = null
 
-    var fancyTitleList :List<TextView?>? = null
+    var teamOneLay: TextView? = null
+    var teamTwoLay: TextView? = null
+    var teamThreeLay: TextView? = null
+
+    var teamOneBack: TextView? = null
+    var teamTwoBack: TextView? = null
+    var teamThreeBack: TextView? = null
+
+    var fancyTitleList: List<TextView?>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +70,18 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity() {
             fancy10Title,
         )
 
+        teamOneTitle = findViewById(R.id.tv_team_one)
+        teamTwoTitle = findViewById(R.id.tv_team_two)
+        teamThreeTitle = findViewById(R.id.tv_team_three)
+
+        teamOneLay = findViewById(R.id.tv_team_one_lay)
+        teamTwoLay = findViewById(R.id.tv_team_two_lay)
+        teamThreeLay = findViewById(R.id.tv_team_three_lay)
+
+        teamOneBack = findViewById(R.id.tv_team_one_back)
+        teamTwoBack = findViewById(R.id.tv_team_two_back)
+        teamThreeBack = findViewById(R.id.tv_team_three_back)
+
     }
 
     override fun onStart() {
@@ -90,6 +110,32 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity() {
                 fancyTitleList!!.get(index)!!.setText(fancy.name)
             }
         }
+
+
+        val matchOddsMarket = res.data.markets.first { it.name == "Match Odds" }
+
+        val teamOne = matchOddsMarket.runner_json[0]
+        teamOneTitle?.setText(teamOne.name)
+        teamOneLay?.setText(teamOne.lay.firstOrNull()!!.price)
+        teamOneBack?.setText(teamOne.back.firstOrNull()!!.price)
+
+        val teamTwo = matchOddsMarket.runner_json[1]
+        teamTwoTitle?.setText(teamTwo.name)
+        teamTwoLay?.setText(teamTwo.lay.firstOrNull()!!.price)
+        teamTwoBack?.setText(teamTwo.back.firstOrNull()!!.price)
+
+        val teamThree = matchOddsMarket.runner_json[2]
+        teamThreeTitle?.setText(teamThree.name)
+        teamThreeLay?.setText(teamThree.lay.firstOrNull()!!.price)
+        teamThreeBack?.setText(teamThree.back.firstOrNull()!!.price)
+
+
+
+
+
+
+
+
     }
 }
 
