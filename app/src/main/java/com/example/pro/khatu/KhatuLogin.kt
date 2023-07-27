@@ -42,17 +42,17 @@ class KhatuLogin : AppCompatActivity() {
     }
 
     val loginButton
-        get()= vid<MaterialButton>(R.id.login_button)
+        get() = vid<MaterialButton>(R.id.login_button)
 
 
     val username
-        get()= vid<EditText>(R.id.username)
+        get() = vid<EditText>(R.id.username)
     val password
-        get()= vid<EditText>(R.id.password)
+        get() = vid<EditText>(R.id.password)
 
     override fun onStart() {
         super.onStart()
-        if(devMode){
+        if (devMode) {
 //            loginButton?.text = "Raj00"
             username?.setText("Raj00")
             password?.setText("Asdf1234")
@@ -72,7 +72,9 @@ class KhatuLogin : AppCompatActivity() {
                 save(Prefs.USER_ID, data.user_id)
                 save(Prefs.USER_NAME, data.user_name)
 
-                withContext(mainDispatcher){
+                Prefs.USER_TYPE_ID.save(data.user_type_id)
+
+                withContext(mainDispatcher) {
                     openScreen(KhatuDashboard::class.java)
                     finish()
                 }
@@ -87,9 +89,14 @@ class KhatuLogin : AppCompatActivity() {
 
 object Prefs {
 
+    val USER_TYPE_ID: String = "user_type_id"
     val MATCH_ID: String = "match_id"
     val MATCH_NAME: String = "match_name"
     val USER_NAME: String = "user_name"
     val USER_ID: String = "user_id"
     val ID: String = "id"
+
+    val WEBSITE_TOKEN = "website_token"
+
+    val APP_TOKEN = "app_token"
 }

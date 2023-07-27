@@ -14,7 +14,6 @@ class KhatuDashboard : AppCompatActivity() {
 
         vid<Button>(R.id.cricket_button)?.setOnClickListener {
             openScreen(KhatuCricketActivity::class.java)
-            finish()
         }
     }
 }

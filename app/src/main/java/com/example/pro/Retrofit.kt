@@ -11,10 +11,13 @@ import com.example.betpilot.KhatuExch
 import com.example.pro.khatu.ADD_HEADERS
 import com.example.pro.khatu.CONTENT_TYPE_JSON
 import com.example.pro.khatu.headerInterceptor
+import com.example.pro.khatu.models.GetMatchDetailPayload
+import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
 import com.example.pro.khatu.models.KhatuLoginPayload
 import com.example.pro.khatu.models.KhatuLoginResponse
 import com.example.pro.khatu.models.MarketWatchCricketResponse
 import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.flow.Flow
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -28,8 +31,8 @@ import java.util.concurrent.TimeUnit
 /**
  * To be used for all the repo calls
  */
-//val onboardingRepo : OnboardingRepo
-//    get() = OnboardingRepo(onboardingApi)
+val khatuRepo : OnboardingRepo
+    get() = OnboardingRepo(khatuApi)
 
 /**
  * To be used for all the api calls
@@ -66,83 +69,18 @@ val retrofit : Retrofit
             .client(okHttpClient)
             .build()
 
-//class OnboardingRepo(val onboardingApi : OnboardingApi) {
+class OnboardingRepo(val onboardingApi : OnboardingApi) {
+//    private suspend fun _scanId(frontImage : String, backImage : String) : Flow<> {
 //
-//    var frontImageHitCount = 0
-//
-//    var backImageHitCount = 0
-//
-//    var scanIdHitCount = 0
-//
-//    suspend fun uploadFrontImageCompat( savedFilePath : String, bitmap : Bitmap) : Result<String> {
-//        frontImageHitCount++
-//
-//        return traceCatching {
-//            _uploadImageCompat(savedFilePath, bitmap).onFailure {
-//                if (it.isInternetException) {
-//                    throw it
-//                }
-//                if (frontImageHitCount >= DEFAULT_FRONT_IMAGE_RETRY_COUNT) {
-//                    throw it
-//                } else {
-//                    return@traceCatching uploadFrontImageCompat(savedFilePath, bitmap).getOrThrow()
-//                }
-//            }.getOrThrow()
-//        }
+////        return traceCatching {
+////            onboardingApi.scanid(ScanIdPayload(
+////                    frontImage = frontImage,
+////                    backImage = backImage
+////            )).body()?.toScanIDResult()!!
+////        }
 //    }
-//
-//    suspend fun uploadBackImageCompat(savedFilePath : String, bitmap : Bitmap) : Result<String> {
-//        backImageHitCount++
-//
-//        return traceCatching {
-//            _uploadImageCompat(savedFilePath, bitmap).onFailure {
-//                if (it.isInternetException) {
-//                    throw it
-//                }
-//                if (backImageHitCount >= DEFAULT_BACK_IMAGE_RETRY_COUNT) {
-//                    throw it
-//                } else {
-//                    return@traceCatching uploadBackImageCompat(savedFilePath, bitmap).getOrThrow()
-//                }
-//            }.getOrThrow()
-//        }
-//    }
-//
-//    private suspend fun _uploadImageCompat(savedFilePath : String, bitmap : Bitmap) : Result<String> {
-//        return traceCatching {
-//            onboardingApi.uploadCompat(File(savedFilePath).asRequestBody("application/octet-stream".toMediaType())).body()?.string()?.imageNameCompat()!!
-//        }
-//    }
-//
-//    private suspend fun _scanId(frontImage : String, backImage : String) : Result<ScanIDResult> {
-//
-//        return traceCatching {
-//            onboardingApi.scanid(ScanIdPayload(
-//                    frontImage = frontImage,
-//                    backImage = backImage
-//            )).body()?.toScanIDResult()!!
-//        }
-//    }
-//
-//    suspend fun scanId(frontImage : String, backImage : String) : Result<ScanIDResult> {
-//        scanIdHitCount++
-//
-//        return traceCatching {
-//            _scanId(frontImage, backImage).onFailure {
-//
-//                if (it.isInternetException) {
-//                    throw it
-//                }
-//
-//                if (scanIdHitCount >= DEFAULT_SCAN_ID_RETRY_COUNT) {
-//                    throw it
-//                } else {
-//                    return@traceCatching scanId(frontImage, backImage).getOrThrow()
-//                }
-//            }.getOrThrow()
-//        }
-//    }
-//}
+
+}
 
 
 
@@ -170,6 +108,10 @@ interface OnboardingApi {
     @POST("match/marketWatch")
     suspend fun marketWatchCricket(@Body body: MarketWatchCricketPayload = MarketWatchCricketPayload()) : Response<MarketWatchCricketResponse>
 
+    @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
+    @POST("match/getMatchDetail")
+    suspend fun cricketMatchDetail(@Body body: GetMatchDetailPayload) : Response<KhatuCricketGetMatchDetailResponse>
+
 
 }
 
@@ -177,7 +119,19 @@ data class MarketWatchCricketPayload(
     @SerializedName("sport_id")
     val sportId: String = "4",
 
+    @SerializedName("is_cup")
+    val is_cup: String = "0",
+
     @SerializedName("in_play_page")
-    val password: Int = 1,
+    val in_play_page: Int = 1,
 )
+
+//data class GetMatchDetailPayload(
+//    @SerializedName("sport_id")
+//    val sportId: String = "4",
+//
+//    @SerializedName("in_play_page")
+//    val password: Int = 1,
+//
+//)
 

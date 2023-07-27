@@ -42,7 +42,6 @@ class KhatuCricketActivity : AppCompatActivity() {
             Prefs.MATCH_ID.save(it.matchId)
 
             openScreen(KhatuCricketPlaceBetActivity::class.java)
-            finish()
         }
     }
 
