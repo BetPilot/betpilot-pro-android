@@ -1,20 +1,28 @@
 package com.example.pro.khatu
 
 import android.os.Bundle
+import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.ballyscorp.onboardingsdk.internal.helpers.ioDispatcher
+import com.ballyscorp.onboardingsdk.internal.helpers.log
+import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
 import com.ballyscorp.onboardingsdk.internal.helpers.vit
 import com.example.betpilot.R
 import com.example.betpilot.helpers.pString
 import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
+import com.example.pro.khatu.models.LayX
+import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatuApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class KhatuCricketPlaceBetActivity : AppCompatActivity() {
+class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
     var fancy1Title: TextView? = null
     var fancy2Title: TextView? = null
@@ -90,21 +98,32 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity() {
         vit(R.id.match_id)?.text = Prefs.MATCH_ID.prefs()
         vit(R.id.match_name)?.text = Prefs.MATCH_NAME.prefs()
 
-        lifecycleScope.launch(ioDispatcher) {
+        getMarketDetailJob = getMarketDetailFromServer()
+    }
+
+    var getMarketDetailJob: Job? = null
+
+    private fun getMarketDetailFromServer(): Job {
+        getMarketDetailJob?.cancel()
+
+        return lifecycleScope.launch(ioDispatcher) {
             traceCatching {
 
+                log("Getting Market Data : ${System.currentTimeMillis()}")
                 val res =
                     khatuApi.cricketMatchDetail(GetMatchDetailPayload(match_id = Prefs.MATCH_ID.prefs()!!))
                         .body()!!
 
                 setupPlaceBetData(res)
+
+                delay(10000L)
+
+                getMarketDetailJob = getMarketDetailFromServer()
             }
-
-
         }
     }
 
-    private fun setupPlaceBetData(res: KhatuCricketGetMatchDetailResponse) {
+    private suspend fun setupPlaceBetData(res: KhatuCricketGetMatchDetailResponse) {
         res.data.fancies.forEachIndexed { index, fancy ->
             traceCatching {
                 fancyTitleList!!.get(index)!!.setText(fancy.name)
@@ -116,26 +135,101 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity() {
 
         val teamOne = matchOddsMarket.runner_json[0]
         teamOneTitle?.setText(teamOne.name)
+
         teamOneLay?.setText(teamOne.lay.firstOrNull()!!.price)
+        teamOneLay?.setTag(teamOne.lay.firstOrNull()!!)
+        withContext(mainDispatcher){
+
+            teamOneLay?.setOnClickListener {
+                lifecycleScope.launch(ioDispatcher) {
+                    traceCatching {
+
+                        val res =
+                            khatuApi.placeMarketBet(
+                                PlaceMarketBetPayload(
+                                    match_id = Prefs.MATCH_ID.prefs()!!,
+                                    is_back = "0",
+                                    marketName = "Match Odds",
+                                    odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
+                                    stack = 100,
+                                    user_id = Prefs.USER_ID.prefs()?.toInt()!!,
+                                    market_id = matchOddsMarket.market_id!!,
+                                    selection_id = teamOne.selection_id
+                                )
+                            )
+                                .body()!!
+
+
+                    }
+                }
+            }
+        }
+
+
         teamOneBack?.setText(teamOne.back.firstOrNull()!!.price)
+        teamOneBack?.setTag(teamOne.back.firstOrNull()!!)
+//        teamOneBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
         val teamTwo = matchOddsMarket.runner_json[1]
         teamTwoTitle?.setText(teamTwo.name)
+
         teamTwoLay?.setText(teamTwo.lay.firstOrNull()!!.price)
+        teamTwoLay?.setTag(teamTwo.lay.firstOrNull()!!)
+//        teamTwoLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
+
+
         teamTwoBack?.setText(teamTwo.back.firstOrNull()!!.price)
+        teamTwoBack?.setTag(teamTwo.back.firstOrNull()!!)
+//        teamTwoBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
         val teamThree = matchOddsMarket.runner_json[2]
         teamThreeTitle?.setText(teamThree.name)
+
         teamThreeLay?.setText(teamThree.lay.firstOrNull()!!.price)
+        teamThreeLay?.setTag(teamThree.lay.firstOrNull()!!)
+//        teamThreeLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
+
         teamThreeBack?.setText(teamThree.back.firstOrNull()!!.price)
+        teamThreeBack?.setTag(teamThree.back.firstOrNull()!!)
+//        teamThreeBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
 
+    }
+
+    override fun onClick(v: View?) {
+        val tag = v?.tag
+        println(tag)
 
 
+        val layX = tag as? LayX
+        val price = layX?.price
+        val size = layX?.size
+        val status = layX?.status
 
 
+        val isBack = "1"
 
 
+//        lifecycleScope.launch(ioDispatcher) {
+//            traceCatching {
+//
+//                val res =
+//                    khatuApi.placeMarketBet(
+//                        PlaceMarketBetPayload(
+//                            match_id = Prefs.MATCH_ID.prefs()!!,
+//                            is_back = isBack,
+//                            marketName = "Match Odds",
+//                            odds = price?.toDouble()!!,
+//                            stack = 100,
+//                            user_id = Prefs.USER_ID.prefs()!!,
+//                            market_id =
+//                        )
+//                    )
+//                        .body()!!
+//
+//
+//            }
+//        }
     }
 }
 

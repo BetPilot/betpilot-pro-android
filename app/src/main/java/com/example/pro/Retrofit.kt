@@ -16,9 +16,11 @@ import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
 import com.example.pro.khatu.models.KhatuLoginPayload
 import com.example.pro.khatu.models.KhatuLoginResponse
 import com.example.pro.khatu.models.MarketWatchCricketResponse
+import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.flow.Flow
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -111,6 +113,12 @@ interface OnboardingApi {
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST("match/getMatchDetail")
     suspend fun cricketMatchDetail(@Body body: GetMatchDetailPayload) : Response<KhatuCricketGetMatchDetailResponse>
+
+    @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
+    @POST("bet/placeMarketBet")
+    suspend fun placeMarketBet(@Body body: PlaceMarketBetPayload) : Response<ResponseBody>
+
+
 
 
 }
