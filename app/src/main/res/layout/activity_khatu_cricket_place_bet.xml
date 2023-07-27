@@ -8,36 +8,43 @@
     tools:context="com.example.pro.khatu.KhatuCricketPlaceBetActivity">
 
     <TextView
-            android:textSize="25sp"
+        android:id="@+id/refresh"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="25sp"
+        tools:text="Refresh Time" />
+
+    <TextView
         android:id="@+id/match_id"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textSize="25sp"
         android:visibility="gone"
         tools:text="Match ID" />
 
     <TextView
-            android:textSize="25sp"
         android:id="@+id/match_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textSize="25sp"
         tools:text="Match Name" />
 
     <TextView
-            android:textSize="25sp"
         android:id="@+id/match_odds"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Match Odds" />
+        android:text="Match Odds"
+        android:textSize="25sp" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
         <TextView
-            android:textSize="25sp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="250dp"
+            android:textSize="25sp"
             tools:text="Max: " />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -46,17 +53,17 @@
             android:layout_weight="1">
 
             <TextView
-            android:textSize="25sp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Lay" />
 
             <TextView
-            android:textSize="25sp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Back" />
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -66,11 +73,11 @@
         android:layout_height="wrap_content">
 
         <TextView
-            android:textSize="25sp"
             android:id="@+id/tv_team_one"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="250dp"
+            android:textSize="25sp"
             tools:text="Team One" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -79,19 +86,19 @@
             android:layout_weight="1">
 
             <TextView
-            android:textSize="25sp"
                 android:id="@+id/tv_team_one_lay"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Lay" />
 
             <TextView
-            android:textSize="25sp"
                 android:id="@+id/tv_team_one_back"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Back" />
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -101,11 +108,11 @@
         android:layout_height="wrap_content">
 
         <TextView
-            android:textSize="25sp"
             android:id="@+id/tv_team_two"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="250dp"
+            android:textSize="25sp"
             tools:text="Team Two" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -114,19 +121,19 @@
             android:layout_weight="1">
 
             <TextView
-            android:textSize="25sp"
                 android:id="@+id/tv_team_two_lay"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Lay" />
 
             <TextView
-            android:textSize="25sp"
                 android:id="@+id/tv_team_two_back"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Back" />
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -136,11 +143,11 @@
         android:layout_height="wrap_content">
 
         <TextView
-            android:textSize="25sp"
             android:id="@+id/tv_team_three"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="250dp"
+            android:textSize="25sp"
             tools:text="Team Three" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -149,19 +156,19 @@
             android:layout_weight="1">
 
             <TextView
-            android:textSize="25sp"
                 android:id="@+id/tv_team_three_lay"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Lay" />
 
             <TextView
-            android:textSize="25sp"
                 android:id="@+id/tv_team_three_back"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textSize="25sp"
                 tools:text="Back" />
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -171,11 +178,11 @@
         android:layout_height="50dp" />
 
     <TextView
-            android:textSize="25sp"
         android:id="@+id/fancy"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="FANCY" />
+        android:text="FANCY"
+        android:textSize="25sp" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -191,11 +198,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #1" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -204,18 +211,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -224,11 +231,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #2" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -237,18 +244,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -257,11 +264,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_3"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #3" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -270,18 +277,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -290,11 +297,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_4"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #4" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -303,18 +310,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -323,11 +330,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_5"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #5" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -336,18 +343,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -357,10 +364,10 @@
                 android:visibility="gone">
 
                 <TextView
-            android:textSize="25sp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #1" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -369,18 +376,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -389,11 +396,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_6"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #6" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -402,18 +409,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -422,11 +429,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_7"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #7" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -435,18 +442,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -455,11 +462,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_8"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #8" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -468,18 +475,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -488,11 +495,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_9"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #9" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -501,18 +508,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -521,11 +528,11 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-            android:textSize="25sp"
                     android:id="@+id/tv_fancy_10"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:textSize="25sp"
                     tools:text="Fancy #10" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -534,18 +541,18 @@
                     android:layout_weight="1">
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Yes" />
+                        android:text="Yes"
+                        android:textSize="25sp" />
 
                     <TextView
-            android:textSize="25sp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="No" />
+                        android:text="No"
+                        android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
 

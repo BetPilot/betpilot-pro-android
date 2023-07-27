@@ -22,6 +22,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.util.Calendar
+import java.util.Date
 
 class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
@@ -48,6 +51,8 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     var teamOneBack: TextView? = null
     var teamTwoBack: TextView? = null
     var teamThreeBack: TextView? = null
+
+    var refresh: TextView? = null
 
     var fancyTitleList: List<TextView?>? = null
 
@@ -90,6 +95,9 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         teamOneBack = findViewById(R.id.tv_team_one_back)
         teamTwoBack = findViewById(R.id.tv_team_two_back)
         teamThreeBack = findViewById(R.id.tv_team_three_back)
+
+
+        refresh = findViewById(R.id.refresh)
 
     }
 
@@ -135,9 +143,12 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private suspend fun setupPlaceBetData(res: KhatuCricketGetMatchDetailResponse) {
+
+        refresh?.setTextM(Calendar.getInstance().refreshTime())
+
         res.data.fancies.forEachIndexed { index, fancy ->
             traceCatching {
-                fancyTitleList!!.get(index)!!.setTextMain(fancy.name)
+                fancyTitleList!!.get(index)!!.setTextM(fancy.name)
             }
         }
 
@@ -145,9 +156,9 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         val matchOddsMarket = res.data.markets.first { it.name == "Match Odds" }
 
         val teamOne = matchOddsMarket.runner_json[0]
-        teamOneTitle?.setTextMain(teamOne.name)
+        teamOneTitle?.setTextM(teamOne.name)
 
-        teamOneLay?.setTextMain(teamOne.lay.firstOrNull()!!.price)
+        teamOneLay?.setTextM(teamOne.lay.firstOrNull()!!.price)
         teamOneLay?.setTag(teamOne.lay.firstOrNull()!!)
         withContext(mainDispatcher) {
 
@@ -177,30 +188,30 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         }
 
 
-        teamOneBack?.setTextMain(teamOne.back.firstOrNull()!!.price)
+        teamOneBack?.setTextM(teamOne.back.firstOrNull()!!.price)
         teamOneBack?.setTag(teamOne.back.firstOrNull()!!)
 //        teamOneBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
         val teamTwo = matchOddsMarket.runner_json[1]
-        teamTwoTitle?.setTextMain(teamTwo.name)
+        teamTwoTitle?.setTextM(teamTwo.name)
 
-        teamTwoLay?.setTextMain(teamTwo.lay.firstOrNull()!!.price)
+        teamTwoLay?.setTextM(teamTwo.lay.firstOrNull()!!.price)
         teamTwoLay?.setTag(teamTwo.lay.firstOrNull()!!)
 //        teamTwoLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
 
-        teamTwoBack?.setTextMain(teamTwo.back.firstOrNull()!!.price)
+        teamTwoBack?.setTextM(teamTwo.back.firstOrNull()!!.price)
         teamTwoBack?.setTag(teamTwo.back.firstOrNull()!!)
 //        teamTwoBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
         val teamThree = matchOddsMarket.runner_json[2]
-        teamThreeTitle?.setTextMain(teamThree.name)
+        teamThreeTitle?.setTextM(teamThree.name)
 
-        teamThreeLay?.setTextMain(teamThree.lay.firstOrNull()!!.price)
+        teamThreeLay?.setTextM(teamThree.lay.firstOrNull()!!.price)
         teamThreeLay?.setTag(teamThree.lay.firstOrNull()!!)
 //        teamThreeLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
-        teamThreeBack?.setTextMain(teamThree.back.firstOrNull()!!.price)
+        teamThreeBack?.setTextM(teamThree.back.firstOrNull()!!.price)
         teamThreeBack?.setTag(teamThree.back.firstOrNull()!!)
 //        teamThreeBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
@@ -244,7 +255,19 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     }
 }
 
-suspend fun TextView.setTextMain(name: String) = withContext(mainDispatcher) {
+fun Calendar.refreshTime(): String {
+    return "Last refreshed: ${this.get(Calendar.HOUR_OF_DAY)}:${this.get(Calendar.MINUTE)}:${this.get(Calendar.SECOND)}.${this.get(Calendar.MILLISECOND)}"
+}
+
+//private fun Instant.refreshTime(): String {
+//    return
+//}
+
+//private fun Date.refreshTime(): String {
+//    this.seconds
+//}
+
+suspend fun TextView.setTextM(name: String) = withContext(mainDispatcher) {
     setText(name)
 }
 
