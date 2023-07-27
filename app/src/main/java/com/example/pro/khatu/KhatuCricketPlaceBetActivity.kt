@@ -10,6 +10,7 @@ import com.ballyscorp.onboardingsdk.internal.helpers.log
 import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
 import com.ballyscorp.onboardingsdk.internal.helpers.vit
+import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
 import com.example.betpilot.helpers.pString
 import com.example.pro.khatu.models.GetMatchDetailPayload
@@ -132,7 +133,7 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
                         log("Complete Setting Market Data : ${System.currentTimeMillis()}")
 
-                        delay(10000L)
+                        delay(GET_MARKET_DETAIL_GAP)
 
                         log("Complete Getting and Setting Market Data : ${System.currentTimeMillis()}")
                     }
@@ -165,21 +166,24 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
             teamOneLay?.setOnClickListener {
                 lifecycleScope.launch(ioDispatcher) {
                     traceCatching {
+                        val body = PlaceMarketBetPayload(
+                            match_id = Prefs.MATCH_ID.prefs()!!,
+                            is_back = "0",
+                            marketName = "Match Odds",
+                            odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
+                            stack = 100,
+                            user_id = Prefs.USER_ID.prefs()?.toInt()!!,
+                            market_id = matchOddsMarket.market_id!!,
+                            selection_id = teamOne.selection_id
+                        )
+
+                        log("Placing Bet: $body")
+
 
                         val res =
                             khatuApi.placeMarketBet(
-                                PlaceMarketBetPayload(
-                                    match_id = Prefs.MATCH_ID.prefs()!!,
-                                    is_back = "0",
-                                    marketName = "Match Odds",
-                                    odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
-                                    stack = 100,
-                                    user_id = Prefs.USER_ID.prefs()?.toInt()!!,
-                                    market_id = matchOddsMarket.market_id!!,
-                                    selection_id = teamOne.selection_id
-                                )
-                            )
-                                .body()!!
+                                body
+                            ).body()!!
 
 
                     }
@@ -204,16 +208,20 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         teamTwoBack?.setTag(teamTwo.back.firstOrNull()!!)
 //        teamTwoBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
-        val teamThree = matchOddsMarket.runner_json[2]
-        teamThreeTitle?.setTextM(teamThree.name)
+        val teamThree = matchOddsMarket.runner_json.getOrNull(2)
 
-        teamThreeLay?.setTextM(teamThree.lay.firstOrNull()!!.price)
-        teamThreeLay?.setTag(teamThree.lay.firstOrNull()!!)
+        teamThree?.let{
+
+            teamThreeTitle?.setTextM(teamThree.name)
+
+            teamThreeLay?.setTextM(teamThree.lay.firstOrNull()!!.price)
+            teamThreeLay?.setTag(teamThree.lay.firstOrNull()!!)
 //        teamThreeLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
-        teamThreeBack?.setTextM(teamThree.back.firstOrNull()!!.price)
-        teamThreeBack?.setTag(teamThree.back.firstOrNull()!!)
+            teamThreeBack?.setTextM(teamThree.back.firstOrNull()!!.price)
+            teamThreeBack?.setTag(teamThree.back.firstOrNull()!!)
 //        teamThreeBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
+        }
 
 
     }
