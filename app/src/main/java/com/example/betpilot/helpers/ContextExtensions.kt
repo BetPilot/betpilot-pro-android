@@ -7,11 +7,15 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.widget.Toast
+import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 //Context Extension Functions
 fun Context?.showSToast(s: String) = showToast(s, Toast.LENGTH_SHORT)
+suspend fun Context?.showSToastM(s: String) =
+    withContext(mainDispatcher) { showToast(s, Toast.LENGTH_SHORT) }
 
 fun Context?.showSToast(i: Int) = showToast(i, Toast.LENGTH_SHORT)
 

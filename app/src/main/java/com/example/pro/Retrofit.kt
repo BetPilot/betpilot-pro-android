@@ -17,6 +17,7 @@ import com.example.pro.khatu.models.KhatuLoginPayload
 import com.example.pro.khatu.models.KhatuLoginResponse
 import com.example.pro.khatu.models.MarketWatchCricketResponse
 import com.example.pro.khatu.models.PlaceMarketBetPayload
+import com.example.pro.khatu.models.PlaceMarketBetResponse
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.flow.Flow
 import okhttp3.OkHttpClient
@@ -116,7 +117,7 @@ interface OnboardingApi {
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST("bet/placeMarketBet")
-    suspend fun placeMarketBet(@Body body: PlaceMarketBetPayload) : Response<ResponseBody>
+    suspend fun placeMarketBet(@Body body: PlaceMarketBetPayload) : Response<PlaceMarketBetResponse>
 
 
 

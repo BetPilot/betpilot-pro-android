@@ -13,6 +13,8 @@ import com.ballyscorp.onboardingsdk.internal.helpers.vit
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
 import com.example.betpilot.helpers.pString
+import com.example.betpilot.helpers.showSToast
+import com.example.betpilot.helpers.showSToastM
 import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
 import com.example.pro.khatu.models.LayX
@@ -179,11 +181,18 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
                         log("Placing Bet: $body")
 
+                        showSToastM("Placing Bet")
+
 
                         val res =
                             khatuApi.placeMarketBet(
                                 body
                             ).body()!!
+
+
+                        if(res.status) {
+                            showSToastM("Success")
+                        }
 
 
                     }
