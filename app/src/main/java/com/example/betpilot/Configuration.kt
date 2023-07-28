@@ -24,16 +24,18 @@ val ENABLE_LOGS = BuildConfig.DEBUG
 const val LOG_TAG = "ButtonPro"
 val JS_LOG_TAG : String = "JSButtonPro"
 
-val ENABLE_API_LOGS = true
+val ENABLE_API_LOGS = BuildConfig.DEBUG
 
 const val GET_MARKET_DETAIL_GAP = 500L
 
-const val ENABLE_INFINITE_MARKET_DETAIL_LOOP = false
+val ENABLE_INFINITE_MARKET_DETAIL_LOOP = !BuildConfig.DEBUG
 
 object Backend {
     const val k = "api.github.com"
 //    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)
     var URL = "uat-betpilot-api.onrender.com"
+
+    var WS_URL = "wss://autobotx-dev-backend.onrender.com/"
     const val PORT = 443
     const val TIME_OUT = 60_000
 }

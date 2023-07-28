@@ -460,10 +460,12 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:gravity="center"
+        android:visibility="gone"
         android:text="Fancy" />
 
     <ScrollView
         android:layout_width="match_parent"
+        android:visibility="gone"
         android:layout_height="180dp">
 
         <androidx.appcompat.widget.LinearLayoutCompat

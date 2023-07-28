@@ -13,11 +13,24 @@ import com.example.betpilot.R
 import com.example.betpilot.data.Config
 import com.example.betpilot.data.LoginDataSource
 import com.example.betpilot.databinding.FragmentInputBinding
-import com.example.betpilot.helpers.*
+import com.example.betpilot.helpers.MLog
+import com.example.betpilot.helpers.clearPrefs
+import com.example.betpilot.helpers.getIsBoss
+import com.example.betpilot.helpers.getUserName
+import com.example.betpilot.helpers.input
+import com.example.betpilot.helpers.navAction
+import com.example.betpilot.helpers.openScreen
+import com.example.betpilot.helpers.saveBookmarkStake
+import com.example.betpilot.helpers.saveFancyStake
+import com.example.betpilot.helpers.savePilot
+import com.example.betpilot.helpers.saveRole
+import com.example.betpilot.helpers.saveScript
+import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.helpers.utils.toastOnLongPress
 import com.example.betpilot.helpers.utils.versionText
-import com.example.betpilot.managers.SessionManager
+import com.example.betpilot.helpers.watchLiveData
 import com.example.betpilot.managers.PreferenceManager
+import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.ui.login.LoginActivity
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
@@ -25,11 +38,11 @@ import com.example.betpilot.utils.ioDispatcher
 import com.example.betpilot.utils.mainDispatcher
 import com.example.pro.ProActivity
 import com.example.pro.khatu.persist
-import com.example.pro.khatu.save
 import com.example.state.PREF_APP_OUR_PILOT
 import com.example.state.PREF_APP_ROLE
 import com.example.state.PREF_FANCY_AMOUNT
 import com.example.state.PREF_MARKET_AMOUNT
+import com.example.websockets.initiateWS
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,6 +103,8 @@ class InputFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        initiateWS()
 
 
         binding.tvMode.text = if (getIsBoss()) "Pilot" else "Passenger"

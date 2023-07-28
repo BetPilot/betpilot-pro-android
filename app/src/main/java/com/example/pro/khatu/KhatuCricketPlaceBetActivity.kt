@@ -19,6 +19,7 @@ import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
 import com.example.betpilot.helpers.getValueFromPrefs
+import com.example.betpilot.toJson
 import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
 import com.example.pro.khatu.models.LayX
@@ -30,12 +31,19 @@ import com.example.state.PREF_APP_USERNAME
 import com.example.state.PREF_FANCY_AMOUNT
 import com.example.state.PREF_MARKET_AMOUNT
 import com.example.state.PREF_WEBSITE_USER_NAME
+import com.example.websockets.WapisBhejPayload
+import com.example.websockets.okHttpClientWS
+import com.example.websockets.wsRequest
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import java.util.Calendar
+import java.util.Date
 
 class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
@@ -316,6 +324,48 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         teamOneBack?.setTextM(teamOne.back.firstOrNull()!!.price)
         teamOneBack?.setTag(teamOne.back.firstOrNull()!!)
 //        teamOneBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
+        withContext(mainDispatcher) {
+
+            teamOneBack?.setOnClickListener {
+                lifecycleScope.launch(ioDispatcher) {
+                    traceCatching {
+
+
+                        val id = System.currentTimeMillis().toString().drop(5)
+
+                        val amount = PREF_MARKET_AMOUNT.valueI()!!
+
+                        val body = PlaceMarketBetPayload(
+                            match_id = Prefs.MATCH_ID.value()!!,
+                            is_back = "1",
+                            marketName = "Match Odds",
+                            odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
+                            stack = amount,
+                            user_id = Prefs.USER_ID.value()?.toInt()!!,
+                            market_id = matchOddsMarket.market_id!!,
+                            selection_id = teamOne.selection_id
+                        )
+
+                        addToLogs(id, "Bet #$id Processing")
+
+
+                        val res =
+                            khatuApi.placeMarketBet(
+                                body
+                            ).body()!!
+
+
+                        if (res.status) {
+                            addToLogs(id, "Bet #$id: Success")
+                        } else
+                            addToLogs(id, "Bet #$id: ${res.message}")
+
+
+                    }
+                }
+            }
+        }
+
 
         val teamTwo = matchOddsMarket.runner_json[1]
         teamTwoTitle?.setTextM(teamTwo.name)
@@ -325,9 +375,94 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 //        teamTwoLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
 
+        withContext(mainDispatcher) {
+
+            teamTwoLay?.setOnClickListener {
+                lifecycleScope.launch(ioDispatcher) {
+                    traceCatching {
+
+
+                        val id = System.currentTimeMillis().toString().drop(5)
+
+                        val amount = PREF_MARKET_AMOUNT.valueI()!!
+
+                        val body = PlaceMarketBetPayload(
+                            match_id = Prefs.MATCH_ID.value()!!,
+                            is_back = "0",
+                            marketName = "Match Odds",
+                            odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
+                            stack = amount,
+                            user_id = Prefs.USER_ID.value()?.toInt()!!,
+                            market_id = matchOddsMarket.market_id!!,
+                            selection_id = teamTwo.selection_id
+                        )
+
+                        addToLogs(id, "Bet #$id Processing")
+
+
+                        val res =
+                            khatuApi.placeMarketBet(
+                                body
+                            ).body()!!
+
+
+                        if (res.status) {
+                            addToLogs(id, "Bet #$id: Success")
+                        } else
+                            addToLogs(id, "Bet #$id: ${res.message}")
+
+
+                    }
+                }
+            }
+        }
+
+
         teamTwoBack?.setTextM(teamTwo.back.firstOrNull()!!.price)
         teamTwoBack?.setTag(teamTwo.back.firstOrNull()!!)
 //        teamTwoBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
+
+        withContext(mainDispatcher) {
+
+            teamTwoBack?.setOnClickListener {
+                lifecycleScope.launch(ioDispatcher) {
+                    traceCatching {
+
+
+                        val id = System.currentTimeMillis().toString().drop(5)
+
+                        val amount = PREF_MARKET_AMOUNT.valueI()!!
+
+                        val body = PlaceMarketBetPayload(
+                            match_id = Prefs.MATCH_ID.value()!!,
+                            is_back = "1",
+                            marketName = "Match Odds",
+                            odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
+                            stack = amount,
+                            user_id = Prefs.USER_ID.value()?.toInt()!!,
+                            market_id = matchOddsMarket.market_id!!,
+                            selection_id = teamTwo.selection_id
+                        )
+
+                        addToLogs(id, "Bet #$id Processing")
+
+
+                        val res =
+                            khatuApi.placeMarketBet(
+                                body
+                            ).body()!!
+
+
+                        if (res.status) {
+                            addToLogs(id, "Bet #$id: Success")
+                        } else
+                            addToLogs(id, "Bet #$id: ${res.message}")
+
+
+                    }
+                }
+            }
+        }
 
         val teamThree = matchOddsMarket.runner_json.getOrNull(2)
 
@@ -339,9 +474,95 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
             teamThreeLay?.setTag(teamThree.lay.firstOrNull()!!)
 //        teamThreeLay?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
 
+
+            withContext(mainDispatcher) {
+
+                teamThreeLay?.setOnClickListener {
+                    lifecycleScope.launch(ioDispatcher) {
+                        traceCatching {
+
+
+                            val id = System.currentTimeMillis().toString().drop(5)
+
+                            val amount = PREF_MARKET_AMOUNT.valueI()!!
+
+                            val body = PlaceMarketBetPayload(
+                                match_id = Prefs.MATCH_ID.value()!!,
+                                is_back = "0",
+                                marketName = "Match Odds",
+                                odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
+                                stack = amount,
+                                user_id = Prefs.USER_ID.value()?.toInt()!!,
+                                market_id = matchOddsMarket.market_id!!,
+                                selection_id = teamThree.selection_id
+                            )
+
+                            addToLogs(id, "Bet #$id Processing")
+
+
+                            val res =
+                                khatuApi.placeMarketBet(
+                                    body
+                                ).body()!!
+
+
+                            if (res.status) {
+                                addToLogs(id, "Bet #$id: Success")
+                            } else
+                                addToLogs(id, "Bet #$id: ${res.message}")
+
+
+                        }
+                    }
+                }
+            }
+
             teamThreeBack?.setTextM(teamThree.back.firstOrNull()!!.price)
             teamThreeBack?.setTag(teamThree.back.firstOrNull()!!)
 //        teamThreeBack?.setOnClickListener(this@KhatuCricketPlaceBetActivity)
+
+
+            withContext(mainDispatcher) {
+
+                teamThreeBack?.setOnClickListener {
+                    lifecycleScope.launch(ioDispatcher) {
+                        traceCatching {
+
+
+                            val id = System.currentTimeMillis().toString().drop(5)
+
+                            val amount = PREF_MARKET_AMOUNT.valueI()!!
+
+                            val body = PlaceMarketBetPayload(
+                                match_id = Prefs.MATCH_ID.value()!!,
+                                is_back = "1",
+                                marketName = "Match Odds",
+                                odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
+                                stack = amount,
+                                user_id = Prefs.USER_ID.value()?.toInt()!!,
+                                market_id = matchOddsMarket.market_id!!,
+                                selection_id = teamThree.selection_id
+                            )
+
+                            addToLogs(id, "Bet #$id Processing")
+
+
+                            val res =
+                                khatuApi.placeMarketBet(
+                                    body
+                                ).body()!!
+
+
+                            if (res.status) {
+                                addToLogs(id, "Bet #$id: Success")
+                            } else
+                                addToLogs(id, "Bet #$id: ${res.message}")
+
+
+                        }
+                    }
+                }
+            }
         }
 
 
@@ -355,14 +576,18 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
             withContext(mainDispatcher) {
                 traceCatching {
 
-                    logcatScroller?.scrollToBottom()
+//                    logcatScroller?.scrollToBottom()
 
                     val textView = TextView(this@KhatuCricketPlaceBetActivity).apply {
                         setId(id.toInt())
                         setText(s)
                     }
 
-                    logcat!!.addView(textView)
+//                    logcat!!.addView(textView)
+
+                    logcat!!.addView(textView , 0)
+
+//                    logcatScroller?.scrollToBottom()
                 }
             }
         }
@@ -402,6 +627,56 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 //
 //            }
 //        }
+    }
+
+
+
+    var webSocket: WebSocket? = null
+
+    fun initiateWS() {
+        webSocket?.cancel()
+
+
+        webSocket =
+            okHttpClientWS.newWebSocket(wsRequest(), myWebSocketListener)
+    }
+
+
+    object myWebSocketListener : WebSocketListener() {
+
+        override fun onOpen(webSocket: WebSocket, response: Response) {
+            log("onOpen() called with: webSocket = $webSocket, response = $response")
+            log("onOpen:")
+            webSocket.send("Android Device Connected")
+
+            webSocket.send(WapisBhejPayload(joBhejnaHai = Date().time).toJson())
+        }
+
+        override fun onMessage(webSocket: WebSocket, text: String) {
+            log("onMessage() called with: webSocket = $webSocket, text = $text")
+            super.onMessage(webSocket, text)
+            log("onMessage: $text")
+        }
+
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+            log(
+                "onClosing() called with: webSocket = $webSocket, code = $code, reason = $reason"
+            )
+            super.onClosing(webSocket, code, reason)
+            log("onClosing: $code $reason")
+        }
+
+        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+            log("onClosed() called with: webSocket = $webSocket, code = $code, reason = $reason")
+            super.onClosed(webSocket, code, reason)
+            log("onClosed: $code $reason")
+        }
+
+        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            log("onFailure() called with: webSocket = $webSocket, t = $t, response = $response")
+            log("onFailure: ${t.message} $response")
+            super.onFailure(webSocket, t, response)
+        }
     }
 }
 
