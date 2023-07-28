@@ -15,7 +15,8 @@
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:paddingVertical="3dp">
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="0dp"
@@ -203,7 +204,6 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="80dp"
-        android:layout_marginTop="12dp"
         android:background="@drawable/white_border"
         android:paddingHorizontal="10dp"
         android:paddingVertical="4dp">
@@ -243,23 +243,16 @@
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:gravity="center">
 
         <TextView
             android:id="@+id/match_odds"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:text="Match Odds\t\tMax: \t"
+            android:text="Match Odds\t\t"
             android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/match_odds_max"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:textSize="12sp"
-            tools:text="100" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -432,6 +425,29 @@
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end">
+
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="Max: \t"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/match_odds_max"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:textSize="12sp"
+            tools:text="100" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -455,6 +471,7 @@
             android:orientation="vertical">
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -497,6 +514,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -537,6 +555,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_3"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -577,6 +596,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -618,6 +638,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_5"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -660,48 +681,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:minWidth="180dp"
-                    tools:text="Fancy #1" />
-
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-
-                        android:background="@drawable/white_border_green_bg"
-                        android:gravity="center"
-                        android:text="Yes"
-                        android:textColor="@color/white"
-                        android:textSize="25sp" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-
-                        android:background="@drawable/white_border_red_bg"
-                        android:gravity="center"
-                        android:text="No"
-                        android:textColor="@color/white"
-                        android:textSize="25sp" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
-            </androidx.appcompat.widget.LinearLayoutCompat>
-
-            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_6"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -744,6 +724,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_7"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -786,6 +767,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_8"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -828,6 +810,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_9"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -870,6 +853,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/ll_fancy_10"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -934,7 +918,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="Last Refresh :\t\t"
-            android:textSize="9sp" />4
+            android:textSize="9sp" />
 
 
         <TextView

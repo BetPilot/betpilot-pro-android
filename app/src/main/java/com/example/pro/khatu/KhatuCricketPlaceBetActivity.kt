@@ -6,10 +6,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.lifecycle.lifecycleScope
+import com.ballyscorp.onboardingsdk.internal.helpers.gone
 import com.ballyscorp.onboardingsdk.internal.helpers.ioDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.log
 import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
+import com.ballyscorp.onboardingsdk.internal.helpers.visible
 import com.ballyscorp.onboardingsdk.internal.helpers.vit
 import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
@@ -46,6 +48,17 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     var fancy9Title: TextView? = null
     var fancy10Title: TextView? = null
 
+    var fancy1Layout: LinearLayoutCompat? = null
+    var fancy2Layout: LinearLayoutCompat? = null
+    var fancy3Layout: LinearLayoutCompat? = null
+    var fancy4Layout: LinearLayoutCompat? = null
+    var fancy5Layout: LinearLayoutCompat? = null
+    var fancy6Layout: LinearLayoutCompat? = null
+    var fancy7Layout: LinearLayoutCompat? = null
+    var fancy8Layout: LinearLayoutCompat? = null
+    var fancy9Layout: LinearLayoutCompat? = null
+    var fancy10Layout: LinearLayoutCompat? = null
+
 
     var teamOneTitle: TextView? = null
     var teamTwoTitle: TextView? = null
@@ -68,21 +81,35 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     var ourPilotTv: TextView? = null
 
     var fancyTitleList: List<TextView?>? = null
+    var fancyLayoutList: List<LinearLayoutCompat?>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_khatu_cricket_place_bet)
 
-        fancy1Title = findViewById<TextView>(R.id.tv_fancy_1)
-        fancy2Title = findViewById<TextView>(R.id.tv_fancy_2)
-        fancy3Title = findViewById<TextView>(R.id.tv_fancy_3)
-        fancy4Title = findViewById<TextView>(R.id.tv_fancy_4)
-        fancy5Title = findViewById<TextView>(R.id.tv_fancy_5)
-        fancy6Title = findViewById<TextView>(R.id.tv_fancy_6)
-        fancy7Title = findViewById<TextView>(R.id.tv_fancy_7)
-        fancy8Title = findViewById<TextView>(R.id.tv_fancy_8)
-        fancy9Title = findViewById<TextView>(R.id.tv_fancy_9)
-        fancy10Title = findViewById<TextView>(R.id.tv_fancy_10)
+        fancy1Title = findViewById(R.id.tv_fancy_1)
+        fancy2Title = findViewById(R.id.tv_fancy_2)
+        fancy3Title = findViewById(R.id.tv_fancy_3)
+        fancy4Title = findViewById(R.id.tv_fancy_4)
+        fancy5Title = findViewById(R.id.tv_fancy_5)
+        fancy6Title = findViewById(R.id.tv_fancy_6)
+        fancy7Title = findViewById(R.id.tv_fancy_7)
+        fancy8Title = findViewById(R.id.tv_fancy_8)
+        fancy9Title = findViewById(R.id.tv_fancy_9)
+        fancy10Title = findViewById(R.id.tv_fancy_10)
+
+        fancy1Layout = findViewById(R.id.ll_fancy_1)
+        fancy2Layout = findViewById(R.id.ll_fancy_2)
+        fancy3Layout = findViewById(R.id.ll_fancy_3)
+        fancy4Layout = findViewById(R.id.ll_fancy_4)
+        fancy5Layout = findViewById(R.id.ll_fancy_5)
+        fancy6Layout = findViewById(R.id.ll_fancy_6)
+        fancy7Layout = findViewById(R.id.ll_fancy_7)
+        fancy8Layout = findViewById(R.id.ll_fancy_8)
+        fancy9Layout = findViewById(R.id.ll_fancy_9)
+        fancy10Layout = findViewById(R.id.ll_fancy_10)
+
+
 
         fancyTitleList = listOf(
             fancy1Title,
@@ -96,6 +123,20 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
             fancy9Title,
             fancy10Title,
         )
+
+        fancyLayoutList = listOf(
+            fancy1Layout,
+            fancy2Layout,
+            fancy3Layout,
+            fancy4Layout,
+            fancy5Layout,
+            fancy6Layout,
+            fancy7Layout,
+            fancy8Layout,
+            fancy9Layout,
+            fancy10Layout,
+        )
+
 
         teamOneTitle = findViewById(R.id.tv_team_one)
         teamTwoTitle = findViewById(R.id.tv_team_two)
@@ -122,6 +163,11 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onStart() {
         super.onStart()
+
+
+        fancyLayoutList?.forEach {
+            it.gone()
+        }
 
     }
 
@@ -198,7 +244,13 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
         res.data.fancies.forEachIndexed { index, fancy ->
             traceCatching {
-                fancyTitleList!!.get(index)!!.setTextM(fancy.name)
+
+                withContext(mainDispatcher){
+
+                    fancyLayoutList!![index]!!.visible()
+
+                    fancyTitleList!![index]!!.setText(fancy.name)
+                }
             }
         }
 
