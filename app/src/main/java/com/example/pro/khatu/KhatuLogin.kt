@@ -72,7 +72,7 @@ class KhatuLogin : AppCompatActivity() {
 
                 val data = res.data
 
-                saveToken(data.token)
+//                saveToken(data.token)
                 data.token.persist(PREF_WEBSITE_TOKEN)
 
                 data.user_id.persist(Prefs.USER_ID)
