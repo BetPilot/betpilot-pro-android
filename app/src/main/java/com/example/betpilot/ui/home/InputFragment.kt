@@ -42,7 +42,6 @@ import com.example.state.PREF_APP_OUR_PILOT
 import com.example.state.PREF_APP_ROLE
 import com.example.state.PREF_FANCY_AMOUNT
 import com.example.state.PREF_MARKET_AMOUNT
-import com.example.websockets.initiateWS
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,8 +102,6 @@ class InputFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        initiateWS()
 
 
         binding.tvMode.text = if (getIsBoss()) "Pilot" else "Passenger"
