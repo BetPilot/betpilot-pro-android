@@ -272,7 +272,7 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
                     traceCatching {
 
 
-                        val id = System.currentTimeMillis().toString().drop(6)
+                        val id = System.currentTimeMillis().toString().drop(5)
 
                         val amount = PREF_MARKET_AMOUNT.valueI()!!
 
