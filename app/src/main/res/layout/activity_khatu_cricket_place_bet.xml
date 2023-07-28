@@ -3,21 +3,231 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_vertical"
+    android:gravity="bottom"
     android:orientation="vertical"
+    android:paddingHorizontal="5dp"
     tools:context="com.example.pro.khatu.KhatuCricketPlaceBetActivity">
 
-    <TextView
-        android:id="@+id/refresh"
-        android:layout_width="wrap_content"
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Username:\t\t"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_username"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textSize="12sp"
+                    tools:text="Username" />
+
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Role:\t\t"
+                    android:textSize="12sp" />
+
+
+                <TextView
+                    android:id="@+id/tv_role"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="0dp"
+                    android:gravity="center"
+                    android:padding="0dp"
+                    android:textSize="12sp"
+                    tools:text="Pilot" />
+
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Our Pilot:\t\t"
+                    android:textSize="12sp" />
+
+
+                <TextView
+                    android:id="@+id/tv_pilot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="0dp"
+                    android:textSize="12sp"
+                    tools:text="Ramji" />
+
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Khatu User:\t\t"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_website_username"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textSize="12sp"
+                    tools:text="Username" />
+
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Market Amount:\t\t"
+                    android:textSize="12sp" />
+
+
+                <TextView
+                    android:id="@+id/et_market_amount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="0dp"
+                    android:gravity="center"
+                    android:padding="0dp"
+                    android:textSize="12sp"
+                    tools:text="100" />
+
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Fancy Amount:\t\t"
+                    android:textSize="12sp" />
+
+
+                <TextView
+                    android:id="@+id/et_fancy_amount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="0dp"
+                    android:textSize="12sp"
+                    tools:text="100" />
+
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="25sp"
-        tools:text="Refresh Time" />
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Logs" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/white_border"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/logger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="5" />
 
     <TextView
         android:id="@+id/match_id"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:textSize="25sp"
         android:visibility="gone"
         tools:text="Match ID" />
@@ -26,23 +236,42 @@
         android:id="@+id/match_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:gravity="center"
         android:textSize="25sp"
         tools:text="Match Name" />
-
-    <TextView
-        android:id="@+id/match_odds"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Match Odds"
-        android:textSize="25sp" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
         <TextView
+            android:id="@+id/match_odds"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="Match Odds\t\tMax: \t"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/match_odds_max"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:textSize="12sp"
+            tools:text="100" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
             android:minWidth="250dp"
             android:textSize="25sp"
             tools:text="Max: " />
@@ -55,16 +284,18 @@
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:layout_weight="1"
-                android:textSize="25sp"
-                tools:text="Lay" />
+                android:gravity="center"
+                android:text="Back" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textSize="25sp"
-                tools:text="Back" />
+                android:gravity="center"
+                android:text="Lay" />
+
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -76,8 +307,9 @@
             android:id="@+id/tv_team_one"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="250dp"
-            android:textSize="25sp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:minWidth="180dp"
             tools:text="Team One" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -86,20 +318,29 @@
             android:layout_weight="1">
 
             <TextView
-                android:id="@+id/tv_team_one_lay"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textSize="25sp"
-                tools:text="Lay" />
-
-            <TextView
                 android:id="@+id/tv_team_one_back"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+
+                android:background="@drawable/white_border_green_bg"
+                android:gravity="center"
+                android:textColor="@color/white"
                 android:textSize="25sp"
                 tools:text="Back" />
+
+            <TextView
+                android:id="@+id/tv_team_one_lay"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+
+                android:background="@drawable/white_border_red_bg"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="25sp"
+                tools:text="Lay" />
+
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -111,8 +352,9 @@
             android:id="@+id/tv_team_two"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="250dp"
-            android:textSize="25sp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:minWidth="180dp"
             tools:text="Team Two" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -121,20 +363,27 @@
             android:layout_weight="1">
 
             <TextView
-                android:id="@+id/tv_team_two_lay"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textSize="25sp"
-                tools:text="Lay" />
-
-            <TextView
                 android:id="@+id/tv_team_two_back"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:background="@drawable/white_border_green_bg"
+                android:gravity="center"
+                android:textColor="@color/white"
                 android:textSize="25sp"
                 tools:text="Back" />
+
+            <TextView
+                android:id="@+id/tv_team_two_lay"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/white_border_red_bg"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="25sp"
+                tools:text="Lay" />
+
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -146,8 +395,9 @@
             android:id="@+id/tv_team_three"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="250dp"
-            android:textSize="25sp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:minWidth="180dp"
             tools:text="Team Three" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -156,37 +406,48 @@
             android:layout_weight="1">
 
             <TextView
-                android:id="@+id/tv_team_three_lay"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textSize="25sp"
-                tools:text="Lay" />
-
-            <TextView
                 android:id="@+id/tv_team_three_back"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+
+                android:background="@drawable/white_border_green_bg"
+                android:gravity="center"
+                android:textColor="@color/white"
                 android:textSize="25sp"
                 tools:text="Back" />
+
+            <TextView
+                android:id="@+id/tv_team_three_lay"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+
+                android:background="@drawable/white_border_red_bg"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="25sp"
+                tools:text="Lay" />
+
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="50dp" />
+        android:layout_height="0dp"
+        android:layout_weight="5" />
 
     <TextView
         android:id="@+id/fancy"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="FANCY"
-        android:textSize="25sp" />
+        android:layout_gravity="center_horizontal"
+        android:gravity="center"
+        android:text="Fancy" />
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="300dp">
+        android:layout_height="180dp">
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
@@ -201,8 +462,9 @@
                     android:id="@+id/tv_fancy_1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #1" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -214,14 +476,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -234,8 +504,9 @@
                     android:id="@+id/tv_fancy_2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #2" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -247,14 +518,20 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -267,8 +544,9 @@
                     android:id="@+id/tv_fancy_3"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #3" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -280,14 +558,20 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -300,8 +584,9 @@
                     android:id="@+id/tv_fancy_4"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #4" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -313,14 +598,21 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -333,8 +625,9 @@
                     android:id="@+id/tv_fancy_5"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #5" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -346,14 +639,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -366,8 +667,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #1" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -379,14 +681,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -399,8 +709,9 @@
                     android:id="@+id/tv_fancy_6"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #6" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -412,14 +723,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -432,8 +751,9 @@
                     android:id="@+id/tv_fancy_7"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #7" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -445,14 +765,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -465,8 +793,9 @@
                     android:id="@+id/tv_fancy_8"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #8" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -478,14 +807,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -498,8 +835,9 @@
                     android:id="@+id/tv_fancy_9"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #9" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -511,14 +849,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -531,8 +877,9 @@
                     android:id="@+id/tv_fancy_10"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="250dp"
-                    android:textSize="25sp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:minWidth="180dp"
                     tools:text="Fancy #10" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
@@ -544,14 +891,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_green_bg"
+                        android:gravity="center"
                         android:text="Yes"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+
+                        android:background="@drawable/white_border_red_bg"
+                        android:gravity="center"
                         android:text="No"
+                        android:textColor="@color/white"
                         android:textSize="25sp" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
@@ -561,6 +916,37 @@
 
 
     </ScrollView>
+
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Last Refresh :\t\t"
+            android:textSize="9sp" />4
+
+
+        <TextView
+            android:id="@+id/refresh"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="9sp"
+            tools:text="Timestamp" />
+
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
 
 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -28,6 +28,8 @@ import com.example.pro.khatu.persist
 import com.example.pro.khatu.save
 import com.example.state.PREF_APP_OUR_PILOT
 import com.example.state.PREF_APP_ROLE
+import com.example.state.PREF_FANCY_AMOUNT
+import com.example.state.PREF_MARKET_AMOUNT
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -111,8 +113,7 @@ class InputFragment : Fragment() {
                     }
                 }
 
-                saveBookmarkStake(etBookmarkStake.input())
-                saveFancyStake(etFancyStake.input())
+                persistInput()
                 navAction(R.id.home_to_webview)
             }
 
@@ -185,10 +186,21 @@ class InputFragment : Fragment() {
 
         binding.betpilotProButton.setOnClickListener {
             requireActivity().apply {
+
+                persistInput()
+
                 openScreen(ProActivity::class.java)
                 finish()
             }
         }
+    }
+
+    private fun persistInput() {
+        saveBookmarkStake(binding.etBookmarkStake.input())
+        saveFancyStake(binding.etFancyStake.input())
+
+        binding.etBookmarkStake.input().persist(PREF_MARKET_AMOUNT)
+        binding.etFancyStake.input().persist(PREF_FANCY_AMOUNT)
     }
 
     private suspend fun onConfigFetched(data: Config) {

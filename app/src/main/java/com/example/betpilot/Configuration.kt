@@ -28,6 +28,8 @@ val ENABLE_API_LOGS = true
 
 const val GET_MARKET_DETAIL_GAP = 500L
 
+const val ENABLE_INFINITE_MARKET_DETAIL_LOOP = false
+
 object Backend {
     const val k = "api.github.com"
 //    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)

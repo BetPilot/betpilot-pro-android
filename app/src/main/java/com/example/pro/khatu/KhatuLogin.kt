@@ -19,6 +19,9 @@ import com.example.betpilot.helpers.save
 import com.example.betpilot.helpers.saveToken
 import com.example.betpilot.helpers.showSToast
 import com.example.state.PREF_WEBSITE_TOKEN
+import com.example.state.PREF_WEBSITE_USER_ID
+import com.example.state.PREF_WEBSITE_USER_NAME
+import com.example.state.PREF_WEBSITE_USER_TYPE_ID
 import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -70,13 +73,16 @@ class KhatuLogin : AppCompatActivity() {
                 val data = res.data
 
                 saveToken(data.token)
-
                 data.token.persist(PREF_WEBSITE_TOKEN)
 
                 data.user_id.persist(Prefs.USER_ID)
+                data.user_id.persist(PREF_WEBSITE_USER_ID)
+
                 data.user_name.persist(Prefs.USER_NAME)
+                data.user_name.persist(PREF_WEBSITE_USER_NAME)
 
                 data.user_type_id.persist(Prefs.USER_TYPE_ID)
+                data.user_type_id.persist(PREF_WEBSITE_USER_TYPE_ID)
 
 
 

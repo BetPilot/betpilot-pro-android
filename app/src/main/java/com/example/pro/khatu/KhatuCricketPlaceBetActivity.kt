@@ -4,21 +4,28 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.lifecycle.lifecycleScope
 import com.ballyscorp.onboardingsdk.internal.helpers.ioDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.log
 import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
 import com.ballyscorp.onboardingsdk.internal.helpers.vit
+import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
 import com.example.betpilot.helpers.getValueFromPrefs
-import com.example.betpilot.helpers.showSToastM
 import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
 import com.example.pro.khatu.models.LayX
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatuApi
+import com.example.state.PREF_APP_OUR_PILOT
+import com.example.state.PREF_APP_ROLE
+import com.example.state.PREF_APP_USERNAME
+import com.example.state.PREF_FANCY_AMOUNT
+import com.example.state.PREF_MARKET_AMOUNT
+import com.example.state.PREF_WEBSITE_USER_NAME
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -53,6 +60,12 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     var teamThreeBack: TextView? = null
 
     var refresh: TextView? = null
+
+    var logcat: LinearLayoutCompat? = null
+
+    var matchOddsMaxText: TextView? = null
+    var roleTV: TextView? = null
+    var ourPilotTv: TextView? = null
 
     var fancyTitleList: List<TextView?>? = null
 
@@ -99,14 +112,45 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
         refresh = findViewById(R.id.refresh)
 
+        logcat = findViewById(R.id.logger)
+
+        matchOddsMaxText = findViewById(R.id.match_odds_max)
+        roleTV = findViewById(R.id.tv_role)
+        ourPilotTv = findViewById(R.id.tv_pilot)
+
     }
 
     override fun onStart() {
         super.onStart()
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+
+        findViewById<TextView>(R.id.tv_username)?.text = PREF_APP_USERNAME.value()
+        findViewById<TextView>(R.id.tv_website_username)?.text = PREF_WEBSITE_USER_NAME.value()
+
+        findViewById<TextView>(R.id.et_market_amount)?.text = PREF_MARKET_AMOUNT.value()
+        findViewById<TextView>(R.id.et_fancy_amount)?.text = PREF_FANCY_AMOUNT.value()
+
+
         vit(R.id.match_id)?.text = Prefs.MATCH_ID.value()
         vit(R.id.match_name)?.text = Prefs.MATCH_NAME.value()
 
+        val role = if (PREF_APP_ROLE.value().equals("pilot", true)) {
+            "Pilot"
+        } else "Passenger"
+
+        vit(R.id.tv_role)?.text = role
+
+        if (PREF_APP_ROLE.value().equals("Pilot", true)) {
+            vit(R.id.tv_pilot)?.text = PREF_APP_OUR_PILOT.value()
+        }
+
+
+        getMarketDetailJob?.cancel()
         getMarketDetailJob = getMarketDetailFromServer()
     }
 
@@ -135,6 +179,12 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
                         delay(GET_MARKET_DETAIL_GAP)
 
                         log("Complete Getting and Setting Market Data : ${System.currentTimeMillis()}")
+
+                        if (!ENABLE_INFINITE_MARKET_DETAIL_LOOP) {
+                            break;
+                        }
+
+
                     }
 
                 }
@@ -153,7 +203,10 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         }
 
 
+        matchOddsMaxText?.setTextM(res.data.max_stack)
+
         val matchOddsMarket = res.data.markets.first { it.name == "Match Odds" }
+
 
         val teamOne = matchOddsMarket.runner_json[0]
         teamOneTitle?.setTextM(teamOne.name)
@@ -165,20 +218,24 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
             teamOneLay?.setOnClickListener {
                 lifecycleScope.launch(ioDispatcher) {
                     traceCatching {
+
+
+                        val id = System.currentTimeMillis().toString().drop(6)
+
+                        val amount = PREF_MARKET_AMOUNT.valueI()!!
+
                         val body = PlaceMarketBetPayload(
                             match_id = Prefs.MATCH_ID.value()!!,
                             is_back = "0",
                             marketName = "Match Odds",
                             odds = teamOne.lay.firstOrNull()!!.price?.toDouble()!!,
-                            stack = 100,
+                            stack = amount,
                             user_id = Prefs.USER_ID.value()?.toInt()!!,
                             market_id = matchOddsMarket.market_id!!,
                             selection_id = teamOne.selection_id
                         )
 
-                        log("Placing Bet: $body")
-
-                        showSToastM("Placing Bet")
+                        addToLogs(id, "Bet #$id Processing")
 
 
                         val res =
@@ -187,9 +244,10 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
                             ).body()!!
 
 
-                        if(res.status) {
-                            showSToastM("Success")
-                        }
+                        if (res.status) {
+                            addToLogs(id, "Bet #$id: Success")
+                        } else
+                            addToLogs(id, "Bet #$id: ${res.message}")
 
 
                     }
@@ -216,7 +274,7 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 
         val teamThree = matchOddsMarket.runner_json.getOrNull(2)
 
-        teamThree?.let{
+        teamThree?.let {
 
             teamThreeTitle?.setTextM(teamThree.name)
 
@@ -230,6 +288,24 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         }
 
 
+    }
+
+    private fun addToLogs(id: String, s: String) {
+        log("addToLogs() called with: id = $id, s = $s")
+        lifecycleScope.launch(
+            ioDispatcher
+        ) {
+            withContext(mainDispatcher) {
+                traceCatching {
+                    val textView = TextView(this@KhatuCricketPlaceBetActivity).apply {
+                        setId(id.toInt())
+                        setText(s)
+                    }
+
+                    logcat!!.addView(textView)
+                }
+            }
+        }
     }
 
     override fun onClick(v: View?) {
@@ -270,7 +346,11 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
 }
 
 fun Calendar.refreshTime(): String {
-    return "Last refreshed: ${this.get(Calendar.HOUR_OF_DAY)}:${this.get(Calendar.MINUTE)}:${this.get(Calendar.SECOND)}.${this.get(Calendar.MILLISECOND)}"
+    return "${this.get(Calendar.HOUR_OF_DAY)}:${this.get(Calendar.MINUTE)}:${
+        this.get(
+            Calendar.SECOND
+        )
+    }.${this.get(Calendar.MILLISECOND)}"
 }
 
 //private fun Instant.refreshTime(): String {
@@ -285,7 +365,10 @@ suspend fun TextView.setTextM(name: String) = withContext(mainDispatcher) {
     setText(name)
 }
 
+suspend fun TextView.setTextM(name: Int) = setTextM(name.toString())
+
 fun String.value() = getValueFromPrefs(this)
+fun String.valueI() = getValueFromPrefs(this)?.toInt()
 
 fun String.persist(key: String) = com.example.betpilot.helpers.save(key, this)
 fun Int.persist(key: String) = toString().persist(key)
