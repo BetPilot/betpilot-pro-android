@@ -48,7 +48,6 @@ android {
 
     buildTypes {
         release {
-            applicationIdSuffix ".Chrome"
             signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
