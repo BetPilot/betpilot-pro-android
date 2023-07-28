@@ -2,9 +2,11 @@ package com.example.pro.khatu
 
 import android.os.Bundle
 import android.view.View
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.LinearLayoutCompat
+import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.ballyscorp.onboardingsdk.internal.helpers.gone
 import com.ballyscorp.onboardingsdk.internal.helpers.ioDispatcher
@@ -75,6 +77,8 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
     var refresh: TextView? = null
 
     var logcat: LinearLayoutCompat? = null
+
+    var logcatScroller: ScrollView? = null
 
     var matchOddsMaxText: TextView? = null
     var roleTV: TextView? = null
@@ -154,6 +158,7 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         refresh = findViewById(R.id.refresh)
 
         logcat = findViewById(R.id.logger)
+        logcatScroller = findViewById(R.id.logcat_scroller)
 
         matchOddsMaxText = findViewById(R.id.match_odds_max)
         roleTV = findViewById(R.id.tv_role)
@@ -349,6 +354,9 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         ) {
             withContext(mainDispatcher) {
                 traceCatching {
+
+                    logcatScroller?.scrollToBottom()
+
                     val textView = TextView(this@KhatuCricketPlaceBetActivity).apply {
                         setId(id.toInt())
                         setText(s)
@@ -431,3 +439,16 @@ fun Int.persist(key: String) = toString().persist(key)
 )
 fun String.save(s: String) = com.example.betpilot.helpers.save(this, s)
 fun String.save(i: Int) = i.toString().persist(this)
+
+fun ScrollView.scrollToBottom() {
+    val lastChild = children.lastOrNull() ?: return
+    val bottom = lastChild.bottom + paddingBottom
+    val currentY = height + scrollY
+    val alreadyAtBottom = bottom <= currentY
+    if (!alreadyAtBottom) {
+        val delta = bottom - currentY
+        smoothScrollBy(0, delta)
+    } else {
+        // already at bottom, do nothing
+    }
+}
