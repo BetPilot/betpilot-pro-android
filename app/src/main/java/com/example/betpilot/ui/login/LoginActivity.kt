@@ -157,10 +157,10 @@ class LoginActivity : AppCompatActivity() {
                 MLog.d(TAG, "Back Button Pressed")
             }
 
-            binding.betpilotProButton.setOnClickListener {
-                openScreen(ProActivity::class.java)
-                finish()
-            }
+//            binding.betpilotProButton.setOnClickListener {
+//                openScreen(ProActivity::class.java)
+//                finish()
+//            }
 
         }
 

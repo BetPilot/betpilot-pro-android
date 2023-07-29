@@ -91,18 +91,18 @@
             android:text="@string/action_sign_in" />
 
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/betpilot_pro_button"
-            style="@style/Widget.Material3.Button.ElevatedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:textSize="18sp"
-            android:visibility="gone"
-            android:paddingVertical="10dp"
-            android:layout_marginVertical="10dp"
-            android:enabled="true"
-            android:text="Pro Mode" />
+<!--        <com.google.android.material.button.MaterialButton-->
+<!--            android:id="@+id/betpilot_pro_button"-->
+<!--            style="@style/Widget.Material3.Button.ElevatedButton"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_gravity="center"-->
+<!--            android:textSize="18sp"-->
+<!--            android:visibility="gone"-->
+<!--            android:paddingVertical="10dp"-->
+<!--            android:layout_marginVertical="10dp"-->
+<!--            android:enabled="true"-->
+<!--            android:text="Pro Mode" />-->
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
