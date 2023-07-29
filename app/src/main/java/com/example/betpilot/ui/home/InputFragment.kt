@@ -203,7 +203,6 @@ class InputFragment : Fragment() {
                 persistInput()
 
                 openScreen(ProActivity::class.java)
-                finish()
             }
         }
     }
