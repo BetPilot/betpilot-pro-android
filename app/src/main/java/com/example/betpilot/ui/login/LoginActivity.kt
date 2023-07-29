@@ -33,7 +33,6 @@ import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.toJson
 import com.example.pro.ProActivity
 import com.example.pro.khatu.persist
-import com.example.pro.khatu.save
 import com.example.state.PREF_APP_PASSWORD
 import com.example.state.PREF_APP_TOKEN
 import com.example.state.PREF_APP_USERNAME

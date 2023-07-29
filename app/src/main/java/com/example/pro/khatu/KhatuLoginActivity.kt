@@ -1,22 +1,16 @@
 package com.example.pro.khatu
 
 import android.os.Bundle
-import android.os.PersistableBundle
-import android.widget.Button
 import android.widget.EditText
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
 import com.ballyscorp.onboardingsdk.internal.helpers.vid
-import com.ballyscorp.onboardingsdk.internal.helpers.viv
 import com.example.betpilot.R
 import com.example.betpilot.helpers.devMode
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
-import com.example.betpilot.helpers.save
-import com.example.betpilot.helpers.saveToken
 import com.example.betpilot.helpers.showSToast
 import com.example.state.PREF_WEBSITE_TOKEN
 import com.example.state.PREF_WEBSITE_USER_ID
@@ -29,7 +23,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class KhatuLogin : AppCompatActivity() {
+class KhatuLoginActivity : AppCompatActivity() {
 
     @Inject
     lateinit var khatuLoginApi: KhatuLoginApi

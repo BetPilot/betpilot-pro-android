@@ -1,6 +1,7 @@
 package com.example.betpilot.data
 
-import com.example.betpilot.helpers.getToken
+import com.example.pro.khatu.value
+import com.example.state.PREF_APP_TOKEN
 import com.google.gson.annotations.SerializedName
 import io.ktor.client.*
 import io.ktor.client.call.*
@@ -24,7 +25,7 @@ class LoginDataSource @Inject constructor(private val client: HttpClient) {
     }.getOrThrow()
 
     suspend fun configNew() = runCatching {
-        client.get("config?token=${getToken()}")
+        client.get("config?token=${PREF_APP_TOKEN.value()}")
             .body<BaseRes<Config>>()
     }.getOrNull()
 

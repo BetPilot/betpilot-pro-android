@@ -5,7 +5,7 @@ import android.os.Bundle
 import com.ballyscorp.onboardingsdk.internal.helpers.viv
 import com.example.betpilot.R
 import com.example.betpilot.helpers.openScreen
-import com.example.pro.khatu.KhatuLogin
+import com.example.pro.khatu.KhatuLoginActivity
 
 class ProActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -13,7 +13,7 @@ class ProActivity : AppCompatActivity() {
         setContentView(R.layout.activity_pro)
 
         viv(R.id.khatu_button)?.setOnClickListener {
-            openScreen(KhatuLogin::class.java)
+            openScreen(KhatuLoginActivity::class.java)
             finish()
         }
 

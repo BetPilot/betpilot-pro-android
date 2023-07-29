@@ -15,13 +15,11 @@ import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
 import com.example.pro.khatu.models.KhatuLoginPayload
 import com.example.pro.khatu.models.KhatuLoginResponse
+import com.example.pro.khatu.models.MarketWatchCricketPayload
 import com.example.pro.khatu.models.MarketWatchCricketResponse
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatu.models.PlaceMarketBetResponse
-import com.google.gson.annotations.SerializedName
-import kotlinx.coroutines.flow.Flow
 import okhttp3.OkHttpClient
-import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -34,14 +32,14 @@ import java.util.concurrent.TimeUnit
 /**
  * To be used for all the repo calls
  */
-val khatuRepo : OnboardingRepo
-    get() = OnboardingRepo(khatuApi)
+val khatuRepo : KhatuRepo
+    get() = KhatuRepo(khatuApi)
 
 /**
  * To be used for all the api calls
  */
-val khatuApi : OnboardingApi
-    get() = retrofit.create(OnboardingApi::class.java)
+val khatuApi : KhatuApi
+    get() = retrofit.create(KhatuApi::class.java)
 
 /**
  * OkHttp Client to be used to configure retrofit
@@ -72,7 +70,7 @@ val retrofit : Retrofit
             .client(okHttpClient)
             .build()
 
-class OnboardingRepo(val onboardingApi : OnboardingApi) {
+class KhatuRepo(val khatuApi : KhatuApi) {
 //    private suspend fun _scanId(frontImage : String, backImage : String) : Flow<> {
 //
 ////        return traceCatching {
@@ -87,7 +85,7 @@ class OnboardingRepo(val onboardingApi : OnboardingApi) {
 
 
 
-interface OnboardingApi {
+interface KhatuApi {
 
     //    @Headers("$ADD_HEADERS:$CONTENT_TYPE_BINARY")
 //    @PUT("upload")
@@ -123,17 +121,6 @@ interface OnboardingApi {
 
 
 }
-
-data class MarketWatchCricketPayload(
-    @SerializedName("sport_id")
-    val sportId: String = "4",
-
-    @SerializedName("is_cup")
-    val is_cup: String = "0",
-
-    @SerializedName("in_play_page")
-    val in_play_page: Int = 1,
-)
 
 //data class GetMatchDetailPayload(
 //    @SerializedName("sport_id")

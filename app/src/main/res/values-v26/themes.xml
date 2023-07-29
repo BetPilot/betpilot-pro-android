@@ -13,7 +13,7 @@
         <!-- Status bar color. -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
         <item name="android:windowFullscreen">true</item>
-        <item name="android:importantForAutofill">noExcludeDescendants</item>
+<!--        <item name="android:importantForAutofill">noExcludeDescendants</item>-->
         <!-- Customize your theme here. -->
     </style>
 </resources>

@@ -7,6 +7,7 @@
 package com.example.pro.khatu
 
 import com.example.betpilot.helpers.getToken
+import com.example.state.PREF_WEBSITE_TOKEN
 import okhttp3.Interceptor
 import okhttp3.Request
 
@@ -33,7 +34,7 @@ val headerInterceptor
     }
 
 private fun Request.Builder.addAuthHeader() = run {
-    getToken()?.let { addHeader("authorization", "Bearer $it") }
+    PREF_WEBSITE_TOKEN.value()?.let { addHeader("authorization", "Bearer $it") }
     this
 }
 

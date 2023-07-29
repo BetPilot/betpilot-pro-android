@@ -13,11 +13,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.ballyscorp.onboardingsdk.internal.helpers.ioDispatcher
 import com.ballyscorp.onboardingsdk.internal.helpers.log
 import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
+import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
 import com.ballyscorp.onboardingsdk.internal.helpers.vid
 import com.example.betpilot.R
 import com.example.betpilot.helpers.openScreen
-import com.example.betpilot.helpers.save
 import com.example.betpilot.toJson
+import com.example.models.KhatuCricketAdapterItem
 import com.example.pro.khatuApi
 import com.example.state.PREF_MATCH_ID
 import com.example.state.PREF_MATCH_NAME
@@ -56,22 +57,22 @@ class KhatuCricketActivity : AppCompatActivity() {
 
         lifecycleScope.launch(ioDispatcher) {
 
-            val res = khatuApi.marketWatchCricket()
+            traceCatching {
+                val res = khatuApi.marketWatchCricket()
 
+                val cricketNames = res.body()?.data?.map {
+                    KhatuCricketAdapterItem(
+                        matchName = it.match_name,
+                        matchId = it.match_id
+                    )
+                }
 
-            val cricketNames = res.body()?.data?.map {
-                KhatuCricketAdapterItem(
-                    matchName = it.match_name,
-                    matchId = it.match_id
-                )
+                log(cricketNames.toJson())
+
+                withContext(mainDispatcher) {
+                    setupRV(cricketNames)
+                }
             }
-
-            log(cricketNames.toJson())
-
-            withContext(mainDispatcher) {
-                setupRV(cricketNames)
-            }
-
 
         }
     }
@@ -132,10 +133,5 @@ class KhatuCricketAdapter : RecyclerView.Adapter<KhatuCricketAdapter.ViewHolder>
         val matchName: TextView = itemView.findViewById(R.id.khatu_cricket_match_name)
     }
 }
-
-data class KhatuCricketAdapterItem(
-    val matchName: String,
-    val matchId: String,
-)
 
 typealias KhatuCricketAdapterClickListener = (KhatuCricketAdapterItem) -> Unit
