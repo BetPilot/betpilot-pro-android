@@ -1,6 +1,6 @@
 package com.example.pro.khatu
 
-import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
+import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.Backend
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.KhatuExch

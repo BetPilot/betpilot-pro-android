@@ -1,6 +1,12 @@
 package com.example.betpilot
 
-import kotlin.time.Duration
+import com.example.betpilot.helpers.helpers.ENABLE_LOGS
+
+fun setConfiguration(){
+
+
+    ENABLE_LOGS = BuildConfig.DEBUG
+}
 
 
 const val ALLOW_USB_DEBUGGING = true
@@ -20,7 +26,6 @@ const val LOGIN_DETAILS_USERNAME = "TestPilot"
 const val LOGIN_DETAILS_PASSWORD = "12345"
 
 
-val ENABLE_LOGS = BuildConfig.DEBUG
 const val LOG_TAG = "ButtonPro"
 val JS_LOG_TAG : String = "JSButtonPro"
 

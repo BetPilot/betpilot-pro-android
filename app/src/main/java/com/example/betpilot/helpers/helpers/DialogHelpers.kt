@@ -4,7 +4,7 @@
  * Last modified 20/07/23, 9:08 pm
  */
 
-package com.ballyscorp.onboardingsdk.internal.helpers
+package com.example.betpilot.helpers.helpers
 
 import android.content.Context
 import android.content.DialogInterface.OnClickListener

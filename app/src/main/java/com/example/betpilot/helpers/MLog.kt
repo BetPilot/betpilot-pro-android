@@ -1,36 +1,35 @@
 package com.example.betpilot.helpers
 
-import android.util.Log
-import com.example.betpilot.ENABLE_LOGS
 import com.example.betpilot.JS_LOG_TAG
-import com.example.betpilot.LOG_TAG
+import com.example.betpilot.helpers.helpers.ENABLE_LOGS
+import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.loge
+import com.example.betpilot.helpers.helpers.logst
 
 object MLog {
     private const val TAG = "MLog"
 
     fun d(tag: String? = TAG, message: String?) {
-        if (ENABLE_LOGS)
-            Log.d(tag, message.toString())
+        if (message != null) {
+            log(message)
+        }
     }
 
     fun e(tag: String?, message: String?) {
-        if (ENABLE_LOGS)
-            Log.e(tag, message.toString())
+        if (message != null) {
+            loge(message)
+        }
     }
 
     fun printStackTrace() {
-        RuntimeException().printStackTrace()
+        logst()
     }
-}
-
-fun log(s: String) {
-    if (ENABLE_LOGS) println("[$LOG_TAG] $s")
 }
 
 fun jslog(s: String?) {
     if (ENABLE_LOGS) {
         s?.let {
-            if (it.startsWith(JS_LOG_TAG) or it. startsWith("Uncaught")) {
+            if (it.startsWith(JS_LOG_TAG) or it.startsWith("Uncaught")) {
                 println("[$JS_LOG_TAG] ${s.removePrefix(JS_LOG_TAG)}")
             }
         }

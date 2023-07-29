@@ -8,6 +8,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.example.betpilot.databinding.ActivityMainBinding
 import com.example.betpilot.helpers.*
 import com.example.betpilot.helpers.enums.LogoutReason.SESSION_EXPIRED
+import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.ui.login.LoginActivity
 import com.example.betpilot.ui.login.UserViewModel
@@ -16,7 +17,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : HelperBaseActivity() {
 
     companion object {
         private const val TAG = "MainActivity"
@@ -61,7 +62,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onResume() {
-        MLog.d(TAG, "onResume() called")
         super.onResume()
         if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING && userViewModel.currentLoggedInUser.value != null) {
             showDeviceError("E4742") {

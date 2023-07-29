@@ -1,7 +1,8 @@
-package com.ballyscorp.onboardingsdk.internal.helpers
+package com.example.betpilot.helpers.helpers
 
 import android.app.Activity
 import android.view.View
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.IdRes
@@ -32,6 +33,10 @@ fun Fragment.viv(@IdRes id: Int): View? = traceCatching {
 
 fun <T : View?> Activity.vid(@IdRes id: Int): T? = traceCatching {
     findViewById<T>(id)
+}.getOrNull()
+
+fun Activity.vib(@IdRes id: Int): Button? = traceCatching {
+    findViewById<Button>(id)
 }.getOrNull()
 
 fun Activity.viv(@IdRes id: Int): View? = traceCatching {

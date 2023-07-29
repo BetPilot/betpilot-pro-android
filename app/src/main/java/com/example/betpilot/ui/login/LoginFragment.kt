@@ -15,9 +15,9 @@ import androidx.navigation.fragment.findNavController
 import com.example.betpilot.databinding.FragmentLoginBinding
 
 import com.example.betpilot.R
-import com.example.betpilot.helpers.log
 import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.toJson
+import com.example.betpilot.helpers.helpers.log
 
 class LoginFragment : Fragment() {
 

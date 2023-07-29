@@ -1,12 +1,10 @@
-/*
- * Created by ishaan on 07/07/23, 2:26 pm
- * Copyright (c) 2023 . All rights reserved by Bally's Corporation.
- * Last modified 07/07/23, 2:26 pm
- */
+package com.example.betpilot.helpers.helpers
 
-package com.ballyscorp.onboardingsdk.internal.helpers
-
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
 /**
  * Why this class of helper variables.
@@ -24,6 +22,10 @@ import kotlinx.coroutines.Dispatchers
  */
 val ioDispatcher = Dispatchers.IO
 
+suspend fun <T> onIO(
+    block: suspend CoroutineScope.() -> T,
+): T = withContext(ioDispatcher, block)
+
 
 /**
  * Dispatcher to be used when operation needs to be done on Main Dispatcher
@@ -32,6 +34,9 @@ val ioDispatcher = Dispatchers.IO
  */
 val mainDispatcher = Dispatchers.Main
 
+suspend fun <T> onMain(
+    block: suspend CoroutineScope.() -> T,
+): T = withContext(mainDispatcher, block)
 
 /**
  * Dispatcher to be used when operation needs to be done on Default Dispatcher
@@ -39,3 +44,5 @@ val mainDispatcher = Dispatchers.Main
  * @author ishaan.kumar@tothenew.com
  */
 val defaultDispatcher = Dispatchers.Default
+
+val mainScope = MainScope()

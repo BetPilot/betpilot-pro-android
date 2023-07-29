@@ -12,7 +12,6 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import com.example.betpilot.ENABLE_FILL_LOGIN_DETAILS
 import com.example.betpilot.ENABLE_INITIATE_LOGIN
@@ -22,7 +21,6 @@ import com.example.betpilot.MainActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.input
-import com.example.betpilot.helpers.log
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.savePassword
 import com.example.betpilot.helpers.saveToken
@@ -31,7 +29,8 @@ import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.toJson
-import com.example.pro.ProActivity
+import com.example.betpilot.helpers.helpers.HelperBaseActivity
+import com.example.betpilot.helpers.helpers.log
 import com.example.pro.khatu.persist
 import com.example.state.PREF_APP_PASSWORD
 import com.example.state.PREF_APP_TOKEN
@@ -40,7 +39,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : HelperBaseActivity() {
 
     companion object {
         private const val TAG = "LoginActivity"

@@ -2,13 +2,13 @@ package com.example.pro.khatu
 
 import android.os.Bundle
 import android.widget.EditText
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
-import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
-import com.ballyscorp.onboardingsdk.internal.helpers.vid
+import com.example.betpilot.helpers.helpers.mainDispatcher
+import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
 import com.example.betpilot.helpers.devMode
+import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.showSToast
@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class KhatuLoginActivity : AppCompatActivity() {
+class KhatuLoginActivity : HelperBaseActivity() {
 
     @Inject
     lateinit var khatuLoginApi: KhatuLoginApi
@@ -81,7 +81,7 @@ class KhatuLoginActivity : AppCompatActivity() {
 
 
                 withContext(mainDispatcher) {
-                    openScreen(KhatuDashboard::class.java)
+                    openScreen(KhatuDashboardActivity::class.java)
                     finish()
                 }
 

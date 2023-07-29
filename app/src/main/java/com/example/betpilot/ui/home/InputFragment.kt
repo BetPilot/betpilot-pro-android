@@ -17,6 +17,9 @@ import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.clearPrefs
 import com.example.betpilot.helpers.getIsBoss
 import com.example.betpilot.helpers.getUserName
+import com.example.betpilot.helpers.helpers.ioDispatcher
+import com.example.betpilot.helpers.helpers.mainDispatcher
+import com.example.betpilot.helpers.helpers.onMain
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.navAction
 import com.example.betpilot.helpers.openScreen
@@ -34,8 +37,6 @@ import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.ui.login.LoginActivity
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
-import com.example.betpilot.utils.ioDispatcher
-import com.example.betpilot.utils.mainDispatcher
 import com.example.pro.ProActivity
 import com.example.pro.khatu.persist
 import com.example.state.PREF_APP_OUR_PILOT
@@ -226,7 +227,7 @@ class InputFragment : Fragment() {
 
     private suspend fun onConfigFetched(data: Config) {
 
-        withContext(mainDispatcher) {
+        onMain {
 
 
             data.apply {

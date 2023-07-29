@@ -4,9 +4,8 @@ package com.example.betpilot.managers
 
 import android.content.SharedPreferences
 import android.util.Log
-import com.ballyscorp.onboardingsdk.internal.helpers.log
+import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.enums.LogoutReason
-import com.example.betpilot.helpers.getValueFromPrefs
 import com.example.betpilot.helpers.utils.clearAll
 import com.example.betpilot.managers.PreferenceManager.Companion.Keys.FIRST_TIME
 import com.example.pro.khatu.value

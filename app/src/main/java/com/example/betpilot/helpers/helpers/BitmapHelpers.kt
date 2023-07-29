@@ -1,6 +1,5 @@
-package com.ballyscorp.onboardingsdk.internal.helpers
+package com.example.betpilot.helpers.helpers
 
-import android.app.Application
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -10,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.Q
-import android.os.Environment
 import android.os.Environment.DIRECTORY_DCIM
 import android.os.Environment.DIRECTORY_PICTURES
 import android.provider.MediaStore

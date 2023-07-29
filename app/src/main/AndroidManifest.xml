@@ -25,7 +25,7 @@
             android:name="com.example.pro.khatu.KhatuCricketActivity"
             android:exported="false" />
         <activity
-            android:name="com.example.pro.khatu.KhatuDashboard"
+            android:name="com.example.pro.khatu.KhatuDashboardActivity"
             android:exported="false" />
         <activity
             android:name="com.example.pro.ProActivity"

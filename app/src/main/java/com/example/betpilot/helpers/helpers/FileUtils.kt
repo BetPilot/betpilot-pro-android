@@ -1,4 +1,4 @@
-package com.ballyscorp.onboardingsdk.internal.helpers
+package com.example.betpilot.helpers.helpers
 
 import android.content.ContentUris
 import android.content.Context

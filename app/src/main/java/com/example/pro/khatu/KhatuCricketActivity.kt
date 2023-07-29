@@ -10,12 +10,13 @@ import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.ballyscorp.onboardingsdk.internal.helpers.ioDispatcher
-import com.ballyscorp.onboardingsdk.internal.helpers.log
-import com.ballyscorp.onboardingsdk.internal.helpers.mainDispatcher
-import com.ballyscorp.onboardingsdk.internal.helpers.traceCatching
-import com.ballyscorp.onboardingsdk.internal.helpers.vid
+import com.example.betpilot.helpers.helpers.ioDispatcher
+import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.mainDispatcher
+import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
+import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.toJson
 import com.example.models.KhatuCricketAdapterItem
@@ -25,9 +26,9 @@ import com.example.state.PREF_MATCH_NAME
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class KhatuCricketActivity : AppCompatActivity() {
+class KhatuCricketActivity : HelperBaseActivity() {
 
-    val khatuCricketAdapter = KhatuCricketAdapter()
+    private val khatuCricketAdapter = KhatuCricketAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
