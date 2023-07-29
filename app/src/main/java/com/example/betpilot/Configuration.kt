@@ -34,6 +34,8 @@ val ENABLE_API_LOGS = BuildConfig.DEBUG
 const val GET_MARKET_DETAIL_GAP = 500L
 
 val ENABLE_INFINITE_MARKET_DETAIL_LOOP = !BuildConfig.DEBUG
+//val ENABLE_INFINITE_MARKET_DETAIL_LOOP = true
+//val ENABLE_INFINITE_MARKET_DETAIL_LOOP = false
 
 object Backend {
     const val k = "api.github.com"

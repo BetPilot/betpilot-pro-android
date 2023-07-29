@@ -20,6 +20,9 @@ import com.example.betpilot.LOGIN_DETAILS_USERNAME
 import com.example.betpilot.MainActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.MLog
+import com.example.betpilot.helpers.helpers.HelperBaseActivity
+import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.savePassword
@@ -29,8 +32,6 @@ import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.toJson
-import com.example.betpilot.helpers.helpers.HelperBaseActivity
-import com.example.betpilot.helpers.helpers.log
 import com.example.pro.khatu.persist
 import com.example.state.PREF_APP_PASSWORD
 import com.example.state.PREF_APP_TOKEN
@@ -105,7 +106,7 @@ class LoginActivity : HelperBaseActivity() {
                 if (it == null) showLToast("Login Failed")
                 else {
                     val welcome = "Welcome, ${it.username}"
-                    showLToast(welcome)
+                    showSToast(welcome)
 
 
                     saveUserName(it.username)
