@@ -42,6 +42,7 @@ import com.example.state.PREF_APP_OUR_PILOT
 import com.example.state.PREF_APP_ROLE
 import com.example.state.PREF_FANCY_AMOUNT
 import com.example.state.PREF_MARKET_AMOUNT
+import com.example.state.PREF_URL
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -210,6 +211,15 @@ class InputFragment : Fragment() {
     private fun persistInput() {
         saveBookmarkStake(binding.etBookmarkStake.input())
         saveFancyStake(binding.etFancyStake.input())
+
+
+//        vm.setUrl("${etUrlsLayout.prefixText}${etUrls.input()}")
+
+        binding.apply {
+            val website = etUrlsLayout.prefixText.toString().plus(etUrls.input())
+
+            website.persist(PREF_URL)
+        }
 
         binding.etBookmarkStake.input().persist(PREF_MARKET_AMOUNT)
         binding.etFancyStake.input().persist(PREF_FANCY_AMOUNT)
