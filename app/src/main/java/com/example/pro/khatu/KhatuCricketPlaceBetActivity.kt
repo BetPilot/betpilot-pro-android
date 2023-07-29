@@ -31,7 +31,7 @@ import com.example.state.PREF_APP_USERNAME
 import com.example.state.PREF_FANCY_AMOUNT
 import com.example.state.PREF_MARKET_AMOUNT
 import com.example.state.PREF_WEBSITE_USER_NAME
-import com.example.websockets.WapisBhejPayload
+import com.example.models.WapisBhejPayload
 import com.example.websockets.okHttpClientWS
 import com.example.websockets.wsRequest
 import kotlinx.coroutines.Job
