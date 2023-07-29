@@ -102,7 +102,7 @@
             android:paddingVertical="10dp"
             android:layout_marginVertical="10dp"
             android:enabled="true"
-            android:text="BetPilot Pro" />
+            android:text="Pro Mode" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
