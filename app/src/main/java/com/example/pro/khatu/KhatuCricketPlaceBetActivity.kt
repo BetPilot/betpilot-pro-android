@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
@@ -29,9 +28,10 @@ import com.example.betpilot.helpers.helpers.vit
 import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.models.PlaceFancyBetPayload
-import com.example.betpilot.toJson
+import com.example.betpilot.websocket.incoming
+import com.example.betpilot.websocket.incomingFlow
+import com.example.betpilot.websocket.initiateWS
 import com.example.models.MyAdapterItem
-import com.example.models.WapisBhejPayload
 import com.example.models.getOddsAdapterItemList
 import com.example.models.toFancyBetPayload
 import com.example.models.toMarketPlaceBetPayload
@@ -48,18 +48,15 @@ import com.example.state.PREF_APP_USERNAME
 import com.example.state.PREF_FANCY_AMOUNT
 import com.example.state.PREF_MARKET_AMOUNT
 import com.example.state.PREF_WEBSITE_USER_NAME
-import com.example.websockets.okHttpClientWS
-import com.example.websockets.wsRequest
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.consume
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.Response
-import okhttp3.WebSocket
-import okhttp3.WebSocketListener
 import java.util.Calendar
-import java.util.Date
 
 class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener {
 
@@ -215,6 +212,10 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
     override fun onResume() {
         super.onResume()
+
+        incomingFlow.onEach {
+            log(it)
+        }
 
 
         getMarketDetailJob?.cancel()
@@ -675,54 +676,6 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 //        }
     }
 
-
-    var webSocket: WebSocket? = null
-
-    fun initiateWS() {
-        webSocket?.cancel()
-
-
-        webSocket =
-            okHttpClientWS.newWebSocket(wsRequest(), myWebSocketListener)
-    }
-
-
-    object myWebSocketListener : WebSocketListener() {
-
-        override fun onOpen(webSocket: WebSocket, response: Response) {
-            log("onOpen() called with: webSocket = $webSocket, response = $response")
-            log("onOpen:")
-            webSocket.send("Android Device Connected")
-
-            webSocket.send(WapisBhejPayload(joBhejnaHai = Date().time).toJson())
-        }
-
-        override fun onMessage(webSocket: WebSocket, text: String) {
-            log("onMessage() called with: webSocket = $webSocket, text = $text")
-            super.onMessage(webSocket, text)
-            log("onMessage: $text")
-        }
-
-        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-            log(
-                "onClosing() called with: webSocket = $webSocket, code = $code, reason = $reason"
-            )
-            super.onClosing(webSocket, code, reason)
-            log("onClosing: $code $reason")
-        }
-
-        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-            log("onClosed() called with: webSocket = $webSocket, code = $code, reason = $reason")
-            super.onClosed(webSocket, code, reason)
-            log("onClosed: $code $reason")
-        }
-
-        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-            log("onFailure() called with: webSocket = $webSocket, t = $t, response = $response")
-            log("onFailure: ${t.message} $response")
-            super.onFailure(webSocket, t, response)
-        }
-    }
 }
 
 private fun List<Fancy>.getFancyAdapterItemList(): List<MyAdapterItem> {

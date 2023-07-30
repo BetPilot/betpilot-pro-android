@@ -27,6 +27,8 @@ fun _log(s: String, tag: String = DEFAULT_LOG_TAG) {
     if (ENABLE_LOGS) Log.i(DEFAULT_LOG_TAG, "[$tag] $s")
 }
 
+fun logDebug(s: String, tag: String = DEFAULT_LOG_TAG) = _log(s, tag = tag)
+
 fun logWarning(s: String, tag: String = DEFAULT_LOG_TAG) = _logWarning(s, tag = tag)
 
 fun logError(s: String, tag: String = DEFAULT_LOG_TAG) {
