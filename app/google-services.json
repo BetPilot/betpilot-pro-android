@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "709566502041",
+    "project_id": "betpilot-ceaa9",
+    "storage_bucket": "betpilot-ceaa9.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:709566502041:android:5655c8d3de650c2ef5d408",
+        "android_client_info": {
+          "package_name": "com.example.betpilot"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnKPKuyOPs5XTc64bLq9Rxx75-Pjubovg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:709566502041:android:7e0e09290dc43275f5d408",
+        "android_client_info": {
+          "package_name": "com.example.betpilot.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnKPKuyOPs5XTc64bLq9Rxx75-Pjubovg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
