@@ -10,5 +10,5 @@ data class MarketWatchCricketPayload(
     val is_cup: String = "0",
 
     @SerializedName("in_play_page")
-    val in_play_page: Int = 1,
+    val in_play_page: Int = 0,
 )

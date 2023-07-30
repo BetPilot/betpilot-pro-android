@@ -1,10 +1,13 @@
 package com.example.betpilot.helpers.helpers
 
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.CoroutineContext
 
 /**
  * Why this class of helper variables.
@@ -22,9 +25,25 @@ import kotlin.coroutines.CoroutineContext
  */
 val ioDispatcher = Dispatchers.IO
 
-suspend fun <T> onIO(
+suspend fun <T> withIO(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(ioDispatcher, block)
+
+fun LifecycleOwner.onIO(
+    block: suspend CoroutineScope.() -> Unit,
+): Job {
+
+    val traceBlock: suspend CoroutineScope.() -> Unit = object : suspend CoroutineScope.() -> Unit {
+        override suspend fun invoke(p1: CoroutineScope) {
+            traceCatching { block.invoke(p1) }
+        }
+
+    }
+    return lifecycleScope.launch(
+        ioDispatcher,
+        block = traceBlock
+    )
+}
 
 
 /**
@@ -34,7 +53,7 @@ suspend fun <T> onIO(
  */
 val mainDispatcher = Dispatchers.Main
 
-suspend fun <T> onMain(
+suspend fun <T> withMain(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(mainDispatcher, block)
 

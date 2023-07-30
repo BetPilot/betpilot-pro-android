@@ -8,6 +8,7 @@ package com.example.pro
 
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.KhatuExch
+import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.pro.khatu.ADD_HEADERS
 import com.example.pro.khatu.CONTENT_TYPE_JSON
 import com.example.pro.khatu.headerInterceptor
@@ -116,6 +117,11 @@ interface KhatuApi {
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST("bet/placeMarketBet")
     suspend fun placeMarketBet(@Body body: PlaceMarketBetPayload) : Response<PlaceMarketBetResponse>
+
+    @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
+    @POST("bet/placeFancyBet")
+    suspend fun placeFancyBet(@Body body: PlaceFancyBetPayload) : Response<PlaceMarketBetResponse>
+
 
 
 

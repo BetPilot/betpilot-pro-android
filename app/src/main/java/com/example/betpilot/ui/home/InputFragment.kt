@@ -18,8 +18,7 @@ import com.example.betpilot.helpers.clearPrefs
 import com.example.betpilot.helpers.getIsBoss
 import com.example.betpilot.helpers.getUserName
 import com.example.betpilot.helpers.helpers.ioDispatcher
-import com.example.betpilot.helpers.helpers.mainDispatcher
-import com.example.betpilot.helpers.helpers.onMain
+import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.navAction
 import com.example.betpilot.helpers.openScreen
@@ -46,7 +45,6 @@ import com.example.state.PREF_MARKET_AMOUNT
 import com.example.state.PREF_URL
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -227,7 +225,7 @@ class InputFragment : Fragment() {
 
     private suspend fun onConfigFetched(data: Config) {
 
-        onMain {
+        withMain {
 
 
             data.apply {

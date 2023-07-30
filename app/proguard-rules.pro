@@ -37,6 +37,7 @@
 -keep class com.example.pro.khatu.models.** { <fields>; }
 
 -keep class com.example.models.** { <fields>; }
+-keep class com.example.betpilot.models.** { <fields>; }
 
 
 
