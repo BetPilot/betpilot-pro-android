@@ -16,6 +16,7 @@ import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
 import com.example.betpilot.helpers.getValueFromPrefs
+import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.gone
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
@@ -60,7 +61,7 @@ import okhttp3.WebSocketListener
 import java.util.Calendar
 import java.util.Date
 
-class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
+class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener {
 
     val marketOddsAdapter = MarketOddsAdapter()
 
@@ -78,32 +79,12 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_khatu_cricket_place_bet)
 
-        refresh = findViewById(R.id.refresh)
+        initUI()
 
-        logcat = findViewById(R.id.logger)
-        logcatScroller = findViewById(R.id.logcat_scroller)
-
-        matchOddsMaxText = findViewById(R.id.match_odds_max)
-
-        rvMarketOdds = vir(R.id.rv_market_odds)!!
-        rvFancy = vir(R.id.rv_fancy)!!
-        oddsHeader = viv(R.id.match_odds_header)!!
-        fancyHeader = viv(R.id.fancy_header)!!
-        bookmakerHeader = viv(R.id.bookmaker_header)!!
-
+        setupUI()
     }
 
-    lateinit var rvMarketOdds: RecyclerView
-    lateinit var rvFancy: RecyclerView
-    lateinit var oddsHeader: View
-    lateinit var fancyHeader: View
-    lateinit var bookmakerHeader: View
-
-    override fun onStart() {
-        super.onStart()
-
-
-
+    private fun setupUI() {
         listOf(
             bookmakerHeader,
             fancyHeader,
@@ -129,8 +110,6 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         vit(R.id.tv_role)?.text = role
 
 
-
-
         if (PREF_APP_ROLE.value().equals("Pilot", true)) {
             vit(R.id.tv_pilot)?.text = PREF_APP_OUR_PILOT.value()
         }
@@ -144,6 +123,31 @@ class KhatuCricketPlaceBetActivity : AppCompatActivity(), View.OnClickListener {
         fancyAdapter.setItemClickListener { item, isFirstOptionClicked ->
             placeFancyBet(item, isFirstOptionClicked)
         }
+    }
+
+    private fun initUI() {
+        refresh = findViewById(R.id.refresh)
+        logcat = findViewById(R.id.logger)
+        logcatScroller = findViewById(R.id.logcat_scroller)
+        matchOddsMaxText = findViewById(R.id.match_odds_max)
+        rvMarketOdds = vir(R.id.rv_market_odds)!!
+        rvFancy = vir(R.id.rv_fancy)!!
+        oddsHeader = viv(R.id.match_odds_header)!!
+        fancyHeader = viv(R.id.fancy_header)!!
+        bookmakerHeader = viv(R.id.bookmaker_header)!!
+
+    }
+
+    lateinit var rvMarketOdds: RecyclerView
+    lateinit var rvFancy: RecyclerView
+    lateinit var oddsHeader: View
+    lateinit var fancyHeader: View
+    lateinit var bookmakerHeader: View
+
+    override fun onStart() {
+        super.onStart()
+
+
 
     }
 
