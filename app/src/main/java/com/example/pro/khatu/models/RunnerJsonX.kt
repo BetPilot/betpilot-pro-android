@@ -13,5 +13,5 @@ data class RunnerJsonX(
     val sort_name: String,
     val sort_priority: Int,
     val status: String,
-    val win_loss: Int
+    val win_loss: Double
 )

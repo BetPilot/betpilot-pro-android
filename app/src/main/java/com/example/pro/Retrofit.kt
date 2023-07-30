@@ -8,6 +8,12 @@ package com.example.pro
 
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.KhatuExch
+import com.example.betpilot.helpers.helpers.ioDispatcher
+import com.example.betpilot.helpers.helpers.logDebug
+import com.example.betpilot.helpers.helpers.mainScope
+import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.models.KhatuBalanceEnquiryPayload
+import com.example.betpilot.models.KhatuBalanceResponse
 import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.pro.khatu.ADD_HEADERS
 import com.example.pro.khatu.CONTENT_TYPE_JSON
@@ -20,6 +26,10 @@ import com.example.pro.khatu.models.MarketWatchCricketPayload
 import com.example.pro.khatu.models.MarketWatchCricketResponse
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatu.models.PlaceMarketBetResponse
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -33,13 +43,13 @@ import java.util.concurrent.TimeUnit
 /**
  * To be used for all the repo calls
  */
-val khatuRepo : KhatuRepo
+val khatuRepo: KhatuRepo
     get() = KhatuRepo(khatuApi)
 
 /**
  * To be used for all the api calls
  */
-val khatuApi : KhatuApi
+val khatuApi: KhatuApi
     get() = retrofit.create(KhatuApi::class.java)
 
 /**
@@ -54,9 +64,9 @@ val okHttpClient
             addInterceptor(headerInterceptor)
             if (ENABLE_API_LOGS) {
                 addInterceptor(
-                        HttpLoggingInterceptor().apply {
-                            setLevel(HttpLoggingInterceptor.Level.BODY)
-                        }
+                    HttpLoggingInterceptor().apply {
+                        setLevel(HttpLoggingInterceptor.Level.BODY)
+                    }
                 )
             }
         }.build()
@@ -64,14 +74,14 @@ val okHttpClient
 /**
  * Retrofit to be used throughout the application
  */
-val retrofit : Retrofit
+val retrofit: Retrofit
     get() = Retrofit.Builder()
-            .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(KhatuExch.URLR!!)
-            .client(okHttpClient)
-            .build()
+        .addConverterFactory(GsonConverterFactory.create())
+        .baseUrl(KhatuExch.URLR!!)
+        .client(okHttpClient)
+        .build()
 
-class KhatuRepo(val khatuApi : KhatuApi) {
+class KhatuRepo(val khatuApi: KhatuApi) {
 //    private suspend fun _scanId(frontImage : String, backImage : String) : Flow<> {
 //
 ////        return traceCatching {
@@ -83,7 +93,6 @@ class KhatuRepo(val khatuApi : KhatuApi) {
 //    }
 
 }
-
 
 
 interface KhatuApi {
@@ -103,30 +112,56 @@ interface KhatuApi {
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST("user/login")
-    suspend fun login(@Body body: KhatuLoginPayload) : Response<KhatuLoginResponse>
+    suspend fun login(@Body body: KhatuLoginPayload): Response<KhatuLoginResponse>
 
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST("match/marketWatch")
-    suspend fun marketWatchCricket(@Body body: MarketWatchCricketPayload = MarketWatchCricketPayload()) : Response<MarketWatchCricketResponse>
+    suspend fun marketWatchCricket(@Body body: MarketWatchCricketPayload = MarketWatchCricketPayload()): Response<MarketWatchCricketResponse>
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST("match/getMatchDetail")
-    suspend fun cricketMatchDetail(@Body body: GetMatchDetailPayload) : Response<KhatuCricketGetMatchDetailResponse>
+    suspend fun cricketMatchDetail(@Body body: GetMatchDetailPayload): Response<KhatuCricketGetMatchDetailResponse>
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST(MARKET_BET_ENDPOINT)
-    suspend fun placeMarketBet(@Body body: PlaceMarketBetPayload) : Response<PlaceMarketBetResponse>
+    suspend fun placeMarketBet(@Body body: PlaceMarketBetPayload): Response<PlaceMarketBetResponse>
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
     @POST(FANCY_BET_ENDPOINT)
-    suspend fun placeFancyBet(@Body body: PlaceFancyBetPayload) : Response<PlaceMarketBetResponse>
+    suspend fun placeFancyBet(@Body body: PlaceFancyBetPayload): Response<PlaceMarketBetResponse>
 
-
-
+    @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
+    @POST("user/getUserBalance")
+    suspend fun balance(@Body body: KhatuBalanceEnquiryPayload = KhatuBalanceEnquiryPayload()): Response<KhatuBalanceResponse>
 
 
 }
+
+
+val khatuBalance: MutableStateFlow<Double> = MutableStateFlow((-1F).toDouble())
+
+var balanceEnquiryJob: Job? = null
+
+fun startBalanceEnquiryJob() {
+    logDebug("balanceEnquiry() called")
+    balanceEnquiryJob?.cancel()
+
+    balanceEnquiryJob = mainScope.launch(ioDispatcher) {
+        while (true) {
+
+            traceCatching {
+
+                val balance = khatuApi.balance().body()?.data?.free_chip!!
+
+                khatuBalance.emit(balance)
+
+                delay(5000L)
+            }
+        }
+    }
+}
+
 const val MARKET_BET_ENDPOINT = "bet/placeMarketBet"
 const val FANCY_BET_ENDPOINT = "bet/placeFancyBet"
 

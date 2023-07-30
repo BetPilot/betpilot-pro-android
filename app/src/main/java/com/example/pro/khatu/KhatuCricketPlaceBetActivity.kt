@@ -2,7 +2,6 @@ package com.example.pro.khatu
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -35,7 +34,6 @@ import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.toPlaceBetWSPayload
 import com.example.betpilot.websocket.incomingChannel
-import com.example.betpilot.websocket.incomingWsMessages
 import com.example.betpilot.websocket.sendOnWs
 import com.example.models.MyAdapterItem
 import com.example.models.PlaceBetPayload
@@ -53,6 +51,7 @@ import com.example.pro.khatu.models.LayX
 import com.example.pro.khatu.models.Market
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatuApi
+import com.example.pro.khatuBalance
 import com.example.state.PREF_APP_OUR_PILOT
 import com.example.state.PREF_APP_ROLE
 import com.example.state.PREF_APP_USERNAME
@@ -80,6 +79,8 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
     var logcatScroller: ScrollView? = null
 
     var matchOddsMaxText: TextView? = null
+
+    lateinit var balance: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -141,6 +142,8 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
         oddsHeader = viv(R.id.match_odds_header)!!
         fancyHeader = viv(R.id.fancy_header)!!
         bookmakerHeader = viv(R.id.bookmaker_header)!!
+
+        balance = vit(R.id.balance)!!
 
     }
 
@@ -252,9 +255,24 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
         setupSocketListener()
 
+        startListeningBalance()
+
 
         getMarketDetailJob?.cancel()
         getMarketDetailJob = getMarketDetailFromServer()
+    }
+
+    private fun startListeningBalance() {
+        onIO {
+            khatuBalance.collect{
+                traceCatching {
+                    withMain {
+                        balance.setText(it.toString())
+                    }
+                }
+            }
+        }
+
     }
 
     private fun setupSocketListener() {

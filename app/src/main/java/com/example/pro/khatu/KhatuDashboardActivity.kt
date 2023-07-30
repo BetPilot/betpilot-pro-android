@@ -5,6 +5,7 @@ import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.vib
 import com.example.betpilot.helpers.openScreen
+import com.example.pro.startBalanceEnquiryJob
 
 class KhatuDashboardActivity : HelperBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,5 +15,7 @@ class KhatuDashboardActivity : HelperBaseActivity() {
         vib(R.id.cricket_button)?.setOnClickListener {
             openScreen(KhatuCricketActivity::class.java)
         }
+
+        startBalanceEnquiryJob()
     }
 }

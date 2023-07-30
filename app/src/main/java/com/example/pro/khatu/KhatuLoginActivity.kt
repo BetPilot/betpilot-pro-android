@@ -52,8 +52,8 @@ class KhatuLoginActivity : HelperBaseActivity() {
         super.onStart()
         if (devMode) {
 //            loginButton?.text = "Raj00"
-            username?.setText("Raj00")
-            password?.setText("Asdf1234")
+            username?.setText("Ramji")
+            password?.setText("Vineet@123")
 
         }
     }
