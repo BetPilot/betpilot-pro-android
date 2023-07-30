@@ -70,14 +70,33 @@ fun MyAdapterItem.toFancyBetPayload(isYes: Boolean) = PlaceFancyBetPayload(
     size = if (isYes) fancy.session_size_yes else fancy.session_size_no,
 )
 
-data class WapisBhejPayload(
-
-    val action: String = "wapis-bhej",
-
+data class WapisBhejWSPayload(
     val joBhejnaHai: Any?,
-) : BasePayload()
+) : WSPayload(
+    action =  "wapis-bhej"
+)
 
-open class BasePayload(
-    val creationDate: Date = Date(),
+class PlaceBetPayload(
+    val oddBet: PlaceMarketBetPayload? = null,
+    val fancyBet: PlaceFancyBetPayload? = null
+)
+
+data class SabkoBhejPayload(
+    val data: String?
+): WSPayload(
+    action = "sab-ko-bhej"
+)
+
+data class PlaceBetWSPayload(
+    val betPlaceData : PlaceBetPayload,
+    val url: String,
+): WSPayload(
+    action = "bet-place-kr-de"
+)
+
+
+open class WSPayload(
+    val action: String,
+    val creationDate: Long = Date().time,
     val creatorId: String = PREF_APP_USERNAME.value()!!,
 )

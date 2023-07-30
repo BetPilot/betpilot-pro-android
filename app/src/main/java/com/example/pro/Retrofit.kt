@@ -115,11 +115,11 @@ interface KhatuApi {
     suspend fun cricketMatchDetail(@Body body: GetMatchDetailPayload) : Response<KhatuCricketGetMatchDetailResponse>
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
-    @POST("bet/placeMarketBet")
+    @POST(MARKET_BET_ENDPOINT)
     suspend fun placeMarketBet(@Body body: PlaceMarketBetPayload) : Response<PlaceMarketBetResponse>
 
     @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
-    @POST("bet/placeFancyBet")
+    @POST(FANCY_BET_ENDPOINT)
     suspend fun placeFancyBet(@Body body: PlaceFancyBetPayload) : Response<PlaceMarketBetResponse>
 
 
@@ -127,6 +127,8 @@ interface KhatuApi {
 
 
 }
+const val MARKET_BET_ENDPOINT = "bet/placeMarketBet"
+const val FANCY_BET_ENDPOINT = "bet/placeFancyBet"
 
 //data class GetMatchDetailPayload(
 //    @SerializedName("sport_id")

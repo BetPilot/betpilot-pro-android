@@ -2,6 +2,7 @@ package com.example.pro.khatu
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,8 +15,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
+import com.example.betpilot.RECEIVE_BETS_FROM_OUR_PILOT_ONLY
+import com.example.betpilot.RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
 import com.example.betpilot.helpers.getValueFromPrefs
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
+import com.example.betpilot.helpers.helpers.MyAppException
 import com.example.betpilot.helpers.helpers.gone
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
@@ -28,13 +32,19 @@ import com.example.betpilot.helpers.helpers.vit
 import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.models.PlaceFancyBetPayload
-import com.example.betpilot.websocket.incoming
-import com.example.betpilot.websocket.incomingFlow
-import com.example.betpilot.websocket.initiateWS
+import com.example.betpilot.toJson
+import com.example.betpilot.toPlaceBetWSPayload
+import com.example.betpilot.websocket.incomingWsMessages
+import com.example.betpilot.websocket.sendOnWs
 import com.example.models.MyAdapterItem
+import com.example.models.PlaceBetPayload
+import com.example.models.PlaceBetWSPayload
+import com.example.models.SabkoBhejPayload
 import com.example.models.getOddsAdapterItemList
 import com.example.models.toFancyBetPayload
 import com.example.models.toMarketPlaceBetPayload
+import com.example.pro.FANCY_BET_ENDPOINT
+import com.example.pro.MARKET_BET_ENDPOINT
 import com.example.pro.khatu.models.Fancy
 import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
@@ -47,12 +57,10 @@ import com.example.state.PREF_APP_ROLE
 import com.example.state.PREF_APP_USERNAME
 import com.example.state.PREF_FANCY_AMOUNT
 import com.example.state.PREF_MARKET_AMOUNT
+import com.example.state.PREF_WEBSITE_USER_ID
 import com.example.state.PREF_WEBSITE_USER_NAME
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.consume
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -145,7 +153,6 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
         super.onStart()
 
 
-
     }
 
     private fun placeOddsBet(item: MyAdapterItem, isBack: Boolean) {
@@ -170,6 +177,9 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
             val id = System.currentTimeMillis().toString().drop(5)
 
+
+            emitOddBetOnSocket(id, body)
+
             placeMarketBetToServer(id = id, payload = body)
 
 
@@ -183,46 +193,147 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
             val id = System.currentTimeMillis().toString().drop(5)
 
-            placeFancyBetToServer(id = id, payload = body)
+            placeFancyBetToServer(payload = body, id = id)
 
         }
     }
 
-    private suspend fun placeFancyBetToServer(id: String, payload: PlaceFancyBetPayload) {
-        addToLogs(id, "#$id: Bet Processing - Amount : ${payload.stack}")
+    private suspend fun placeFancyBetToServer(payload: PlaceFancyBetPayload, id: String) {
+
+        addToLogs(id, "Bet Processing - Amount : ${payload.stack}")
 
         val res = khatuApi.placeFancyBet(payload).body()!!
 
         if (res.status) {
-            addToLogs(id, "#$id: Bet Success")
+            addToLogs(id, "Bet Success")
         } else
-            addToLogs(id, "#$id: ${res.message}")
+            addToLogs(id, res.message)
     }
 
-    private suspend fun placeMarketBetToServer(id: String, payload: PlaceMarketBetPayload) {
-        addToLogs(id, "#$id: Bet Processing - Amount : ${payload.stack}")
+    private suspend fun placeMarketBetToServer(payload: PlaceMarketBetPayload, id: String) {
+
+        addToLogs(id, "Bet Processing - Amount : ${payload.stack}")
 
         val res = khatuApi.placeMarketBet(payload).body()!!
 
         if (res.status) {
-            addToLogs(id, "#$id: Bet Success")
+            addToLogs(id, "Bet Success")
         } else
-            addToLogs(id, "#$id: ${res.message}")
+            addToLogs(id, res.message)
+    }
+
+    private fun emitOddBetOnSocket(id: String, payload: PlaceMarketBetPayload) {
+        log("emitOddBetOnSocket() called with: id = $id, payload = $payload")
+
+        if (!PREF_APP_ROLE.value().equals("pilot", true)) {
+            log("ABORT! Not a Pilot")
+            return
+        }
+        addToLogs(id, "Bet Take Off")
+
+        sendOnWs(
+            SabkoBhejPayload(
+                data = PlaceBetWSPayload(
+                    url = MARKET_BET_ENDPOINT,
+                    betPlaceData = PlaceBetPayload(
+                        oddBet = payload
+                    )
+
+                ).toJson()
+            ).toJson()
+        )
+
     }
 
     override fun onResume() {
         super.onResume()
 
-        incomingFlow.onEach {
-            log(it)
-        }
+
+        setupSocketListener()
 
 
         getMarketDetailJob?.cancel()
         getMarketDetailJob = getMarketDetailFromServer()
     }
 
+    private fun setupSocketListener() {
+        socketMessagesJob?.cancel()
+        socketMessagesJob = onIO {
+            incomingWsMessages.collect {
+                processWSMessages(it)
+            }
+        }
+    }
+
+    private suspend fun processWSMessages(s: String) {
+        log("processWSMessages() called with: s = $s")
+        traceCatching {
+
+            if (!PREF_APP_ROLE.value().equals("passenger", true)
+                && RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
+            ) {
+                throw MyAppException("ABORT! Not a passenger")
+            }
+
+            val placeBetWSPayload = s.toPlaceBetWSPayload()
+
+
+            val ourPilot = PREF_APP_OUR_PILOT.value()
+            if (!ourPilot.equals(placeBetWSPayload.creatorId, true)
+                && RECEIVE_BETS_FROM_OUR_PILOT_ONLY
+            ) {
+                throw MyAppException("ABORT! Not our pilot - ${placeBetWSPayload.creatorId}, our pilot: $ourPilot")
+            }
+
+            when (placeBetWSPayload.url) {
+                MARKET_BET_ENDPOINT -> {
+                    placeOddsBetWS(placeBetWSPayload)
+                }
+
+                FANCY_BET_ENDPOINT -> {
+                    placeFancyBetWS(placeBetWSPayload)
+                }
+
+                else -> {
+                    log("Unhandled Case: ${placeBetWSPayload.url}")
+                }
+            }
+        }
+    }
+
+    private suspend fun placeOddsBetWS(placeBetWSPayload: PlaceBetWSPayload) {
+        val id = System.currentTimeMillis().toString().drop(5)
+
+        addToLogs(id, "Bet Landing")
+
+        placeMarketBetToServerWS(placeBetWSPayload.betPlaceData.oddBet!!, id)
+    }
+
+    private suspend fun placeFancyBetWS(placeBetWSPayload: PlaceBetWSPayload) {
+        val id = System.currentTimeMillis().toString().drop(5)
+
+        addToLogs(id, "Bet Landing")
+
+        placeFancyBetToServerWS(placeBetWSPayload.betPlaceData.fancyBet!!, id)
+    }
+
+    private suspend fun placeMarketBetToServerWS(oddBet: PlaceMarketBetPayload, id: String) {
+
+        oddBet.stack = PREF_MARKET_AMOUNT.valueI()!!
+        oddBet.user_id = PREF_WEBSITE_USER_ID.valueI()!!
+
+        placeMarketBetToServer(payload = oddBet, id = id)
+    }
+
+    private suspend fun placeFancyBetToServerWS(fancyBetPayload: PlaceFancyBetPayload, id: String) {
+
+        fancyBetPayload.stack = PREF_MARKET_AMOUNT.valueI()!!
+
+        placeFancyBetToServer(payload = fancyBetPayload, id = id)
+    }
+
     var getMarketDetailJob: Job? = null
+    var socketMessagesJob: Job? = null
 
     private fun getMarketDetailFromServer(): Job {
         getMarketDetailJob?.cancel()
@@ -276,7 +387,6 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
         val fancyMarket = res.data.fancies
 
         setupFancy(fancyMarket)
-
 
 
 //        res.data.fancies.forEachIndexed { index, fancy ->
@@ -615,8 +725,8 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
         }
     }
 
-    private fun addToLogs(id: String, s: String) {
-        log("addToLogs() called with: id = $id, s = $s")
+    private fun addToLogs(id: String, msg: String) {
+        log("addToLogs() called with: id = $id, s = $msg")
         lifecycleScope.launch(
             ioDispatcher
         ) {
@@ -627,7 +737,7 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
                     val textView = TextView(this@KhatuCricketPlaceBetActivity).apply {
                         setId(id.toInt())
-                        setText(s)
+                        setText("#$id: $msg")
                     }
 
 //                    logcat!!.addView(textView)

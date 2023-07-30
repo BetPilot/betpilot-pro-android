@@ -1,5 +1,6 @@
 package com.example.betpilot.models
 
+
 data class PlaceFancyBetPayload(
 
     val fancy_id: String,
@@ -10,5 +11,5 @@ data class PlaceFancyBetPayload(
 
     val size: Int,
 
-    val stack : Int,
+    var stack : Int,
 )

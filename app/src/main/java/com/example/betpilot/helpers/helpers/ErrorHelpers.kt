@@ -27,7 +27,9 @@ inline fun <T, R> T.traceCatching(block : T.() -> R) : Result<R> {
 
 class MyAppException(exMessage : String) : RuntimeException(exMessage) {
     init {
-        printStackTrace()
+        if(ENABLE_LOGS){
+            printStackTrace()
+        }
     }
 }
 

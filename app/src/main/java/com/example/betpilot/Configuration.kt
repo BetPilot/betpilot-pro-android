@@ -25,6 +25,10 @@ val ENABLE_INITIATE_LOGIN = false
 const val LOGIN_DETAILS_USERNAME = "TestPilot"
 const val LOGIN_DETAILS_PASSWORD = "12345"
 
+const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
+
+const val RECEIVE_BETS_FROM_OUR_PILOT_ONLY = true
+
 
 const val LOG_TAG = "ButtonPro"
 val JS_LOG_TAG : String = "JSButtonPro"

@@ -7,6 +7,6 @@ data class PlaceMarketBetPayload(
     val match_id: String,
     val odds: Double,
     val selection_id: String,
-    val stack: Int,
-    val user_id: Int
+    var stack: Int,
+    var user_id: Int
 )
