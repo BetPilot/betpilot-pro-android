@@ -34,6 +34,7 @@ import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.toPlaceBetWSPayload
+import com.example.betpilot.websocket.incomingChannel
 import com.example.betpilot.websocket.incomingWsMessages
 import com.example.betpilot.websocket.sendOnWs
 import com.example.models.MyAdapterItem
@@ -258,9 +259,17 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
     private fun setupSocketListener() {
         socketMessagesJob?.cancel()
+//        socketMessagesJob = onIO {
+//            incomingWsMessages.collect {
+//                processWSMessages(it)
+//            }
+//        }
+
         socketMessagesJob = onIO {
-            incomingWsMessages.collect {
-                processWSMessages(it)
+            while (true) {
+                val wsMessage = incomingChannel.receive()
+
+                processWSMessages(wsMessage)
             }
         }
     }

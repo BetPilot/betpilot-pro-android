@@ -10,9 +10,7 @@ import com.example.models.WapisBhejWSPayload
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -58,17 +56,14 @@ fun initiateWS() {
         okHttpClientWS.newWebSocket(wsRequest(), MyWebSocketListener)
 }
 
-val incoming = Channel<String>(
+val incomingChannel = Channel<String>(
     capacity = UNLIMITED,
     onBufferOverflow = BufferOverflow.DROP_OLDEST
 ){
     logDebug("Undelivered String: $it")
 }
 
-val incomingWsMessages = MutableSharedFlow<String>(
-    replay = 1,
-    onBufferOverflow = BufferOverflow.DROP_OLDEST
-)
+//val incomingWsMessages = MutableSharedFlow<String>()
 
 fun sendOnWs(msg: String){
     logDebug( "sendOnWs() called with: msg = $msg")
@@ -83,8 +78,8 @@ object MyWebSocketListener: HelperBaseWebSocketListener() {
         super.onMessage(webSocket, text)
 
         mainScope.launch(ioDispatcher) {
-            incoming.send(text)
-            incomingWsMessages.emit(text)
+            incomingChannel.send(text)
+//            incomingWsMessages.emit(text)
         }
 
     }
