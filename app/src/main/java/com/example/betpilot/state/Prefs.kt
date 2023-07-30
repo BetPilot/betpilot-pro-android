@@ -1,4 +1,4 @@
-package com.example.state
+package com.example.betpilot.state
 
 const val PREF_APP_TOKEN = "PREF_APP_TOKEN"
 

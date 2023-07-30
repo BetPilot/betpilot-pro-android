@@ -9,7 +9,7 @@ import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.websocket.initiateWS
 import com.example.pro.khatu.KhatuLoginActivity
 import com.example.pro.khatu.value
-import com.example.state.PREF_URL
+import com.example.betpilot.state.PREF_URL
 
 class ProActivity : HelperBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

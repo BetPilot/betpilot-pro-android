@@ -33,9 +33,9 @@ import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.toJson
 import com.example.pro.khatu.persist
-import com.example.state.PREF_APP_PASSWORD
-import com.example.state.PREF_APP_TOKEN
-import com.example.state.PREF_APP_USERNAME
+import com.example.betpilot.state.PREF_APP_PASSWORD
+import com.example.betpilot.state.PREF_APP_TOKEN
+import com.example.betpilot.state.PREF_APP_USERNAME
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 

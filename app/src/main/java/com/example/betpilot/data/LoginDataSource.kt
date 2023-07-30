@@ -1,7 +1,7 @@
 package com.example.betpilot.data
 
 import com.example.pro.khatu.value
-import com.example.state.PREF_APP_TOKEN
+import com.example.betpilot.state.PREF_APP_TOKEN
 import com.google.gson.annotations.SerializedName
 import io.ktor.client.*
 import io.ktor.client.call.*

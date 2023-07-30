@@ -12,10 +12,10 @@ import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.showSToast
-import com.example.state.PREF_WEBSITE_TOKEN
-import com.example.state.PREF_WEBSITE_USER_ID
-import com.example.state.PREF_WEBSITE_USER_NAME
-import com.example.state.PREF_WEBSITE_USER_TYPE_ID
+import com.example.betpilot.state.PREF_WEBSITE_TOKEN
+import com.example.betpilot.state.PREF_WEBSITE_USER_ID
+import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
+import com.example.betpilot.state.PREF_WEBSITE_USER_TYPE_ID
 import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch

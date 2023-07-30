@@ -1,7 +1,6 @@
 package com.example.pro.khatu
 
 import android.annotation.SuppressLint
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -19,10 +18,10 @@ import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.toJson
-import com.example.models.KhatuCricketAdapterItem
+import com.example.betpilot.models.KhatuCricketAdapterItem
 import com.example.pro.khatuApi
-import com.example.state.PREF_MATCH_ID
-import com.example.state.PREF_MATCH_NAME
+import com.example.betpilot.state.PREF_MATCH_ID
+import com.example.betpilot.state.PREF_MATCH_NAME
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 

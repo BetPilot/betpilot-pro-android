@@ -38,11 +38,11 @@ import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
 import com.example.pro.ProActivity
 import com.example.pro.khatu.persist
-import com.example.state.PREF_APP_OUR_PILOT
-import com.example.state.PREF_APP_ROLE
-import com.example.state.PREF_FANCY_AMOUNT
-import com.example.state.PREF_MARKET_AMOUNT
-import com.example.state.PREF_URL
+import com.example.betpilot.state.PREF_APP_OUR_PILOT
+import com.example.betpilot.state.PREF_APP_ROLE
+import com.example.betpilot.state.PREF_FANCY_AMOUNT
+import com.example.betpilot.state.PREF_MARKET_AMOUNT
+import com.example.betpilot.state.PREF_URL
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
