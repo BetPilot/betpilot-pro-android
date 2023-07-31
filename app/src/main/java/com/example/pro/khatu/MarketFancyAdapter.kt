@@ -78,7 +78,7 @@ class MarketFancyAdapter : RecyclerView.Adapter<MarketFancyAdapter.ViewHolder>()
 
     // Holds the views for adding it to image and text
     class ViewHolder(ItemView: View) : RecyclerView.ViewHolder(ItemView) {
-        val root: View = itemView.findViewById(R.id.root)
+//        val root: View = itemView.findViewById(R.id.root)
         val name: TextView = itemView.vit(R.id.tv_team_name)!!
         val positiveButton: TextView = itemView.vit(R.id.tv_team_back)!!
         val negativeButton: TextView = itemView.vit(R.id.tv_team_lay)!!
