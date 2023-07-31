@@ -157,15 +157,15 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
                 else R.drawable.white_border_red_bg
             )
             findViewById<TextView>(R.id.center)?.apply {
-                setText(center.toString())
+                setText(center?.twoDecimalString())
                 setOnClickListener { placeOddsBet(item, isBack, forceOdds = center) }
             }
             findViewById<TextView>(R.id.center_left)?.apply {
-                setText(centerLeft.toString())
+                setText(centerLeft?.twoDecimalString())
                 setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeft) }
             }
             findViewById<TextView>(R.id.center_right)?.apply {
-                setText(centerRight.toString())
+                setText(centerRight?.twoDecimalString())
                 setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRight) }
             }
 
@@ -557,6 +557,8 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
     }
 
 }
+
+fun Double.twoDecimalString() : String = String.format("%.2f", this)
 
 private fun List<Fancy>.getFancyAdapterItemList(): List<MyAdapterItem> {
     return mapNotNull {
