@@ -1,5 +1,6 @@
 package com.example.betpilot.khatu
 
+import com.example.betpilot.KHATU_BETBOOK_GAP
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.mainScope
@@ -31,8 +32,7 @@ fun startBetBookJob() {
             }
 
 
-
-            delay(5000L)
+            delay(KHATU_BETBOOK_GAP)
         }
     }
 }

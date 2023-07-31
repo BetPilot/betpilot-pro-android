@@ -1017,7 +1017,7 @@
         android:id="@+id/placed_bets"
         android:layout_width="wrap_content"
         android:layout_gravity="center"
-        android:text="Placed Bets"
+        android:text="Bets"
         android:layout_height="wrap_content"/>
 
 

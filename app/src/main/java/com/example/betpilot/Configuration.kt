@@ -43,6 +43,9 @@ val ENABLE_INFINITE_MARKET_DETAIL_LOOP = !BuildConfig.DEBUG
 
 const val BET_POPUP_DIFFERENCE: Double = 0.1
 
+
+const val KHATU_BETBOOK_GAP: Long = 2500L
+
 object Backend {
     const val k = "api.github.com"
 //    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)
