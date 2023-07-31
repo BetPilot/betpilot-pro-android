@@ -41,7 +41,13 @@ val ENABLE_INFINITE_MARKET_DETAIL_LOOP = !BuildConfig.DEBUG
 //val ENABLE_INFINITE_MARKET_DETAIL_LOOP = true
 //val ENABLE_INFINITE_MARKET_DETAIL_LOOP = false
 
-const val BET_POPUP_DIFFERENCE: Double = 0.1
+const val BET_POPUP_LEFT_DIFF_1: Double = 0.05
+const val BET_POPUP_LEFT_DIFF_2: Double = 0.1
+const val BET_POPUP_LEFT_DIFF_3: Double = 0.2
+
+const val BET_POPUP_RIGHT_DIFF_1: Double = 0.05
+const val BET_POPUP_RIGHT_DIFF_2: Double = 0.1
+const val BET_POPUP_RIGHT_DIFF_3: Double = 0.2
 
 
 const val KHATU_BETBOOK_GAP: Long = 2500L

@@ -12,7 +12,12 @@ import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
-import com.example.betpilot.BET_POPUP_DIFFERENCE
+import com.example.betpilot.BET_POPUP_LEFT_DIFF_1
+import com.example.betpilot.BET_POPUP_LEFT_DIFF_2
+import com.example.betpilot.BET_POPUP_LEFT_DIFF_3
+import com.example.betpilot.BET_POPUP_RIGHT_DIFF_1
+import com.example.betpilot.BET_POPUP_RIGHT_DIFF_2
+import com.example.betpilot.BET_POPUP_RIGHT_DIFF_3
 import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
@@ -35,7 +40,6 @@ import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.prefsManager
-import com.example.betpilot.helpers.utils.showAlertDialog
 import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.toPlaceBetWSPayload
@@ -66,7 +70,6 @@ import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
 import com.example.betpilot.state.PREF_WEBSITE_USER_ID
 import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -147,26 +150,55 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
         val center = (if (isBack) item.back else item.lay)?.toDouble()
 
-        val centerLeft = center?.minus(BET_POPUP_DIFFERENCE)
-        val centerRight = center?.plus(BET_POPUP_DIFFERENCE)
+        val centerLeftOne = center?.minus(BET_POPUP_LEFT_DIFF_1)
+        val centerLeftTwo = center?.minus(BET_POPUP_LEFT_DIFF_2)
+        val centerLeftThree = center?.minus(BET_POPUP_LEFT_DIFF_3)
+
+        val centerRightOne = center?.plus(BET_POPUP_RIGHT_DIFF_1)
+        val centerRightTwo = center?.plus(BET_POPUP_RIGHT_DIFF_2)
+        val centerRightThree = center?.plus(BET_POPUP_RIGHT_DIFF_3)
 
         AppCompatDialog(this).apply {
             setContentView(R.layout.dialog_odds)
-            findViewById<View>(R.id.root)?.setBackgroundResource(
-                if (isBack) R.drawable.white_border_green_bg
-                else R.drawable.white_border_red_bg
-            )
+
+//            findViewById<View>(R.id.root)?.setBackgroundResource(
+//                if (isBack) R.drawable.white_border_green_bg
+//                else R.drawable.white_border_red_bg
+//            )
+
             findViewById<TextView>(R.id.center)?.apply {
                 setText(center?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = center) }
+//                setOnClickListener { placeOddsBet(item, isBack, forceOdds = center) }
             }
-            findViewById<TextView>(R.id.center_left)?.apply {
-                setText(centerLeft?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeft) }
+
+            findViewById<TextView>(R.id.center_left_one)?.apply {
+                setText(centerLeftOne?.twoDecimalString())
+                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeftOne) }
             }
-            findViewById<TextView>(R.id.center_right)?.apply {
-                setText(centerRight?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRight) }
+
+            findViewById<TextView>(R.id.center_left_two)?.apply {
+                setText(centerLeftTwo?.twoDecimalString())
+                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeftTwo) }
+            }
+
+            findViewById<TextView>(R.id.center_left_three)?.apply {
+                setText(centerLeftThree?.twoDecimalString())
+                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeftThree) }
+            }
+
+            findViewById<TextView>(R.id.center_right_one)?.apply {
+                setText(centerRightOne?.twoDecimalString())
+                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRightOne) }
+            }
+
+            findViewById<TextView>(R.id.center_right_two)?.apply {
+                setText(centerRightTwo?.twoDecimalString())
+                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRightTwo) }
+            }
+
+            findViewById<TextView>(R.id.center_right_three)?.apply {
+                setText(centerRightThree?.twoDecimalString())
+                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRightThree) }
             }
 
         }.show()
