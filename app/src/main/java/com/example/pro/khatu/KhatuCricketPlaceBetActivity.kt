@@ -12,6 +12,7 @@ import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
+import com.example.betpilot.BET_POPUP_DIFFERENCE
 import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
@@ -77,7 +78,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
     val marketOddsAdapter = MarketOddsAdapter()
 
-    val fancyAdapter = MarketOddsAdapter()
+    val fancyAdapter = MarketFancyAdapter()
 
     var refresh: TextView? = null
 
@@ -146,8 +147,8 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
         val center = (if (isBack) item.back else item.lay)?.toDouble()
 
-        val centerLeft = center?.minus(0.5)
-        val centerRight = center?.plus(0.5)
+        val centerLeft = center?.minus(BET_POPUP_DIFFERENCE)
+        val centerRight = center?.plus(BET_POPUP_DIFFERENCE)
 
         AppCompatDialog(this).apply {
             setContentView(R.layout.dialog_odds)
