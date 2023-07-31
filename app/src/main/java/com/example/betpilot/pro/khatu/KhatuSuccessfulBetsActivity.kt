@@ -35,9 +35,9 @@ class KhatuSuccessfulBetsActivity : HelperBaseActivity() {
         super.onResume()
 
         onIO {
-            if(isActive){
+            if (isActive) {
                 khatuBetBook.collect {
-                    if(isActive){
+                    if (isActive) {
                         it?.let {
                             withMain {
                                 setup(it)

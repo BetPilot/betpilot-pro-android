@@ -28,6 +28,7 @@ import com.example.pro.khatu.models.PlaceMarketBetResponse
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -176,10 +177,13 @@ fun startBalanceJob() {
         while (true) {
 
             traceCatching {
+                if (isActive) {
 
-                val balance = khatuApi.balance().body()?.data?.free_chip!!
 
-                khatuBalance.emit(balance)
+                    val balance = khatuApi.balance().body()?.data?.free_chip!!
+
+                    khatuBalance.emit(balance)
+                }
 
             }
 

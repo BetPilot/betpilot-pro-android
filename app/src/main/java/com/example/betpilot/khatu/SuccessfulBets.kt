@@ -10,6 +10,7 @@ import com.example.pro.khatuApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 
@@ -23,12 +24,12 @@ fun startBetBookJob() {
 
     khatuBetBookJob = mainScope.launch(ioDispatcher) {
         while (true) {
-
             traceCatching {
+                if (isActive) {
+                    val res = khatuApi.betBook().body()!!
 
-                val res = khatuApi.betBook().body()!!
-
-                khatuBetBook.emit(res)
+                    khatuBetBook.emit(res)
+                }
             }
 
 

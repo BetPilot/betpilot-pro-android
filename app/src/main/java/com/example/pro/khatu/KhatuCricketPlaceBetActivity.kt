@@ -326,9 +326,13 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
             while (true) {
                 traceCatching {
 
-                    val wsMessage = incomingChannel.receive()
+                    if(isActive){
 
-                    processWSMessages(wsMessage)
+                        val wsMessage = incomingChannel.receive()
+
+                        processWSMessages(wsMessage)
+                    }
+
                 }
             }
         }
