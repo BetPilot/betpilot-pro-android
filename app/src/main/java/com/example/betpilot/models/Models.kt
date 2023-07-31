@@ -63,12 +63,12 @@ fun List<RunnerJsonX>.getOddsAdapterItemList(
     }
 }
 
-fun MyAdapterItem.toMarketPlaceBetPayload(isBack: Boolean) = PlaceMarketBetPayload(
+fun MyAdapterItem.toMarketPlaceBetPayload(isBack: Boolean, forceOdds: Double?) = PlaceMarketBetPayload(
     match_id = Prefs.MATCH_ID.value()!!,
     is_back = if (isBack) "1" else "0",
 //                marketName = "Match Odds",
     marketName = this.marketName!!,
-    odds = (if (isBack) this.back else this.lay)?.toDouble()!!,
+    odds = forceOdds ?: (if (isBack) this.back else this.lay)?.toDouble()!!,
     stack = PREF_MARKET_AMOUNT.valueI()!!,
     user_id = Prefs.USER_ID.value()?.toInt()!!,
     market_id = this.marketId!!,

@@ -17,6 +17,7 @@ import com.example.betpilot.models.KhatuCricketAdapterItem
 import com.example.betpilot.models.api.Data
 import com.example.betpilot.models.api.KhatuBetBookResponse
 import com.example.pro.khatu.setText
+import kotlinx.coroutines.isActive
 
 class KhatuSuccessfulBetsActivity : HelperBaseActivity() {
 
@@ -34,13 +35,19 @@ class KhatuSuccessfulBetsActivity : HelperBaseActivity() {
         super.onResume()
 
         onIO {
-            khatuBetBook.collect {
-                it?.let {
-                    withMain {
-                        setup(it)
+            if(isActive){
+                khatuBetBook.collect {
+                    if(isActive){
+                        it?.let {
+                            withMain {
+                                setup(it)
+                            }
+                        }
                     }
+
                 }
             }
+
         }
 
     }
