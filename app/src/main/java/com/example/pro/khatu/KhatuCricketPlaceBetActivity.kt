@@ -22,6 +22,7 @@ import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
 import com.example.betpilot.helpers.helpers.gone
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.mainDispatcher
 import com.example.betpilot.helpers.helpers.onIO
 import com.example.betpilot.helpers.helpers.traceCatching
@@ -433,6 +434,8 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
                         log("Complete Getting and Setting Market Data : ${System.currentTimeMillis()}")
 
                         if (!ENABLE_INFINITE_MARKET_DETAIL_LOOP) {
+                            repeat(3) { logw("Market Detail Infinite Loop is not enabled") }
+
                             break
                         }
 
