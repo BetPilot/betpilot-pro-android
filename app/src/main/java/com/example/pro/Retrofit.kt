@@ -1,13 +1,8 @@
-/*
- * Created by ishaan on 12/07/23, 1:12 pm
- * Copyright (c) 2023 . All rights reserved by Bally's Corporation.
- * Last modified 11/07/23, 1:12 pm
- */
-
 package com.example.pro
 
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.KhatuExch
+import com.example.betpilot.api.ApiResponseCodes
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.mainScope
@@ -15,8 +10,12 @@ import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.models.KhatuBalanceEnquiryPayload
 import com.example.betpilot.models.KhatuBalanceResponse
 import com.example.betpilot.models.PlaceFancyBetPayload
+import com.example.betpilot.models.api.KhatuBetBookPayload
+import com.example.betpilot.models.api.KhatuBetBookResponse
+import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.pro.khatu.ADD_HEADERS
 import com.example.pro.khatu.CONTENT_TYPE_JSON
+import com.example.pro.khatu.clearPref
 import com.example.pro.khatu.headerInterceptor
 import com.example.pro.khatu.models.GetMatchDetailPayload
 import com.example.pro.khatu.models.KhatuCricketGetMatchDetailResponse
@@ -30,6 +29,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -69,7 +69,28 @@ val okHttpClient
                     }
                 )
             }
+            addInterceptor(websiteSessionInterceptor)
         }.build()
+
+val websiteSessionInterceptor: Interceptor
+    get() {
+        return Interceptor(
+            fun(chain: Interceptor.Chain): okhttp3.Response {
+
+                val res = chain.proceed(chain.request())
+                when (res.code) {
+                    ApiResponseCodes.FORBIDDEN.code,
+                    ApiResponseCodes.UNAUTHORIZED.code,
+                    -> {
+                        PREF_WEBSITE_TOKEN.clearPref()
+                    }
+
+                    else -> {}
+                }
+                return res
+            }
+        )
+    }
 
 /**
  * Retrofit to be used throughout the application
@@ -136,6 +157,10 @@ interface KhatuApi {
     suspend fun balance(@Body body: KhatuBalanceEnquiryPayload = KhatuBalanceEnquiryPayload()): Response<KhatuBalanceResponse>
 
 
+    @Headers("$ADD_HEADERS:$CONTENT_TYPE_JSON")
+    @POST("bet/getMarketAndFancyBet")
+    suspend fun betBook(@Body body: KhatuBetBookPayload = KhatuBetBookPayload()): Response<KhatuBetBookResponse>
+
 }
 
 
@@ -143,7 +168,7 @@ val khatuBalance: MutableStateFlow<Double> = MutableStateFlow((-1F).toDouble())
 
 var balanceEnquiryJob: Job? = null
 
-fun startBalanceEnquiryJob() {
+fun startBalanceJob() {
     logDebug("balanceEnquiry() called")
     balanceEnquiryJob?.cancel()
 
@@ -156,8 +181,10 @@ fun startBalanceEnquiryJob() {
 
                 khatuBalance.emit(balance)
 
-                delay(5000L)
             }
+
+
+            delay(5000L)
         }
     }
 }

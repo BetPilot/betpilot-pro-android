@@ -53,5 +53,10 @@ class PreferenceManager @Inject constructor(
         log("get: returning $result")
         return result
     }
+
+    fun clear(key: String) {
+        log("clear() called with : $key")
+        editor.putString(key, null).commit()
+    }
 }
 

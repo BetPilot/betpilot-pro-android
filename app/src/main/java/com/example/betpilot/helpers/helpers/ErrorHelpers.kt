@@ -33,13 +33,15 @@ inline fun <T, R> T.traceCatching(block : T.() -> R) : Result<R> {
     }
 }
 
-class MyAppException(exMessage : String) : RuntimeException(exMessage) {
+open class MyAppException(exMessage : String) : RuntimeException(exMessage) {
     init {
         if(ENABLE_LOGS){
-            printStackTrace()
+            this.printStackTrace()
         }
     }
 }
+
+object WebsiteSessionExpiredException : MyAppException("Session Expired")
 
 val Throwable?.isInternetException : Boolean
     get()  = (this is SocketTimeoutException) or (this is UnknownHostException)

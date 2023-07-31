@@ -1,0 +1,38 @@
+package com.example.betpilot.khatu
+
+import com.example.betpilot.helpers.helpers.ioDispatcher
+import com.example.betpilot.helpers.helpers.logDebug
+import com.example.betpilot.helpers.helpers.mainScope
+import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.models.api.KhatuBetBookResponse
+import com.example.pro.khatuApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+
+
+val khatuBetBook: MutableStateFlow<KhatuBetBookResponse?> = MutableStateFlow(null)
+
+var khatuBetBookJob: Job? = null
+
+fun startBetBookJob() {
+    logDebug("balanceEnquiry() called")
+    khatuBetBookJob?.cancel()
+
+    khatuBetBookJob = mainScope.launch(ioDispatcher) {
+        while (true) {
+
+            traceCatching {
+
+                val res = khatuApi.betBook().body()!!
+
+                khatuBetBook.emit(res)
+            }
+
+
+
+            delay(5000L)
+        }
+    }
+}

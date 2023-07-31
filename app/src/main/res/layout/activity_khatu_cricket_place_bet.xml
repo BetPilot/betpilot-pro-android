@@ -557,11 +557,6 @@
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="5" />
-
     <TextView
         android:id="@+id/fancy"
         android:layout_width="wrap_content"
@@ -1017,6 +1012,13 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <Button
+        android:id="@+id/placed_bets"
+        android:layout_width="wrap_content"
+        android:layout_gravity="center"
+        android:text="Placed Bets"
+        android:layout_height="wrap_content"/>
 
 
     <androidx.appcompat.widget.LinearLayoutCompat

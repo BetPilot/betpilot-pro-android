@@ -19,6 +19,9 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
+            android:name=".pro.khatu.KhatuSuccessfulBetsActivity"
+            android:exported="false" />
+        <activity
             android:name="com.example.pro.khatu.KhatuCricketPlaceBetActivity"
             android:exported="false" />
         <activity
@@ -49,14 +52,11 @@
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
-
-
         </activity>
         <activity
             android:name=".MainActivity"
             android:resizeableActivity="false"
-            tools:ignore="NonResizeableActivity">
-        </activity>
+            tools:ignore="NonResizeableActivity"></activity>
     </application>
 
 </manifest>

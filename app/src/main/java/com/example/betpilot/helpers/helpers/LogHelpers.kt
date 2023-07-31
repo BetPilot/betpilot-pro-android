@@ -24,7 +24,7 @@ fun logStackTrace() {
 }
 
 fun _log(s: String, tag: String = DEFAULT_LOG_TAG) {
-    if (ENABLE_LOGS) Log.i(DEFAULT_LOG_TAG, "[$tag] $s")
+    if (ENABLE_LOGS) Log.d(DEFAULT_LOG_TAG, "[$tag] $s")
 }
 
 fun logDebug(s: String, tag: String = DEFAULT_LOG_TAG) = _log(s, tag = tag)

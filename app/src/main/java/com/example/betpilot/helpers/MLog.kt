@@ -9,18 +9,20 @@ import com.example.betpilot.helpers.helpers.logst
 object MLog {
     private const val TAG = "MLog"
 
+    @Deprecated("Use log() or logDebug()")
     fun d(tag: String? = TAG, message: String?) {
         if (message != null) {
             log(message)
         }
     }
 
+    @Deprecated("Use loge or logDebug()")
     fun e(tag: String?, message: String?) {
         if (message != null) {
             loge(message)
         }
     }
-
+    @Deprecated("Use lst()")
     fun printStackTrace() {
         logst()
     }

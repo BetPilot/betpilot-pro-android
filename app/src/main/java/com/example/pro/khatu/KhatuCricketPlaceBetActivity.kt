@@ -17,19 +17,22 @@ import com.example.betpilot.R
 import com.example.betpilot.RECEIVE_BETS_FROM_OUR_PILOT_ONLY
 import com.example.betpilot.RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
 import com.example.betpilot.helpers.getValueFromPrefs
-import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.MyAppException
+import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
 import com.example.betpilot.helpers.helpers.gone
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.mainDispatcher
 import com.example.betpilot.helpers.helpers.onIO
 import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.helpers.helpers.vib
 import com.example.betpilot.helpers.helpers.vir
 import com.example.betpilot.helpers.helpers.visible
 import com.example.betpilot.helpers.helpers.vit
 import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.helpers.withMain
+import com.example.betpilot.helpers.openScreen
+import com.example.betpilot.helpers.prefsManager
 import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.toPlaceBetWSPayload
@@ -42,6 +45,7 @@ import com.example.betpilot.models.SabkoBhejPayload
 import com.example.betpilot.models.getOddsAdapterItemList
 import com.example.betpilot.models.toFancyBetPayload
 import com.example.betpilot.models.toMarketPlaceBetPayload
+import com.example.betpilot.pro.khatu.KhatuSuccessfulBetsActivity
 import com.example.pro.FANCY_BET_ENDPOINT
 import com.example.pro.MARKET_BET_ENDPOINT
 import com.example.pro.khatu.models.Fancy
@@ -66,7 +70,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 
-class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener {
+class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickListener {
 
     val marketOddsAdapter = MarketOddsAdapter()
 
@@ -97,6 +101,9 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
             fancyHeader,
             oddsHeader
         ).forEach { it.gone() }
+
+
+        vib(R.id.placed_bets)?.setOnClickListener { openScreen(KhatuSuccessfulBetsActivity::class.java) }
 
 
         findViewById<TextView>(R.id.tv_username)?.text = PREF_APP_USERNAME.value()
@@ -152,12 +159,6 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
     lateinit var oddsHeader: View
     lateinit var fancyHeader: View
     lateinit var bookmakerHeader: View
-
-    override fun onStart() {
-        super.onStart()
-
-
-    }
 
     private fun placeOddsBet(item: MyAdapterItem, isBack: Boolean) {
         onIO {
@@ -252,6 +253,8 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
     override fun onResume() {
         super.onResume()
 
+        ensureWebsiteToken()
+
 
         setupSocketListener()
 
@@ -264,7 +267,7 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
     private fun startListeningBalance() {
         onIO {
-            khatuBalance.collect{
+            khatuBalance.collect {
                 traceCatching {
                     withMain {
                         balance.setText(it.toString())
@@ -285,9 +288,12 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
         socketMessagesJob = onIO {
             while (true) {
-                val wsMessage = incomingChannel.receive()
+                traceCatching {
 
-                processWSMessages(wsMessage)
+                    val wsMessage = incomingChannel.receive()
+
+                    processWSMessages(wsMessage)
+                }
             }
         }
     }
@@ -299,7 +305,8 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
             if (!PREF_APP_ROLE.value().equals("passenger", true)
                 && RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
             ) {
-                throw MyAppException("ABORT! Not a passenger")
+                log("ABORT! Not a passenger")
+                return@traceCatching
             }
 
             val placeBetWSPayload = s.toPlaceBetWSPayload()
@@ -309,7 +316,9 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
             if (!ourPilot.equals(placeBetWSPayload.creatorId, true)
                 && RECEIVE_BETS_FROM_OUR_PILOT_ONLY
             ) {
-                throw MyAppException("ABORT! Not our pilot - ${placeBetWSPayload.creatorId}, our pilot: $ourPilot")
+                log("ABORT! Not our pilot - ${placeBetWSPayload.creatorId}, our pilot: $ourPilot")
+                return@traceCatching
+
             }
 
             when (placeBetWSPayload.url) {
@@ -370,6 +379,9 @@ class KhatuCricketPlaceBetActivity : HelperBaseActivity(), View.OnClickListener 
 
                 while (true) {
                     if (isActive) {
+
+                        ensureWebsiteTokenWhenBg()
+
                         log("Getting Market Data : ${System.currentTimeMillis()}")
                         val res =
                             khatuApi.cricketMatchDetail(GetMatchDetailPayload(match_id = Prefs.MATCH_ID.value()!!))
@@ -847,6 +859,7 @@ suspend fun TextView.setTextM(name: String) = withContext(mainDispatcher) {
 
 suspend fun TextView.setTextM(name: Int) = setTextM(name.toString())
 
+fun String.clearPref() = prefsManager.clear(this)
 fun String.value() = getValueFromPrefs(this)
 fun String.valueI() = getValueFromPrefs(this)?.toInt()
 
