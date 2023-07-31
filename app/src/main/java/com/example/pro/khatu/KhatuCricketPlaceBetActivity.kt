@@ -5,11 +5,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialog
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.core.view.children
+import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import com.example.betpilot.BET_POPUP_LEFT_DIFF_1
@@ -38,6 +41,7 @@ import com.example.betpilot.helpers.helpers.visible
 import com.example.betpilot.helpers.helpers.vit
 import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.helpers.withMain
+import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.prefsManager
 import com.example.betpilot.models.PlaceFancyBetPayload
@@ -116,8 +120,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         findViewById<TextView>(R.id.tv_username)?.text = PREF_APP_USERNAME.value()
         findViewById<TextView>(R.id.tv_website_username)?.text = PREF_WEBSITE_USER_NAME.value()
 
-        findViewById<TextView>(R.id.et_market_amount)?.text = PREF_MARKET_AMOUNT.value()
-        findViewById<TextView>(R.id.et_fancy_amount)?.text = PREF_FANCY_AMOUNT.value()
+        setupStakes()
 
 
         vit(R.id.match_id)?.text = Prefs.MATCH_ID.value()
@@ -144,6 +147,39 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         fancyAdapter.setItemClickListener { item, isFirstOptionClicked ->
             placeFancyBet(item, isFirstOptionClicked)
         }
+
+
+        viv(R.id.bet_pilot_config)?.setOnClickListener {
+            showBetPilotDialog()
+        }
+    }
+
+    private fun setupStakes() {
+        findViewById<TextView>(R.id.et_market_amount)?.text = PREF_MARKET_AMOUNT.value()
+        findViewById<TextView>(R.id.et_fancy_amount)?.text = PREF_FANCY_AMOUNT.value()
+    }
+
+    private fun showBetPilotDialog() {
+        AppCompatDialog(this).apply {
+            setContentView(R.layout.dialog_bet_pilot_config)
+
+            findViewById<EditText>(R.id.et_fancy_stake)?.apply {
+                setText(PREF_FANCY_AMOUNT.value())
+                addTextChangedListener { input().persist(PREF_FANCY_AMOUNT) }
+            }
+
+            findViewById<EditText>(R.id.et_bookmark_stake)?.apply {
+                setText(PREF_MARKET_AMOUNT.value())
+                addTextChangedListener { input().persist(PREF_MARKET_AMOUNT) }
+            }
+
+            setOnDismissListener { setupStakes() }
+
+//            setOnCancelListener { setupStakes() }
+
+        }.show()
+
+
     }
 
     private fun startOddsBetProcess(item: MyAdapterItem, isBack: Boolean) {
@@ -358,7 +394,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
             while (true) {
                 traceCatching {
 
-                    if(isActive){
+                    if (isActive) {
 
                         val wsMessage = incomingChannel.receive()
 
@@ -594,7 +630,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
 }
 
-fun Double.twoDecimalString() : String = String.format("%.2f", this)
+fun Double.twoDecimalString(): String = String.format("%.2f", this)
 
 private fun List<Fancy>.getFancyAdapterItemList(): List<MyAdapterItem> {
     return mapNotNull {

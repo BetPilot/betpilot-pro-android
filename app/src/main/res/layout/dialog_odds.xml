@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center"
+    android:background="@android:color/transparent"
+    android:minWidth="500dp"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.LinearLayoutCompat
@@ -17,51 +19,55 @@
             android:layout_height="100dp">
 
             <TextView
-                android:id="@+id/center_left_one"
-                android:layout_width="match_parent"
+                android:id="@+id/center_left_three"
+                android:layout_width="0dp"
                 android:layout_height="100dp"
                 android:layout_gravity="center"
-                android:layout_marginHorizontal="20dp"
                 android:layout_weight="1"
                 android:autoSizeTextType="uniform"
                 android:background="@drawable/white_border_green_bg"
                 android:gravity="center"
                 android:maxLines="1"
-                android:paddingHorizontal="5dp"
-                android:paddingVertical="30dp"
+                android:paddingHorizontal="10dp"
                 android:textColor="@color/white"
-                tools:text="111100.05" />
+                tools:text="100.05" />
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="match_parent" />
 
             <TextView
                 android:id="@+id/center_left_two"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="100dp"
                 android:layout_gravity="center"
-                android:layout_marginHorizontal="20dp"
                 android:layout_weight="1"
                 android:autoSizeTextType="uniform"
                 android:background="@drawable/white_border_green_bg"
                 android:gravity="center"
                 android:maxLines="1"
-                android:paddingHorizontal="5dp"
+                android:paddingHorizontal="10dp"
                 android:textColor="@color/white"
                 tools:text="1.05" />
 
+            <View
+                android:layout_width="10dp"
+                android:layout_height="match_parent" />
+
+
             <TextView
-                android:id="@+id/center_left_three"
-                android:layout_width="match_parent"
+                android:id="@+id/center_left_one"
+                android:layout_width="0dp"
                 android:layout_height="100dp"
                 android:layout_gravity="center"
-                android:layout_marginHorizontal="20dp"
                 android:layout_weight="1"
                 android:autoSizeTextType="uniform"
                 android:background="@drawable/white_border_green_bg"
                 android:gravity="center"
                 android:maxLines="1"
-                android:paddingHorizontal="5dp"
-                android:paddingVertical="30dp"
+                android:paddingHorizontal="10dp"
                 android:textColor="@color/white"
-                tools:text="100.05" />
+                tools:text="111100.05" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -85,52 +91,56 @@
             android:layout_width="match_parent"
             android:layout_height="100dp">
 
-            <TextView
-                android:id="@+id/center_right_one"
-                android:layout_width="match_parent"
-                android:layout_height="100dp"
-                android:layout_gravity="center"
-                android:layout_marginHorizontal="20dp"
-                android:layout_weight="1"
-                android:autoSizeTextType="uniform"
-                android:background="@drawable/white_border_red_bg"
-                android:gravity="center"
-                android:maxLines="1"
-                android:paddingHorizontal="5dp"
-                android:paddingVertical="30dp"
-                android:textColor="@color/white"
-                tools:text="111100.05" />
-
-            <TextView
-                android:id="@+id/center_right_two"
-                android:layout_width="match_parent"
-                android:layout_height="100dp"
-                android:layout_gravity="center"
-                android:layout_marginHorizontal="20dp"
-                android:layout_weight="1"
-                android:autoSizeTextType="uniform"
-                android:background="@drawable/white_border_red_bg"
-                android:gravity="center"
-                android:maxLines="1"
-                android:paddingHorizontal="5dp"
-                android:textColor="@color/white"
-                tools:text="1.05" />
 
             <TextView
                 android:id="@+id/center_right_three"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="100dp"
                 android:layout_gravity="center"
-                android:layout_marginHorizontal="20dp"
                 android:layout_weight="1"
                 android:autoSizeTextType="uniform"
                 android:background="@drawable/white_border_red_bg"
                 android:gravity="center"
                 android:maxLines="1"
-                android:paddingHorizontal="5dp"
-                android:paddingVertical="30dp"
+                android:paddingHorizontal="10dp"
                 android:textColor="@color/white"
-                tools:text="100.05" />
+                tools:text="1.05" />
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/center_right_two"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center"
+                android:layout_weight="1"
+                android:autoSizeTextType="uniform"
+                android:background="@drawable/white_border_red_bg"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:textColor="@color/white"
+                tools:text="1.05" />
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/center_right_one"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center"
+                android:layout_weight="1"
+                android:autoSizeTextType="uniform"
+                android:background="@drawable/white_border_red_bg"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:textColor="@color/white"
+                tools:text="1.05" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

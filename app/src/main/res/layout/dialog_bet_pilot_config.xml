@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:minWidth="500dp"
+    android:orientation="vertical"
+    android:paddingHorizontal="40dp">
+
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="@dimen/input_fragment_inputs_spacing">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_fancy_stake"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Fancy Stake"
+            android:inputType="number"
+            android:selectAllOnFocus="true"
+            tools:text="100" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="@dimen/input_fragment_inputs_spacing">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_bookmark_stake"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Bookmaker Stake"
+            android:inputType="number"
+            android:selectAllOnFocus="true"
+            tools:text="100" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+</androidx.appcompat.widget.LinearLayoutCompat>
