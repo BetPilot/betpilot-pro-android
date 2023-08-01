@@ -6,6 +6,8 @@ import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.models.api.KhatuBetBookResponse
+import com.example.betpilot.state.PREF_MATCH_ID
+import com.example.pro.khatu.value
 import com.example.pro.khatuApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,9 +28,12 @@ fun startBetBookJob() {
         while (true) {
             traceCatching {
                 if (isActive) {
-                    val res = khatuApi.betBook().body()!!
+                    PREF_MATCH_ID.value()?.let {
 
-                    khatuBetBook.emit(res)
+                        val res = khatuApi.betBook().body()!!
+
+                        khatuBetBook.emit(res)
+                    }
                 }
             }
 
