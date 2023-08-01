@@ -20,6 +20,7 @@ import com.example.betpilot.LOGIN_DETAILS_USERNAME
 import com.example.betpilot.MainActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.MLog
+import com.example.betpilot.helpers.clearPrefs
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
@@ -61,6 +62,8 @@ class LoginActivity : HelperBaseActivity() {
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        clearPrefs()
 
         binding.apply {
             loginViewModel.loginFormState.observe(this@LoginActivity, Observer {
