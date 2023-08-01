@@ -646,7 +646,9 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
     private suspend fun setupFancy(fancyMarket: List<Fancy>) {
         traceCatching {
 
-            val rvData = fancyMarket.getFancyAdapterItemList()
+            val rvData = fancyMarket.getFancyAdapterItemList().mapNotNull {
+                it.takeIf { it.fancy?.display_message.isNullOrEmpty() }
+            }
 
 
             withMain {
