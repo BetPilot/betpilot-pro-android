@@ -134,7 +134,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         vit(R.id.tv_role)?.text = role
 
 
-        if (PREF_APP_ROLE.value().equals("Pilot", true)) {
+        if (PREF_APP_ROLE.value().equals("Passenger", true)) {
             vit(R.id.tv_pilot)?.text = PREF_APP_OUR_PILOT.value()
         }
 
