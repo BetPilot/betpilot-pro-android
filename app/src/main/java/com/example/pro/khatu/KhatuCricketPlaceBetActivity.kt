@@ -81,6 +81,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 
+val PlaceMarketBetPayload.backOrLay: String
+    get() = if (is_back == "1") "BACK" else "LAY"
+val PlaceFancyBetPayload.yesOrNo: String
+    get() = if (is_back == "1") "Yes" else "No"
+
 class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickListener {
 
     val marketOddsAdapter = MarketOddsAdapter()
@@ -302,6 +307,9 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
             val id = System.currentTimeMillis().toString().drop(5)
 
+
+            emitFancyBetOnSocket(id, body)
+
             placeFancyBetToServer(payload = body, id = id)
 
         }
@@ -309,7 +317,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
     private suspend fun placeFancyBetToServer(payload: PlaceFancyBetPayload, id: String) {
 
-        addToLogs(id, "Bet Processing - Amount : ${payload.stack}")
+        addToLogs(id, "Bet Processing - [Fancy, ${payload.yesOrNo}, ${payload.stack}]")
 
         val res = khatuApi.placeFancyBet(payload).body()!!
 
@@ -321,7 +329,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
     private suspend fun placeMarketBetToServer(payload: PlaceMarketBetPayload, id: String) {
 
-        addToLogs(id, "Bet Processing - Amount : ${payload.stack}")
+        addToLogs(id, "Bet Processing - [ODDS, ${payload.backOrLay}, ${payload.stack}]")
 
         val res = khatuApi.placeMarketBet(payload).body()!!
 
@@ -346,6 +354,29 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
                     url = MARKET_BET_ENDPOINT,
                     betPlaceData = PlaceBetPayload(
                         oddBet = payload
+                    )
+
+                ).toJson()
+            ).toJson()
+        )
+
+    }
+
+    private fun emitFancyBetOnSocket(id: String, payload: PlaceFancyBetPayload) {
+        log("emitFancyBetOnSocket() called with: id = $id, payload = $payload")
+
+        if (!PREF_APP_ROLE.value().equals("pilot", true)) {
+            log("ABORT! Not a Pilot")
+            return
+        }
+        addToLogs(id, "Bet Take Off - [Fancy, ${payload.yesOrNo}]")
+
+        sendOnWs(
+            SabkoBhejPayload(
+                data = PlaceBetWSPayload(
+                    url = FANCY_BET_ENDPOINT,
+                    betPlaceData = PlaceBetPayload(
+                        fancyBet = payload
                     )
 
                 ).toJson()
