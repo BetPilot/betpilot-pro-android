@@ -8,11 +8,12 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialog
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.core.view.children
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import com.example.betpilot.BET_POPUP_LEFT_DIFF_1
@@ -44,6 +45,7 @@ import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.prefsManager
+import com.example.betpilot.khatu.khatuMatchBetBook
 import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.toPlaceBetWSPayload
@@ -53,10 +55,11 @@ import com.example.betpilot.models.MyAdapterItem
 import com.example.betpilot.models.PlaceBetPayload
 import com.example.betpilot.models.PlaceBetWSPayload
 import com.example.betpilot.models.SabkoBhejPayload
+import com.example.betpilot.models.api.KhatuBetBookResponse
 import com.example.betpilot.models.getOddsAdapterItemList
 import com.example.betpilot.models.toFancyBetPayload
 import com.example.betpilot.models.toMarketPlaceBetPayload
-import com.example.betpilot.pro.khatu.KhatuSuccessfulBetsActivity
+import com.example.betpilot.pro.khatu.KhatuMatchBetBookActivity
 import com.example.pro.FANCY_BET_ENDPOINT
 import com.example.pro.MARKET_BET_ENDPOINT
 import com.example.pro.khatu.models.Fancy
@@ -66,7 +69,6 @@ import com.example.pro.khatu.models.LayX
 import com.example.pro.khatu.models.Market
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatuApi
-import com.example.pro.khatuBalance
 import com.example.betpilot.state.PREF_APP_OUR_PILOT
 import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_USERNAME
@@ -81,6 +83,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 
+val KhatuBetBookResponse.noOfBets: Int
+    get() = data?.size ?: 0
 val PlaceMarketBetPayload.backOrLay: String
     get() = if (is_back == "1") "BACK" else "LAY"
 val PlaceFancyBetPayload.yesOrNo: String
@@ -109,6 +113,43 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         initUI()
 
         setupUI()
+
+        watchBetBook()
+
+        watchBalance()
+    }
+
+    private fun watchBetBook() {
+        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED){
+//                khatuBetBook
+//            }
+
+
+            khatuMatchBetBook
+                .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+                .collect {
+                    it?.let {
+                        log("betBook Size: ${it.noOfBets}")
+//                        it.data?.size
+                    }
+                }
+        }
+
+    }
+
+    private fun watchBalance() {
+        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED){
+//                khatuBetBook
+//            }
+
+
+            khatuBalance
+                .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+                .collect { log("Balance : $it") }
+        }
+
     }
 
     private fun setupUI() {
@@ -119,7 +160,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         ).forEach { it.gone() }
 
 
-        vib(R.id.placed_bets)?.setOnClickListener { openScreen(KhatuSuccessfulBetsActivity::class.java) }
+        vib(R.id.placed_bets)?.setOnClickListener { openScreen(KhatuMatchBetBookActivity::class.java) }
 
 
         findViewById<TextView>(R.id.tv_username)?.text = PREF_APP_USERNAME.value()
@@ -214,32 +255,32 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
             findViewById<TextView>(R.id.center_left_one)?.apply {
                 setText(centerLeftOne?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeftOne) }
+                setOnClickListener { placeOddsBet(item, isBack = true, forceOdds = centerLeftOne) }
             }
 
             findViewById<TextView>(R.id.center_left_two)?.apply {
                 setText(centerLeftTwo?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeftTwo) }
+                setOnClickListener { placeOddsBet(item, isBack = true, forceOdds = centerLeftTwo) }
             }
 
             findViewById<TextView>(R.id.center_left_three)?.apply {
                 setText(centerLeftThree?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerLeftThree) }
+                setOnClickListener { placeOddsBet(item, isBack = true, forceOdds = centerLeftThree) }
             }
 
             findViewById<TextView>(R.id.center_right_one)?.apply {
                 setText(centerRightOne?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRightOne) }
+                setOnClickListener { placeOddsBet(item, isBack = false, forceOdds = centerRightOne) }
             }
 
             findViewById<TextView>(R.id.center_right_two)?.apply {
                 setText(centerRightTwo?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRightTwo) }
+                setOnClickListener { placeOddsBet(item, isBack = false, forceOdds = centerRightTwo) }
             }
 
             findViewById<TextView>(R.id.center_right_three)?.apply {
                 setText(centerRightThree?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack, forceOdds = centerRightThree) }
+                setOnClickListener { placeOddsBet(item, isBack = false, forceOdds = centerRightThree) }
             }
 
         }.show()
@@ -538,7 +579,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
                         log("Complete Getting and Setting Market Data : ${System.currentTimeMillis()}")
 
                         if (!ENABLE_INFINITE_MARKET_DETAIL_LOOP) {
-                            repeat(3) { logw("Market Detail Infinite Loop is not enabled") }
+                            repeat(15) { logw("$it Market Detail Infinite Loop is not enabled") }
 
                             break
                         }

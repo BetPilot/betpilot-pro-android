@@ -5,10 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center"
-    tools:context=".pro.khatu.KhatuSuccessfulBetsActivity">
+    tools:context=".pro.khatu.KhatuMatchBetBookActivity">
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_successful_bets"
+        android:id="@+id/rv_match_bets"
         android:layout_width="match_parent"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/item_successful_bet"

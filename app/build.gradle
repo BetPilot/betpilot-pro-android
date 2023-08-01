@@ -200,6 +200,8 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:32.2.0"))
     implementation("com.google.firebase:firebase-analytics-ktx")
     implementation("com.google.firebase:firebase-crashlytics-ktx")
+
+    implementation("androidx.lifecycle:lifecycle-process:2.6.1")
 }
 
 // Allow references to generated code

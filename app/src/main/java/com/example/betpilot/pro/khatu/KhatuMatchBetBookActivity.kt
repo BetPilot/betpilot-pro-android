@@ -2,53 +2,102 @@ package com.example.betpilot.pro.khatu
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
+import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.onIO
 import com.example.betpilot.helpers.helpers.vir
 import com.example.betpilot.helpers.helpers.withMain
-import com.example.betpilot.khatu.khatuBetBook
-import com.example.betpilot.models.KhatuCricketAdapterItem
+import com.example.betpilot.khatu.khatuMatchBetBook
 import com.example.betpilot.models.api.Data
 import com.example.betpilot.models.api.KhatuBetBookResponse
+import com.example.pro.khatu.khatuBalance
+import com.example.pro.khatu.noOfBets
 import com.example.pro.khatu.setText
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
-class KhatuSuccessfulBetsActivity : HelperBaseActivity() {
+class KhatuMatchBetBookActivity : HelperBaseActivity() {
+    companion object{
+        private const val TAG = "KhatuMatchBetBookActivi"
+    }
 
-    private val betBookAdapter = KhatuBetBookAdapter()
+    private val betBookAdapter = KhatuMatchBetBookAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_khatu_successful_bets)
+        setContentView(R.layout.activity_khatu_match_book_bet)
 
 
-        vir(R.id.rv_successful_bets)?.adapter = betBookAdapter
+        vir(R.id.rv_match_bets)?.adapter = betBookAdapter
+
+        watchBetBook()
+
+        watchBalance()
+
+    }
+
+    private fun watchBetBook() {
+        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED){
+//                khatuBetBook
+//            }
+
+
+            khatuMatchBetBook
+                .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+                .collect {
+                    logDebug( "watchBetBook: collect: $it", tag = TAG)
+                    it?.let {
+                        logDebug("betBook Size: ${it.noOfBets}")
+//                        it.data?.size
+                        setup(it)
+                    }
+                }
+        }
+
+    }
+
+    private fun watchBalance() {
+        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED){
+//                khatuBetBook
+//            }
+
+
+            khatuBalance
+                .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+                .collect { logDebug("Balance : $it", tag = TAG ) }
+        }
+
     }
 
     override fun onResume() {
         super.onResume()
 
-        onIO {
-            if (isActive) {
-                khatuBetBook.collect {
-                    if (isActive) {
-                        it?.let {
-                            withMain {
-                                setup(it)
-                            }
-                        }
-                    }
-
-                }
-            }
-
-        }
+//        onIO {
+//            khatuMatchBetBook.collect {
+//                if (isActive) {
+//                    it?.let {
+//                        withMain {
+//                            setup(it)
+//                        }
+//                    }
+//                }
+//
+//            }
+//
+//        }
 
     }
 
@@ -59,7 +108,7 @@ class KhatuSuccessfulBetsActivity : HelperBaseActivity() {
     }
 }
 
-class KhatuBetBookAdapter : RecyclerView.Adapter<KhatuBetBookAdapter.ViewHolder>() {
+class KhatuMatchBetBookAdapter : RecyclerView.Adapter<KhatuMatchBetBookAdapter.ViewHolder>() {
 
     var data = listOf<Data>()
 

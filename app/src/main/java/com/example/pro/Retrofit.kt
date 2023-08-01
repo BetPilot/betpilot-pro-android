@@ -3,11 +3,6 @@ package com.example.pro
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.KhatuExch
 import com.example.betpilot.api.ApiResponseCodes
-import com.example.betpilot.helpers.helpers.ioDispatcher
-import com.example.betpilot.helpers.helpers.log
-import com.example.betpilot.helpers.helpers.logDebug
-import com.example.betpilot.helpers.helpers.mainScope
-import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.models.KhatuBalanceEnquiryPayload
 import com.example.betpilot.models.KhatuBalanceResponse
 import com.example.betpilot.models.PlaceFancyBetPayload
@@ -27,11 +22,6 @@ import com.example.pro.khatu.models.MarketWatchCricketResponse
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatu.models.PlaceMarketBetResponse
 import com.example.pro.khatu.value
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -166,38 +156,6 @@ interface KhatuApi {
 
 }
 
-
-val khatuBalance: MutableStateFlow<Double> = MutableStateFlow((-1F).toDouble())
-
-var balanceEnquiryJob: Job? = null
-
-fun startBalanceJob() {
-    logDebug("balanceEnquiry() called")
-    balanceEnquiryJob?.cancel()
-
-    balanceEnquiryJob = mainScope.launch(ioDispatcher) {
-        while (true) {
-
-            traceCatching {
-                if (isActive) {
-
-                    if(PREF_WEBSITE_TOKEN.value() == null) {
-                        log("ABORT! No Website Token Found")
-                        return@traceCatching
-                    }
-
-                    val balance = khatuApi.balance().body()?.data?.free_chip!!
-
-                    khatuBalance.emit(balance)
-                }
-
-            }
-
-
-            delay(5000L)
-        }
-    }
-}
 
 const val MARKET_BET_ENDPOINT = "bet/placeMarketBet"
 const val FANCY_BET_ENDPOINT = "bet/placeFancyBet"

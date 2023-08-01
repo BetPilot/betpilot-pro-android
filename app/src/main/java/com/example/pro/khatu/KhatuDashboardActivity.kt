@@ -6,7 +6,6 @@ import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.vib
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.khatu.startBetBookJob
-import com.example.pro.startBalanceJob
 
 class KhatuDashboardActivity : HelperBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -58,7 +58,7 @@ class InputFragment : Fragment() {
 
     private val inputViewModel: InputViewModel by activityViewModels()
 
-    private val userViewModel: UserViewModel by activityViewModels()
+//    private val userViewModel: UserViewModel by activityViewModels()
 
     private val roomViewModel: RoomViewModel by activityViewModels()
 
@@ -96,7 +96,7 @@ class InputFragment : Fragment() {
 
     override fun onResume() {
         MLog.d(TAG, "onResume() called")
-        userViewModel.refreshLoggedInUser()
+//        userViewModel.refreshLoggedInUser()
         super.onResume()
     }
 
@@ -168,16 +168,16 @@ class InputFragment : Fragment() {
                 }
             }
 
-            watchLiveData(userViewModel.currentLoggedInUser) { currentLoggedInUser ->
-                MLog.d(
-                    TAG,
-                    "watchLiveData() called with: currentLoggedInUser = $currentLoggedInUser"
-                )
-                currentLoggedInUser?.let { it ->
-                    roomViewModel.getRoom(it.token)
-                    tvUser.text = "Welcome, ${it.id}"
-                }
-            }
+//            watchLiveData(userViewModel.currentLoggedInUser) { currentLoggedInUser ->
+//                MLog.d(
+//                    TAG,
+//                    "watchLiveData() called with: currentLoggedInUser = $currentLoggedInUser"
+//                )
+//                currentLoggedInUser?.let { it ->
+//                    roomViewModel.getRoom(it.token)
+//                    tvUser.text = "Welcome, ${it.id}"
+//                }
+//            }
 
 
             lifecycleScope.launch(ioDispatcher) {

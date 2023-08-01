@@ -41,6 +41,14 @@ val ENABLE_INFINITE_MARKET_DETAIL_LOOP = !BuildConfig.DEBUG
 //val ENABLE_INFINITE_MARKET_DETAIL_LOOP = true
 //val ENABLE_INFINITE_MARKET_DETAIL_LOOP = false
 
+val ENABLE_INFINITE_MATCH_BET_BOOK_LOOP = !BuildConfig.DEBUG
+//val ENABLE_INFINITE_MATCH_BET_BOOK_LOOP = true
+//val ENABLE_INFINITE_MATCH_BET_BOOK_LOOP = false
+
+val ENABLE_INFINITE_BALANCE_LOOP = !BuildConfig.DEBUG
+//val ENABLE_INFINITE_BALANCE_LOOP = true
+//val ENABLE_INFINITE_BALANCE_LOOP = false
+
 const val BET_POPUP_LEFT_DIFF_1: Double = 0.05
 const val BET_POPUP_LEFT_DIFF_2: Double = 0.1
 const val BET_POPUP_LEFT_DIFF_3: Double = 0.2
@@ -51,6 +59,8 @@ const val BET_POPUP_RIGHT_DIFF_3: Double = 0.2
 
 
 const val KHATU_BETBOOK_GAP: Long = 2500L
+
+const val BALANCE_ENQUIRY_GAP = 5000L
 
 object Backend {
     const val k = "api.github.com"

@@ -23,23 +23,23 @@ class MainActivity : HelperBaseActivity() {
         private const val TAG = "MainActivity"
     }
 
-    private val userViewModel: UserViewModel by viewModels()
+//    private val userViewModel: UserViewModel by viewModels()
 
     private lateinit var binding: ActivityMainBinding
 
-    @Inject
-    lateinit var sessionManager: SessionManager
+//    @Inject
+//    lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        watchLiveData(userViewModel.currentLoggedInUser) {
-            MLog.d(TAG, "watchLiveData() called with currentLoggedInUser: $it")
-            if (it == null) {
-                whenNoSessionFound()
-                return@watchLiveData
-            }
-        }
+//        watchLiveData(userViewModel.currentLoggedInUser) {
+//            MLog.d(TAG, "watchLiveData() called with currentLoggedInUser: $it")
+//            if (it == null) {
+//                whenNoSessionFound()
+//                return@watchLiveData
+//            }
+//        }
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -63,10 +63,10 @@ class MainActivity : HelperBaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING && userViewModel.currentLoggedInUser.value != null) {
-            showDeviceError("E4742") {
-                sessionManager.removeCurrentSession(SESSION_EXPIRED)
-            }
-        }
+//        if (isDebuggingEnabled() && !ALLOW_USB_DEBUGGING && userViewModel.currentLoggedInUser.value != null) {
+//            showDeviceError("E4742") {
+//                sessionManager.removeCurrentSession(SESSION_EXPIRED)
+//            }
+//        }
     }
 }

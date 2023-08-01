@@ -23,11 +23,11 @@ fun logStackTrace() {
     }
 }
 
-fun _log(s: String, tag: String = DEFAULT_LOG_TAG) {
-    if (ENABLE_LOGS) Log.d(DEFAULT_LOG_TAG, "[$tag] $s")
+fun _log(msg: String, tag: String = DEFAULT_LOG_TAG) {
+    if (ENABLE_LOGS) Log.d(DEFAULT_LOG_TAG, "[$tag] $msg")
 }
 
-fun logDebug(s: String, tag: String = DEFAULT_LOG_TAG) = _log(s, tag = tag)
+fun logDebug(msg: String, tag: String = DEFAULT_LOG_TAG) = _log(msg, tag = tag)
 
 fun logWarning(s: String, tag: String = DEFAULT_LOG_TAG) = _logWarning(s, tag = tag)
 

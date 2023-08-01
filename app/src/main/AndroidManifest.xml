@@ -19,7 +19,7 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
-            android:name=".pro.khatu.KhatuSuccessfulBetsActivity"
+            android:name=".pro.khatu.KhatuMatchBetBookActivity"
             android:exported="false" />
         <activity
             android:name="com.example.pro.khatu.KhatuCricketPlaceBetActivity"
