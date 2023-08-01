@@ -12,6 +12,7 @@ import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.models.api.KhatuBetBookResponse
+import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_MATCH_ID
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.pro.khatu.value
@@ -39,6 +40,11 @@ fun startMarketBetBookJob() {
                 var atleastOnce = false
                 traceCatching {
                     if (isActive) {
+
+                        if (PREF_APP_TOKEN.value() == null) {
+                            log("ABORT! No Website Token")
+                            return@traceCatching
+                        }
 
                         if (PREF_WEBSITE_TOKEN.value() == null) {
                             log("ABORT! No Website Token")

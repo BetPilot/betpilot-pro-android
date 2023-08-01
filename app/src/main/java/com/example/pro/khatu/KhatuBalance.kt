@@ -1,5 +1,8 @@
 package com.example.pro.khatu
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.BALANCE_ENQUIRY_GAP
 import com.example.betpilot.ENABLE_INFINITE_BALANCE_LOOP
 import com.example.betpilot.helpers.helpers.ioDispatcher
@@ -8,7 +11,9 @@ import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
+import com.example.betpilot.state.PREF_WEBSITE_USER_ID
 import com.example.pro.khatuApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,17 +31,27 @@ fun startBalanceJob() {
 
     balanceEnquiryJob = mainScope.launch(ioDispatcher) {
 
-//        ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) {
+        ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) {
 
             while (true) {
                 var atleastOnce = false
                 traceCatching {
                     if (isActive) {
 
+                        if (PREF_APP_TOKEN.value() == null) {
+                            log("ABORT! No App Token Found")
+                            return@traceCatching
+                        }
+
                         if (PREF_WEBSITE_TOKEN.value() == null) {
                             log("ABORT! No Website Token Found")
                             return@traceCatching
                         }
+
+//                        if (PREF_WEBSITE_USER_ID.value() == null) {
+//                            log("ABORT! No Website Token Found")
+//                            return@traceCatching
+//                        }
 
                         val balance = khatuApi.balance().body()?.data?.free_chip!!
 
@@ -59,6 +74,6 @@ fun startBalanceJob() {
 
                 delay(BALANCE_ENQUIRY_GAP)
             }
-//        }
+        }
     }
 }

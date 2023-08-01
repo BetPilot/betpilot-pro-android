@@ -16,8 +16,8 @@ class KhatuDashboardActivity : HelperBaseActivity() {
             openScreen(KhatuCricketActivity::class.java)
         }
 
-        startBalanceJob()
+//        startBalanceJob()
 
-        startMarketBetBookJob()
+//        startMarketBetBookJob()
     }
 }

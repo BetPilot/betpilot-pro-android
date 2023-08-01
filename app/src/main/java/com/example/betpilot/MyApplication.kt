@@ -1,8 +1,10 @@
 package com.example.betpilot
 
 import android.app.Application
+import com.example.betpilot.khatu.startMarketBetBookJob
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
+import com.example.pro.khatu.startBalanceJob
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -24,5 +26,9 @@ class MyApplication : Application() {
 
 
         setConfiguration()
+
+        startMarketBetBookJob()
+
+        startBalanceJob()
     }
 }
