@@ -5,7 +5,7 @@ import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.vib
 import com.example.betpilot.helpers.openScreen
-import com.example.betpilot.khatu.startBetBookJob
+import com.example.betpilot.khatu.startMarketBetBookJob
 
 class KhatuDashboardActivity : HelperBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,6 +18,6 @@ class KhatuDashboardActivity : HelperBaseActivity() {
 
         startBalanceJob()
 
-        startBetBookJob()
+        startMarketBetBookJob()
     }
 }
