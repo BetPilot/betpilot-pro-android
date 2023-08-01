@@ -120,7 +120,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
     }
 
     private fun watchBetBook() {
-        lifecycleScope.launch {
+        lifecycleScope.launch(ioDispatcher) {
 //            repeatOnLifecycle(Lifecycle.State.STARTED){
 //                khatuBetBook
 //            }
@@ -131,7 +131,10 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
                 .collect {
                     it?.let {
                         log("betBook Size: ${it.noOfBets}")
-//                        it.data?.size
+                        withMain {
+
+                            vib(R.id.placed_bets)?.text = "BETS (${it.noOfBets})"
+                        }
                     }
                 }
         }
@@ -139,7 +142,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
     }
 
     private fun watchBalance() {
-        lifecycleScope.launch {
+        lifecycleScope.launch(ioDispatcher) {
 //            repeatOnLifecycle(Lifecycle.State.STARTED){
 //                khatuBetBook
 //            }
@@ -147,7 +150,12 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
             khatuBalance
                 .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
-                .collect { log("Balance : $it") }
+                .collect {
+                    log("Balance : $it")
+                    withMain {
+                        balance.setText(it.twoDecimalString())
+                    }
+                }
         }
 
     }
@@ -265,22 +273,46 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
             findViewById<TextView>(R.id.center_left_three)?.apply {
                 setText(centerLeftThree?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack = true, forceOdds = centerLeftThree) }
+                setOnClickListener {
+                    placeOddsBet(
+                        item,
+                        isBack = true,
+                        forceOdds = centerLeftThree
+                    )
+                }
             }
 
             findViewById<TextView>(R.id.center_right_one)?.apply {
                 setText(centerRightOne?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack = false, forceOdds = centerRightOne) }
+                setOnClickListener {
+                    placeOddsBet(
+                        item,
+                        isBack = false,
+                        forceOdds = centerRightOne
+                    )
+                }
             }
 
             findViewById<TextView>(R.id.center_right_two)?.apply {
                 setText(centerRightTwo?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack = false, forceOdds = centerRightTwo) }
+                setOnClickListener {
+                    placeOddsBet(
+                        item,
+                        isBack = false,
+                        forceOdds = centerRightTwo
+                    )
+                }
             }
 
             findViewById<TextView>(R.id.center_right_three)?.apply {
                 setText(centerRightThree?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack = false, forceOdds = centerRightThree) }
+                setOnClickListener {
+                    placeOddsBet(
+                        item,
+                        isBack = false,
+                        forceOdds = centerRightThree
+                    )
+                }
             }
 
         }.show()
