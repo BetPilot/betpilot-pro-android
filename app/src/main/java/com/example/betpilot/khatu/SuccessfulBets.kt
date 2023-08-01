@@ -2,11 +2,13 @@ package com.example.betpilot.khatu
 
 import com.example.betpilot.KHATU_BETBOOK_GAP
 import com.example.betpilot.helpers.helpers.ioDispatcher
+import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.models.api.KhatuBetBookResponse
 import com.example.betpilot.state.PREF_MATCH_ID
+import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.pro.khatu.value
 import com.example.pro.khatuApi
 import kotlinx.coroutines.Job
@@ -28,12 +30,15 @@ fun startBetBookJob() {
         while (true) {
             traceCatching {
                 if (isActive) {
-                    PREF_MATCH_ID.value()?.let {
 
-                        val res = khatuApi.betBook().body()!!
-
-                        khatuBetBook.emit(res)
+                    if (PREF_MATCH_ID.value() == null) {
+                        log("ABORT! No Match Id")
+                        return@traceCatching
                     }
+
+                    val res = khatuApi.betBook().body()!!
+
+                    khatuBetBook.emit(res)
                 }
             }
 

@@ -4,6 +4,7 @@ import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.KhatuExch
 import com.example.betpilot.api.ApiResponseCodes
 import com.example.betpilot.helpers.helpers.ioDispatcher
+import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
@@ -25,6 +26,7 @@ import com.example.pro.khatu.models.MarketWatchCricketPayload
 import com.example.pro.khatu.models.MarketWatchCricketResponse
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatu.models.PlaceMarketBetResponse
+import com.example.pro.khatu.value
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -179,6 +181,10 @@ fun startBalanceJob() {
             traceCatching {
                 if (isActive) {
 
+                    if(PREF_WEBSITE_TOKEN.value() == null) {
+                        log("ABORT! No Website Token Found")
+                        return@traceCatching
+                    }
 
                     val balance = khatuApi.balance().body()?.data?.free_chip!!
 
