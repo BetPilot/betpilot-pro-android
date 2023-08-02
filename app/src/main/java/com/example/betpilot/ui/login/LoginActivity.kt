@@ -37,6 +37,7 @@ import com.example.pro.khatu.persist
 import com.example.betpilot.state.PREF_APP_PASSWORD
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_APP_USERNAME
+import com.example.pro.khatu.value
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -63,7 +64,7 @@ class LoginActivity : HelperBaseActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        clearPrefs()
+//        clearPrefs()
 
         binding.apply {
             loginViewModel.loginFormState.observe(this@LoginActivity, Observer {
@@ -165,6 +166,10 @@ class LoginActivity : HelperBaseActivity() {
 //                finish()
 //            }
 
+        }
+
+        PREF_APP_TOKEN.value()?.let {
+            proceedMainActivity()
         }
 
     }

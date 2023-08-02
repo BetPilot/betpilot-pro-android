@@ -1,11 +1,10 @@
 package com.example.betpilot.helpers.helpers
 
-import android.util.Log
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.betpilot.websocket.initiateWS
 import com.example.pro.khatu.value
 
-open class WebsiteLoggedInActivity : HelperBaseActivity() {
+open class WebsiteLoggedInActivity : AppLoggedInActivity() {
 
     suspend fun ensureWebsiteTokenWhenBg() {
         log("ensureWebsiteTokenWhenBg() called")

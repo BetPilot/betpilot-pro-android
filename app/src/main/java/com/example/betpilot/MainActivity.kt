@@ -8,6 +8,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.example.betpilot.databinding.ActivityMainBinding
 import com.example.betpilot.helpers.*
 import com.example.betpilot.helpers.enums.LogoutReason.SESSION_EXPIRED
+import com.example.betpilot.helpers.helpers.AppLoggedInActivity
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.ui.login.LoginActivity
@@ -17,7 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : HelperBaseActivity() {
+class MainActivity : AppLoggedInActivity() {
 
     companion object {
         private const val TAG = "MainActivity"

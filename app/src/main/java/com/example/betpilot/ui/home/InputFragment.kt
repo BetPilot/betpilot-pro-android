@@ -95,6 +95,8 @@ class InputFragment : Fragment() {
 
     override fun onResume() {
         MLog.d(TAG, "onResume() called")
+
+        fetchAppConfig()
 //        userViewModel.refreshLoggedInUser()
         super.onResume()
     }
@@ -179,14 +181,6 @@ class InputFragment : Fragment() {
 //            }
 
 
-            lifecycleScope.launch(ioDispatcher) {
-                val config = loginDataSource.configNew()
-
-                val data = config?.data
-
-                data?.apply { onConfigFetched(data) }
-
-            }
 
 //            if (devMode) {
 //                etUrls.setText("khatuexch.com")
@@ -202,6 +196,17 @@ class InputFragment : Fragment() {
 
                 openScreen(ProActivity::class.java)
             }
+        }
+    }
+
+    private fun fetchAppConfig() {
+        lifecycleScope.launch(ioDispatcher) {
+            val config = loginDataSource.configNew()
+
+            val data = config?.data
+
+            data?.apply { onConfigFetched(data) }
+
         }
     }
 
