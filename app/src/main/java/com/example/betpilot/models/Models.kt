@@ -19,7 +19,7 @@ data class PlaceFancyBetPayload(
 
     val is_back: String,
 
-    val run: Int,
+    val run: Double,
 
     val size: Int,
 

@@ -13,8 +13,8 @@ data class Fancy(
     val score_position: Int,
     val session_size_no: Int,
     val session_size_yes: Int,
-    val session_value_no: Int,
-    val session_value_yes: Int,
+    val session_value_no: Double,
+    val session_value_yes: Double,
     val sr_no: Int,
     val super_admin_message: String
 )

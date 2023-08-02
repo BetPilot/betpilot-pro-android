@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+private const val TAG = "MatchBetBook"
 
 val khatuMatchBetBook: MutableStateFlow<KhatuBetBookResponse?> = MutableStateFlow(null)
 
@@ -42,17 +43,17 @@ fun startMarketBetBookJob() {
                     if (isActive) {
 
                         if (PREF_APP_TOKEN.value() == null) {
-                            log("ABORT! No Website Token")
+                            logDebug("ABORT! No App Token", tag = TAG)
                             return@traceCatching
                         }
 
                         if (PREF_WEBSITE_TOKEN.value() == null) {
-                            log("ABORT! No Website Token")
+                            logDebug("ABORT! No Website Token", tag = TAG)
                             return@traceCatching
                         }
 
                         if (PREF_MATCH_ID.value() == null) {
-                            log("ABORT! No Match Id")
+                            logDebug("ABORT! No Match Id", tag = TAG)
                             return@traceCatching
                         }
 
