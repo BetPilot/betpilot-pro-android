@@ -5,11 +5,16 @@ import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.mainScope
+import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.toJson
 import com.example.betpilot.models.WapisBhejWSPayload
+import com.example.betpilot.state.PREF_APP_USERNAME
+import com.example.betpilot.state.PREF_MATCH_ID
+import com.example.pro.khatu.value
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -49,6 +54,11 @@ var webSocket: WebSocket? = null
 
 fun initiateWS() {
     logDebug("initiateWS() called")
+
+    if (isMySocketOpen) {
+        logDebug("initiateWS: Socket already open")
+        return
+    }
     webSocket?.cancel()
 
     webSocket =
@@ -58,29 +68,91 @@ fun initiateWS() {
 val incomingChannel = Channel<String>(
     capacity = UNLIMITED,
     onBufferOverflow = BufferOverflow.DROP_OLDEST
-){
+) {
     logDebug("Undelivered String: $it")
 }
 
 //val incomingWsMessages = MutableSharedFlow<String>()
 
-fun sendOnWs(msg: String){
-    logDebug( "sendOnWs() called with: msg = $msg")
-    webSocket?.send(msg)
+fun sendOnWs(msg: String) {
+    logDebug("sendOnWs() called with: msg = $msg")
+
+    traceCatching {
+
+        if (!isMySocketOpen) {
+            logDebug("sendOnWS: WebSocket is not yet open")
+            return
+        }
+
+        webSocket?.send(msg)
+    }
 }
 
+var isMySocketOpen = false
+    set(value) {
+        logDebug("Setting isMySocketOpen to $value", tag = TAG)
+        field = value
+    }
+
+const val TAG = "MyWebSocket"
 
 
-object MyWebSocketListener: HelperBaseWebSocketListener() {
+object MyWebSocketListener : HelperBaseWebSocketListener() {
 
     override fun onMessage(webSocket: WebSocket, text: String) {
         super.onMessage(webSocket, text)
 
         mainScope.launch(ioDispatcher) {
+
+            log("Sending in incoming channel")
             incomingChannel.send(text)
 //            incomingWsMessages.emit(text)
         }
 
+    }
+
+    override fun onOpen(webSocket: WebSocket, response: Response) {
+        super.onOpen(webSocket, response)
+        isMySocketOpen = true
+
+
+        sendOnWs("Android Device Connected")
+
+        serverWapisBhej(Date().time)
+//            sendOnWs(WapisBhejWSPayload(joBhejnaHai = Date().time).toJson())
+    }
+
+    private fun serverWapisBhej(joBhejnaHai: Any?) {
+
+        traceCatching {
+
+            if (PREF_APP_USERNAME.value() == null) {
+                logDebug("ABORT! No App Username", tag = TAG)
+                return@traceCatching
+            }
+
+            sendOnWs(WapisBhejWSPayload(joBhejnaHai).toJson())
+        }
+    }
+
+    override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+        super.onClosed(webSocket, code, reason)
+
+        isMySocketOpen = false
+    }
+
+    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+        super.onFailure(webSocket, t, response)
+
+        t.printStackTrace()
+
+        isMySocketOpen = false
+
+
+        mainScope.launch(ioDispatcher) {
+            delay(5000L)
+            initiateWS()
+        }
     }
 }
 
@@ -91,14 +163,10 @@ open class HelperBaseWebSocketListener : WebSocketListener() {
         log("onOpen() called with: webSocket = $webSocket, response = $response")
         log("onOpen:")
 
-
-        webSocket.send("Android Device Connected")
-
-        webSocket.send(WapisBhejWSPayload(joBhejnaHai = Date().time).toJson())
     }
 
     override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-        log( "onMessage() called with: webSocket = $webSocket, bytes = $bytes")
+        log("onMessage() called with: webSocket = $webSocket, bytes = $bytes")
         super.onMessage(webSocket, bytes)
     }
 
@@ -122,6 +190,5 @@ open class HelperBaseWebSocketListener : WebSocketListener() {
     override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
         log("onFailure() called with: webSocket = $webSocket, t = $t, response = $response")
         super.onFailure(webSocket, t, response)
-        initiateWS()
     }
 }

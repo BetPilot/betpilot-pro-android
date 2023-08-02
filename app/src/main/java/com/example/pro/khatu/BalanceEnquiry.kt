@@ -13,7 +13,6 @@ import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
-import com.example.betpilot.state.PREF_WEBSITE_USER_ID
 import com.example.pro.khatuApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+const val TAG = "BalanceEnquiry"
 
 val khatuBalance: MutableStateFlow<Double> = MutableStateFlow((0F).toDouble())
 var balanceEnquiryJob: Job? = null
@@ -39,12 +39,12 @@ fun startBalanceJob() {
                     if (isActive) {
 
                         if (PREF_APP_TOKEN.value() == null) {
-                            log("ABORT! No App Token Found")
+                            logDebug("ABORT! No App Token Found", tag = TAG)
                             return@traceCatching
                         }
 
                         if (PREF_WEBSITE_TOKEN.value() == null) {
-                            log("ABORT! No Website Token Found")
+                            logDebug("ABORT! No Website Token Found", tag = TAG)
                             return@traceCatching
                         }
 

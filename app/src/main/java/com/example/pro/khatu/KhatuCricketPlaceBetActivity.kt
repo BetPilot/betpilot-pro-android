@@ -76,6 +76,7 @@ import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
 import com.example.betpilot.state.PREF_WEBSITE_USER_ID
 import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
+import com.example.betpilot.websocket.initiateWS
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -110,6 +111,8 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_khatu_cricket_place_bet)
 
+        initiateWS()
+
         initUI()
 
         setupUI()
@@ -117,6 +120,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         watchBetBook()
 
         watchBalance()
+
     }
 
     private fun watchBetBook() {

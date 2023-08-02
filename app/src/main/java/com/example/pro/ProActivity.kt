@@ -16,12 +16,11 @@ class ProActivity : HelperBaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pro)
 
+        initiateWS()
+
         viv(R.id.khatu_button)?.setOnClickListener {
             openKhatu()
         }
-
-
-        initiateWS()
 
     }
 
