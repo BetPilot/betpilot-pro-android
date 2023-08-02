@@ -27,7 +27,7 @@ const val LOGIN_DETAILS_PASSWORD = "12345"
 
 const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
 
-const val RECEIVE_BETS_FROM_OUR_PILOT_ONLY = true
+const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
 
 
 const val LOG_TAG = "ButtonPro"

@@ -16,6 +16,7 @@ import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
+import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.toJson
 import com.example.betpilot.models.KhatuCricketAdapterItem
@@ -25,7 +26,7 @@ import com.example.betpilot.state.PREF_MATCH_NAME
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class KhatuCricketActivity : HelperBaseActivity() {
+class KhatuCricketActivity : WebsiteLoggedInActivity() {
 
     private val khatuCricketAdapter = KhatuCricketAdapter()
 
@@ -54,6 +55,8 @@ class KhatuCricketActivity : HelperBaseActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        ensureWebsiteToken()
 
         lifecycleScope.launch(ioDispatcher) {
 

@@ -1,15 +1,18 @@
 package com.example.betpilot.websocket
 
 import com.example.betpilot.Backend.WS_URL
+import com.example.betpilot.RECEIVE_WS_FROM_OUR_PILOT_ONLY
+import com.example.betpilot.RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
-import com.example.betpilot.models.WSPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.models.WapisBhejWSPayload
+import com.example.betpilot.state.PREF_APP_OUR_PILOT
+import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_USERNAME
 import com.example.pro.khatu.value
 import com.google.gson.Gson
@@ -101,8 +104,27 @@ const val TAG = "MyWebSocket"
 
 const val WS_ACTION_PING = "ping-bhej-rha-hun"
 const val WS_ACTION_BET = "bet-place-kr-de"
+const val WS_ACTION_ECHO = "wapis-bhej-diya"
 
-val currentPing = MutableStateFlow(0L)
+val pingFromOurPilot = MutableStateFlow(0L)
+val pingFromServer = MutableStateFlow(0L)
+
+
+fun serverWapisBhej(joBhejnaHai: Any?) {
+
+    traceCatching {
+
+        if (PREF_APP_USERNAME.value() == null) {
+            logDebug("serverWapisBhej: ABORT! No App Username", tag = TAG)
+            return@traceCatching
+        }
+
+        sendOnWs(WapisBhejWSPayload(joBhejnaHai).toJson())
+    }
+}
+
+val currentMs
+    get() = System.currentTimeMillis()
 
 object MyWebSocketListener : HelperBaseWebSocketListener() {
 
@@ -111,28 +133,55 @@ object MyWebSocketListener : HelperBaseWebSocketListener() {
 
         mainScope.launch(ioDispatcher) {
 
+            traceCatching {
+                val wsPayload = Gson().fromJson(text, WapisBhejWSPayload::class.java)
 
-            val wsPayload = Gson().fromJson(text, WSPayload::class.java)
+                if (wsPayload.action == WS_ACTION_ECHO) {
 
-            when (wsPayload.action) {
-                WS_ACTION_BET -> {
-
-                    logDebug("Sending in incoming place bets", tag = TAG)
-                    incomingPlaceBets.send(text)
+                    logDebug("Ping from server received", tag = TAG)
+                    pingFromServer.emit(currentMs - (wsPayload.data as Double).toLong())
+//                    pingFromServer.emit(System.currentTimeMillis() - wsPayload.creationDate)
+                    return@traceCatching
                 }
 
-                WS_ACTION_PING -> {
-                    logDebug("Ping received")
-                    currentPing.emit(Date().time - wsPayload.creationDate)
+
+                val ourPilot = PREF_APP_OUR_PILOT.value()
+                if (!ourPilot.equals(wsPayload.creatorId, true)
+                    && RECEIVE_WS_FROM_OUR_PILOT_ONLY
+                ) {
+                    log("ABORT! Not our pilot - ${wsPayload.creatorId}, our pilot: $ourPilot")
+                    return@traceCatching
+
                 }
 
-                else -> {
-                    logw("Unhandled case: ${wsPayload.action}")
+                when (wsPayload.action) {
+                    WS_ACTION_BET -> {
+
+                        if (!PREF_APP_ROLE.value().equals("passenger", true)
+                            && RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
+                        ) {
+                            log("ABORT! Not a passenger")
+                            return@traceCatching
+                        }
+
+                        logDebug("Sending in incoming place bets", tag = TAG)
+                        incomingPlaceBets.send(text)
+                    }
+
+                    WS_ACTION_PING -> {
+                        logDebug("Ping from pilot received")
+                        pingFromOurPilot.emit(currentMs - wsPayload.creationDate)
+                    }
+
+                    else -> {
+                        logw("Unhandled case: ${wsPayload.action}")
+                    }
                 }
-            }
 
 
 //            incomingWsMessages.emit(text)
+            }
+
         }
 
     }
@@ -144,22 +193,10 @@ object MyWebSocketListener : HelperBaseWebSocketListener() {
 
         sendOnWs("Android Device Connected")
 
-        serverWapisBhej(Date().time)
+//        serverWapisBhej(currentMs)
 //            sendOnWs(WapisBhejWSPayload(joBhejnaHai = Date().time).toJson())
     }
 
-    private fun serverWapisBhej(joBhejnaHai: Any?) {
-
-        traceCatching {
-
-            if (PREF_APP_USERNAME.value() == null) {
-                logDebug("ABORT! No App Username", tag = TAG)
-                return@traceCatching
-            }
-
-            sendOnWs(WapisBhejWSPayload(joBhejnaHai).toJson())
-        }
-    }
 
     override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
         super.onClosed(webSocket, code, reason)

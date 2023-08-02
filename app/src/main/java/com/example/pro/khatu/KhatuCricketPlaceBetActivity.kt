@@ -25,7 +25,7 @@ import com.example.betpilot.BET_POPUP_RIGHT_DIFF_3
 import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
-import com.example.betpilot.RECEIVE_BETS_FROM_OUR_PILOT_ONLY
+import com.example.betpilot.RECEIVE_WS_FROM_OUR_PILOT_ONLY
 import com.example.betpilot.RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
 import com.example.betpilot.helpers.getValueFromPrefs
 import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
@@ -76,8 +76,9 @@ import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
 import com.example.betpilot.state.PREF_WEBSITE_USER_ID
 import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
-import com.example.betpilot.websocket.currentPing
+import com.example.betpilot.websocket.pingFromOurPilot
 import com.example.betpilot.websocket.initiateWS
+import com.example.betpilot.websocket.pingFromServer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -123,7 +124,9 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
         watchBalance()
 
-        watchCurrentPing()
+        watchPingFromOurPilot()
+
+        watchPingFromServer()
 
     }
 
@@ -168,19 +171,52 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
     }
 
-    private fun watchCurrentPing() {
+    private fun watchPingFromServer() {
+
+        if(!PREF_APP_ROLE.value().equals("pilot", true)){
+            log("ABORT! Only for pilots")
+            return
+        }
+
+
         lifecycleScope.launch(ioDispatcher) {
 //            repeatOnLifecycle(Lifecycle.State.STARTED){
 //                khatuBetBook
 //            }
 
 
-            currentPing
+            pingFromServer
                 .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
                 .collect {
                     log("Ping : $it")
                     withMain {
-                        ping.setText("${it}ms")
+                        ping.setText(it.pingText())
+                    }
+                }
+        }
+
+    }
+
+    private fun watchPingFromOurPilot() {
+
+        if(PREF_APP_ROLE.value().equals("pilot", true)){
+            log("ABORT! Only for passengers")
+            return
+        }
+
+
+        lifecycleScope.launch(ioDispatcher) {
+//            repeatOnLifecycle(Lifecycle.State.STARTED){
+//                khatuBetBook
+//            }
+
+
+            pingFromOurPilot
+                .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+                .collect {
+                    log("Ping : $it")
+                    withMain {
+                        ping.setText(it.pingText())
                     }
                 }
         }
@@ -543,7 +579,6 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         traceCatching {
 
 
-
             if (!PREF_APP_ROLE.value().equals("passenger", true)
                 && RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
             ) {
@@ -556,7 +591,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
             val ourPilot = PREF_APP_OUR_PILOT.value()
             if (!ourPilot.equals(placeBetWSPayload.creatorId, true)
-                && RECEIVE_BETS_FROM_OUR_PILOT_ONLY
+                && RECEIVE_WS_FROM_OUR_PILOT_ONLY
             ) {
                 log("ABORT! Not our pilot - ${placeBetWSPayload.creatorId}, our pilot: $ourPilot")
                 return@traceCatching
@@ -764,6 +799,10 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 //        }
     }
 
+}
+
+fun Long.pingText(): String {
+    return "${this/4}ms"
 }
 
 fun Double.twoDecimalString(): String = String.format("%.2f", this)

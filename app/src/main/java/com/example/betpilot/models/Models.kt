@@ -4,13 +4,13 @@ import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.state.PREF_APP_USERNAME
 import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
+import com.example.betpilot.websocket.currentMs
 import com.example.pro.khatu.Prefs
 import com.example.pro.khatu.models.Fancy
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatu.models.RunnerJsonX
 import com.example.pro.khatu.value
 import com.example.pro.khatu.valueI
-import java.util.Date
 
 
 data class PlaceFancyBetPayload(
@@ -84,7 +84,7 @@ fun MyAdapterItem.toFancyBetPayload(isYes: Boolean) = PlaceFancyBetPayload(
 )
 
 data class WapisBhejWSPayload(
-    val joBhejnaHai: Any?,
+    val data: Any?,
 ) : WSPayload(
     action =  "wapis-bhej"
 )
@@ -102,6 +102,6 @@ data class SabkoBhejPayload(
 
 open class WSPayload(
     val action: String,
-    val creationDate: Long = Date().time,
+    val creationDate: Long = currentMs,
     val creatorId: String = PREF_APP_USERNAME.value()!!,
 )

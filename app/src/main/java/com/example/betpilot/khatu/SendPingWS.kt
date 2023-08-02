@@ -17,11 +17,13 @@ import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.betpilot.toJson
 import com.example.betpilot.websocket.sendOnWs
+import com.example.betpilot.websocket.serverWapisBhej
 import com.example.pro.khatu.value
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.Date
 
 private const val TAG = "SendPingWS"
 
@@ -53,18 +55,25 @@ fun startWsPingJob() {
                             return@traceCatching
                         }
 
-                        if (!PREF_APP_ROLE.value().equals("pilot", true)) {
-                            logDebug("ABORT! No ping sending! Not a pilot", tag = TAG)
-                            return@traceCatching
+                        val role = PREF_APP_ROLE.value()
+                        val ifPilot = role.equals("pilot", true)
+//                        if (!ifPilot) {
+//                            logDebug("ABORT! No ping sending! Not a pilot", tag = TAG)
+//                            return@traceCatching
+//                        }
+
+                        if (ifPilot) {
+                            sendOnWs(
+                                SabkoBhejPayload(
+                                    data = WSPayload(
+                                        action = "ping-bhej-rha-hun",
+                                    ).toJson()
+                                ).toJson()
+                            )
                         }
 
-                        sendOnWs(
-                            SabkoBhejPayload(
-                                data = WSPayload(
-                                    action = "ping-bhej-rha-hun",
-                                ).toJson()
-                            ).toJson()
-                        )
+                        serverWapisBhej(System.currentTimeMillis())
+
 
 //                        if (PREF_MATCH_ID.value() == null) {
 //                            logDebug("ABORT! No Match Id", tag = TAG)
