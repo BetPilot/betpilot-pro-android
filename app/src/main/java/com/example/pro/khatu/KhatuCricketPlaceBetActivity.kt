@@ -466,25 +466,25 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
         setupSocketListener()
 
-        startListeningBalance()
+//        startListeningBalance()
 
 
         getMarketDetailJob?.cancel()
         getMarketDetailJob = getMarketDetailFromServer()
     }
 
-    private fun startListeningBalance() {
-        onIO {
-            khatuBalance.collect {
-                traceCatching {
-                    withMain {
-                        balance.setText(it.toString())
-                    }
-                }
-            }
-        }
-
-    }
+//    private fun startListeningBalance() {
+//        onIO {
+//            khatuBalance.collect {
+//                traceCatching {
+//                    withMain {
+//                        balance.setText(it.toString())
+//                    }
+//                }
+//            }
+//        }
+//
+//    }
 
     private fun setupSocketListener() {
         socketMessagesJob?.cancel()
@@ -513,6 +513,8 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
     private suspend fun processWSMessages(s: String) {
         log("processWSMessages() called with: s = $s")
         traceCatching {
+
+
 
             if (!PREF_APP_ROLE.value().equals("passenger", true)
                 && RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
