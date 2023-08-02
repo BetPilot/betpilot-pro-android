@@ -3,7 +3,6 @@ package com.example.pro
 import android.os.Bundle
 import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
-import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.openScreen
@@ -11,7 +10,7 @@ import com.example.betpilot.state.PREF_SPORT_NAME
 import com.example.betpilot.websocket.initiateWS
 import com.example.pro.khatu.KhatuLoginActivity
 import com.example.pro.khatu.value
-import com.example.betpilot.state.PREF_URL
+import com.example.betpilot.state.PREF_WEBSITE
 import com.example.pro.khatu.persist
 
 class ProActivity : HelperBaseActivity() {
@@ -37,7 +36,7 @@ class ProActivity : HelperBaseActivity() {
     override fun onStart() {
         super.onStart()
 
-        PREF_URL.value()?.let {
+        PREF_WEBSITE.value()?.let {
             when (it) {
                 "https://khatuexch.com" -> openKhatu()
                 else -> logw("Unhandled Case: $it")

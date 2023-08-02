@@ -35,14 +35,13 @@ import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.ui.login.LoginActivity
 import com.example.betpilot.ui.login.RoomViewModel
-import com.example.betpilot.ui.login.UserViewModel
 import com.example.pro.ProActivity
 import com.example.pro.khatu.persist
 import com.example.betpilot.state.PREF_APP_OUR_PILOT
 import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
-import com.example.betpilot.state.PREF_URL
+import com.example.betpilot.state.PREF_WEBSITE
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -216,7 +215,7 @@ class InputFragment : Fragment() {
         binding.apply {
             val website = etUrlsLayout.prefixText.toString().plus(etUrls.input())
 
-            website.persist(PREF_URL)
+            website.persist(PREF_WEBSITE)
         }
 
         binding.etBookmarkStake.input().persist(PREF_MARKET_AMOUNT)
