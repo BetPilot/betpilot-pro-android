@@ -53,10 +53,10 @@ fun wsRequest(): Request {
 var webSocket: WebSocket? = null
 
 fun initiateWS() {
-    logDebug("initiateWS() called")
+    logDebug("initiateWS() called", TAG)
 
     if (isMySocketOpen) {
-        logDebug("initiateWS: Socket already open")
+        logDebug("initiateWS: Socket already open", TAG)
         return
     }
     webSocket?.cancel()
@@ -69,7 +69,7 @@ val incomingChannel = Channel<String>(
     capacity = UNLIMITED,
     onBufferOverflow = BufferOverflow.DROP_OLDEST
 ) {
-    logDebug("Undelivered String: $it")
+    logDebug("Undelivered String: $it", TAG)
 }
 
 //val incomingWsMessages = MutableSharedFlow<String>()
@@ -104,7 +104,7 @@ object MyWebSocketListener : HelperBaseWebSocketListener() {
 
         mainScope.launch(ioDispatcher) {
 
-            log("Sending in incoming channel")
+            logDebug("Sending in incoming channel", tag = TAG)
             incomingChannel.send(text)
 //            incomingWsMessages.emit(text)
         }
