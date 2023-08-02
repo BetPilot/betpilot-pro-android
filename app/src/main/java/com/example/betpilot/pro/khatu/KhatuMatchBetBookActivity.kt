@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
+import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.onIO
@@ -27,7 +28,7 @@ import com.example.pro.khatu.setText
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-class KhatuMatchBetBookActivity : HelperBaseActivity() {
+class KhatuMatchBetBookActivity : WebsiteLoggedInActivity() {
     companion object{
         private const val TAG = "KhatuMatchBetBookActivi"
     }
