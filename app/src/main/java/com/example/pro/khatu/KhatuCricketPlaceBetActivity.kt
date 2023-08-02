@@ -800,7 +800,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 }
 
 fun Long.pingText(): String {
-    return "${this/4}ms"
+    return "${this/5}ms"
 }
 
 fun Double.twoDecimalString(): String = String.format("%.2f", this)
