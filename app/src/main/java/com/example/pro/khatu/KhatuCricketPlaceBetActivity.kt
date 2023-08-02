@@ -525,8 +525,6 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
     override fun onResume() {
         super.onResume()
 
-        ensureWebsiteToken()
-
 
         setupSocketListener()
 

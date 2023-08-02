@@ -56,8 +56,6 @@ class KhatuCricketActivity : WebsiteLoggedInActivity() {
     override fun onResume() {
         super.onResume()
 
-        ensureWebsiteToken()
-
         lifecycleScope.launch(ioDispatcher) {
 
             traceCatching {

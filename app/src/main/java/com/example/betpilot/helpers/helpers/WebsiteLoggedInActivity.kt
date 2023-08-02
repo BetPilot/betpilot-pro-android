@@ -2,6 +2,7 @@ package com.example.betpilot.helpers.helpers
 
 import android.util.Log
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
+import com.example.betpilot.websocket.initiateWS
 import com.example.pro.khatu.value
 
 open class WebsiteLoggedInActivity : HelperBaseActivity() {
@@ -11,7 +12,7 @@ open class WebsiteLoggedInActivity : HelperBaseActivity() {
         traceCatching { withMain { ensureWebsiteToken() } }
     }
 
-    fun ensureWebsiteToken() {
+    private fun ensureWebsiteToken() {
         log("requireWebsiteToken() called")
         traceCatching {
             val result = PREF_WEBSITE_TOKEN.value()
@@ -22,6 +23,14 @@ open class WebsiteLoggedInActivity : HelperBaseActivity() {
             }
 
         }
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        ensureWebsiteToken()
+
+        initiateWS()
     }
 
     fun requireWebsiteToken() {
