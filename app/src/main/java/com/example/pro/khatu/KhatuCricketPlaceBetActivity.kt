@@ -49,7 +49,7 @@ import com.example.betpilot.khatu.khatuMatchBetBook
 import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.toPlaceBetWSPayload
-import com.example.betpilot.websocket.incomingChannel
+import com.example.betpilot.websocket.incomingPlaceBets
 import com.example.betpilot.websocket.sendOnWs
 import com.example.betpilot.models.MyAdapterItem
 import com.example.betpilot.models.PlaceBetPayload
@@ -76,6 +76,7 @@ import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
 import com.example.betpilot.state.PREF_WEBSITE_USER_ID
 import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
+import com.example.betpilot.websocket.currentPing
 import com.example.betpilot.websocket.initiateWS
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -106,6 +107,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
     var matchOddsMaxText: TextView? = null
 
     lateinit var balance: TextView
+    lateinit var ping: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,6 +122,8 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         watchBetBook()
 
         watchBalance()
+
+        watchCurrentPing()
 
     }
 
@@ -158,6 +162,25 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
                     log("Balance : $it")
                     withMain {
                         balance.setText(it.twoDecimalString())
+                    }
+                }
+        }
+
+    }
+
+    private fun watchCurrentPing() {
+        lifecycleScope.launch(ioDispatcher) {
+//            repeatOnLifecycle(Lifecycle.State.STARTED){
+//                khatuBetBook
+//            }
+
+
+            currentPing
+                .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
+                .collect {
+                    log("Ping : $it")
+                    withMain {
+                        ping.setText("${it}ms")
                     }
                 }
         }
@@ -337,6 +360,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
         bookmakerHeader = viv(R.id.bookmaker_header)!!
 
         balance = vit(R.id.balance)!!
+        ping = vit(R.id.ping)!!
 
     }
 
@@ -504,7 +528,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
                     if (isActive) {
 
-                        val wsMessage = incomingChannel.receive()
+                        val wsMessage = incomingPlaceBets.receive()
 
                         processWSMessages(wsMessage)
                     }

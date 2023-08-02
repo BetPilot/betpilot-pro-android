@@ -4,17 +4,20 @@ import com.example.betpilot.Backend.WS_URL
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
+import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.models.WSPayload
 import com.example.betpilot.toJson
 import com.example.betpilot.models.WapisBhejWSPayload
 import com.example.betpilot.state.PREF_APP_USERNAME
-import com.example.betpilot.state.PREF_MATCH_ID
 import com.example.pro.khatu.value
+import com.google.gson.Gson
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -65,7 +68,7 @@ fun initiateWS() {
         okHttpClientWS.newWebSocket(wsRequest(), MyWebSocketListener)
 }
 
-val incomingChannel = Channel<String>(
+val incomingPlaceBets = Channel<String>(
     capacity = UNLIMITED,
     onBufferOverflow = BufferOverflow.DROP_OLDEST
 ) {
@@ -96,6 +99,10 @@ var isMySocketOpen = false
 
 const val TAG = "MyWebSocket"
 
+const val WS_ACTION_PING = "ping-bhej-rha-hun"
+const val WS_ACTION_BET = "bet-place-kr-de"
+
+val currentPing = MutableStateFlow(0L)
 
 object MyWebSocketListener : HelperBaseWebSocketListener() {
 
@@ -104,8 +111,27 @@ object MyWebSocketListener : HelperBaseWebSocketListener() {
 
         mainScope.launch(ioDispatcher) {
 
-            logDebug("Sending in incoming channel", tag = TAG)
-            incomingChannel.send(text)
+
+            val wsPayload = Gson().fromJson(text, WSPayload::class.java)
+
+            when (wsPayload.action) {
+                WS_ACTION_BET -> {
+
+                    logDebug("Sending in incoming place bets", tag = TAG)
+                    incomingPlaceBets.send(text)
+                }
+
+                WS_ACTION_PING -> {
+                    logDebug("Ping received")
+                    currentPing.emit(Date().time - wsPayload.creationDate)
+                }
+
+                else -> {
+                    logw("Unhandled case: ${wsPayload.action}")
+                }
+            }
+
+
 //            incomingWsMessages.emit(text)
         }
 
