@@ -4,7 +4,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.ENABLE_INFINITE_PING
-import com.example.betpilot.KHATU_BETBOOK_GAP
+import com.example.betpilot.PING_INTERVAL
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.logw
@@ -23,7 +23,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.util.Date
 
 private const val TAG = "SendPingWS"
 
@@ -100,7 +99,7 @@ fun startWsPingJob() {
                 }
 
 
-                delay(KHATU_BETBOOK_GAP)
+                delay(PING_INTERVAL)
             }
         }
     }

@@ -30,7 +30,7 @@ val khatuMatchBetBook: MutableStateFlow<KhatuBetBookResponse?> = MutableStateFlo
 var khatuMatchBetBookJob: Job? = null
 
 fun startMarketBetBookJob() {
-    logDebug("balanceEnquiry() called")
+    logDebug("startMarketBetBookJob() called")
     khatuMatchBetBookJob?.cancel()
 
     khatuMatchBetBookJob = mainScope.launch(ioDispatcher) {

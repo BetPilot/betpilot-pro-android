@@ -37,6 +37,12 @@ val ENABLE_API_LOGS = BuildConfig.DEBUG
 
 const val GET_MARKET_DETAIL_GAP = 500L
 
+const val KHATU_BETBOOK_GAP: Long = 2500L
+
+const val PING_INTERVAL: Long = 2500L
+
+const val BALANCE_ENQUIRY_GAP = 5000L
+
 //val ENABLE_INFINITE_MARKET_DETAIL_LOOP = !BuildConfig.DEBUG
 val ENABLE_INFINITE_MARKET_DETAIL_LOOP = true
 //val ENABLE_INFINITE_MARKET_DETAIL_LOOP = false
@@ -62,9 +68,6 @@ const val BET_POPUP_RIGHT_DIFF_2: Double = 0.1
 const val BET_POPUP_RIGHT_DIFF_3: Double = 0.2
 
 
-const val KHATU_BETBOOK_GAP: Long = 2500L
-
-const val BALANCE_ENQUIRY_GAP = 5000L
 
 object Backend {
     const val k = "api.github.com"
