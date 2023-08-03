@@ -93,7 +93,7 @@ val PlaceMarketBetPayload.backOrLay: String
 val PlaceFancyBetPayload.yesOrNo: String
     get() = if (is_back == "1") "Yes" else "No"
 
-class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickListener {
+class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListener {
 
     val marketOddsAdapter = MarketOddsAdapter()
 
@@ -617,7 +617,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
         addToLogs(id, "Bet Landing")
 
-        placeMarketBetToServerWS(placeBetWSPayload.betPlaceData.oddBet!!, id)
+        placeMarketBetToServerWS(placeBetWSPayload.betPlaceData?.oddBet!!, id)
     }
 
     private suspend fun placeFancyBetWS(placeBetWSPayload: PlaceBetWSPayload) {
@@ -625,7 +625,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
         addToLogs(id, "Bet Landing")
 
-        placeFancyBetToServerWS(placeBetWSPayload.betPlaceData.fancyBet!!, id)
+        placeFancyBetToServerWS(placeBetWSPayload.betPlaceData?.fancyBet!!, id)
     }
 
     private suspend fun placeMarketBetToServerWS(oddBet: PlaceMarketBetPayload, id: String) {
@@ -746,7 +746,7 @@ class KhatuCricketPlaceBetActivity : WebsiteLoggedInActivity(), View.OnClickList
 
 //                    logcatScroller?.scrollToBottom()
 
-                    val textView = TextView(this@KhatuCricketPlaceBetActivity).apply {
+                    val textView = TextView(this@WebsiteMatchDetailActivity).apply {
                         setId(id.toInt())
                         setText("#$id: $msg")
                     }

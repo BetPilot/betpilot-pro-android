@@ -15,7 +15,6 @@ import com.example.betpilot.helpers.helpers.mainDispatcher
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
-import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.toJson
@@ -49,7 +48,7 @@ class KhatuCricketActivity : WebsiteLoggedInActivity() {
             it.matchId.persist(Prefs.MATCH_ID)
             it.matchId.persist(PREF_MATCH_ID)
 
-            openScreen(KhatuCricketPlaceBetActivity::class.java)
+            openScreen(WebsiteMatchDetailActivity::class.java)
         }
     }
 

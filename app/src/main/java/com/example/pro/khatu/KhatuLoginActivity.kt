@@ -9,13 +9,11 @@ import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
 import com.example.betpilot.helpers.devMode
 import com.example.betpilot.helpers.helpers.AppLoggedInActivity
-import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.showSToast
-import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.betpilot.state.PREF_WEBSITE_USER_ID
 import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
@@ -101,7 +99,7 @@ class KhatuLoginActivity : AppLoggedInActivity() {
     }
 
     private fun openKhatuDashboard() {
-        openScreen(KhatuDashboardActivity::class.java)
+        openScreen(WebsiteDashboardActivity::class.java)
         finish()
     }
 }

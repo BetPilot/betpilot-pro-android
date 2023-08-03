@@ -7,17 +7,17 @@ import com.example.betpilot.helpers.helpers.vib
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.state.PREF_SPORT_NAME
 
-class KhatuDashboardActivity : WebsiteLoggedInActivity() {
+class WebsiteDashboardActivity : WebsiteLoggedInActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_khatu_dashboard)
 
         vib(R.id.cricket_button)?.setOnClickListener {
-            openKhatuCricketScreen()
+            openWebsiteCricketScreen()
         }
 
         if (PREF_SPORT_NAME.value().equals("Cricket", true)) {
-            openKhatuCricketScreen()
+            openWebsiteCricketScreen()
         }
 
 //        startBalanceJob()
@@ -25,8 +25,10 @@ class KhatuDashboardActivity : WebsiteLoggedInActivity() {
 //        startMarketBetBookJob()
     }
 
-    private fun openKhatuCricketScreen() {
+    private fun openWebsiteCricketScreen() {
         openScreen(KhatuCricketActivity::class.java)
         "Cricket".persist(PREF_SPORT_NAME)
     }
+
+
 }

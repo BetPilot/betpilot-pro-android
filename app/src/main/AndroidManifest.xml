@@ -23,13 +23,13 @@
             android:name=".pro.khatu.KhatuMatchBetBookActivity"
             android:exported="false" />
         <activity
-            android:name="com.example.pro.khatu.KhatuCricketPlaceBetActivity"
+            android:name="com.example.pro.khatu.WebsiteMatchDetailActivity"
             android:exported="false" />
         <activity
             android:name="com.example.pro.khatu.KhatuCricketActivity"
             android:exported="false" />
         <activity
-            android:name="com.example.pro.khatu.KhatuDashboardActivity"
+            android:name="com.example.pro.khatu.WebsiteDashboardActivity"
             android:exported="false" />
         <activity
             android:name="com.example.pro.ProActivity"
