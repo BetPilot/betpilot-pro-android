@@ -4,6 +4,7 @@ import android.os.Bundle
 import com.example.betpilot.R
 import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
 import com.example.betpilot.helpers.helpers.vib
+import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.state.PREF_SPORT_NAME
 
@@ -23,6 +24,10 @@ class WebsiteDashboardActivity : WebsiteLoggedInActivity() {
 //        startBalanceJob()
 
 //        startMarketBetBookJob()
+
+        viv(R.id.fab_logout)?.setOnClickListener {
+            userLogout()
+        }
     }
 
     private fun openWebsiteCricketScreen() {

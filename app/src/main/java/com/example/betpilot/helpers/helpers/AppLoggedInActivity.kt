@@ -20,10 +20,10 @@ open class AppLoggedInActivity : HelperBaseActivity() {
             val result = PREF_APP_TOKEN.value()
 
             if (result == null) {
-                log("ABORT! App Token is must. May be session expired.")
-                showSToast("Please login in app again")
+                loge("ABORT! App Token is must. May be session expired.")
                 if (this is MainActivity) {
                     openScreen(LoginActivity::class.java)
+                    showSToast("Please login in app again")
                 }
                 finish()
             }

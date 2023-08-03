@@ -12,7 +12,7 @@ var DEFAULT_LOG_TAG = "DEFAULT_TAG"
 
 var ENABLE_LOGS = false
 
-fun Any.log(s: String) = _log(s, this::class.java.simpleName.toString())
+fun Any.log(msg: String) = _log(msg, this::class.java.simpleName.toString())
 fun Any.logw(s: String) = logWarning(s, this::class.java.simpleName.toString())
 fun Any.loge(s: String) = logError(s, this::class.java.simpleName.toString())
 fun logst() = logStackTrace()
