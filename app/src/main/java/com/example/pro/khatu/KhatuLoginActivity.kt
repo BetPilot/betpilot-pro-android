@@ -41,7 +41,7 @@ class KhatuLoginActivity : AppLoggedInActivity() {
             doLogin(username?.input(), password?.input())
         }
 
-        PREF_APP_TOKEN.value()?.let {
+        PREF_WEBSITE_TOKEN.value()?.let {
             openKhatuDashboard()
         }
 

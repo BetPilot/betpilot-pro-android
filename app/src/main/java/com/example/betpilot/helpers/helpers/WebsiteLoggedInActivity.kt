@@ -15,14 +15,14 @@ open class WebsiteLoggedInActivity : AppLoggedInActivity() {
     }
 
     private fun ensureWebsiteToken() {
-        log("requireWebsiteToken() called")
+        log("ensureWebsiteToken() called")
         traceCatching {
             val result = PREF_WEBSITE_TOKEN.value()
 
             if (result == null) {
                 log("ABORT! Website Token is must. May be session expired.")
 
-                showSToast("Please login in app again")
+                showSToast("Please login in website again")
                 if (this is KhatuDashboardActivity) {
                     openScreen(KhatuLoginActivity::class.java)
                 }
