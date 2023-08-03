@@ -173,7 +173,7 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
 
     private fun watchPingFromServer() {
 
-        if(!PREF_APP_ROLE.value().equals("pilot", true)){
+        if (!PREF_APP_ROLE.value().equals("pilot", true)) {
             log("ABORT! Only for pilots")
             return
         }
@@ -199,7 +199,7 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
 
     private fun watchPingFromOurPilot() {
 
-        if(PREF_APP_ROLE.value().equals("pilot", true)){
+        if (PREF_APP_ROLE.value().equals("pilot", true)) {
             log("ABORT! Only for passengers")
             return
         }
@@ -251,9 +251,9 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
         vit(R.id.tv_role)?.text = role
 
 
-        if (PREF_APP_ROLE.value().equals("Passenger", true)) {
-            vit(R.id.tv_pilot)?.text = PREF_APP_OUR_PILOT.value()
-        }
+//        if (PREF_APP_ROLE.value().equals("Passenger", true)) {
+        vit(R.id.tv_pilot)?.text = PREF_APP_OUR_PILOT.value()
+//        }
 
         rvMarketOdds.adapter = marketOddsAdapter
         marketOddsAdapter.setItemClickListener { item, isBack ->
@@ -299,7 +299,8 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
 
     }
 
-    private fun startOddsBetProcess(item: MyAdapterItem, isBack: Boolean) {
+    private fun startOddsBetProcess(item: MyAdapterItem, isBack: Boolean) = traceCatching {
+
 
         val center = (if (isBack) item.back else item.lay)?.toDouble()
 
@@ -326,12 +327,24 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
 
             findViewById<TextView>(R.id.center_left_one)?.apply {
                 setText(centerLeftOne?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack = true, forceOdds = centerLeftOne) }
+                setOnClickListener {
+                    placeOddsBet(
+                        item,
+                        isBack = true,
+                        forceOdds = centerLeftOne
+                    )
+                }
             }
 
             findViewById<TextView>(R.id.center_left_two)?.apply {
                 setText(centerLeftTwo?.twoDecimalString())
-                setOnClickListener { placeOddsBet(item, isBack = true, forceOdds = centerLeftTwo) }
+                setOnClickListener {
+                    placeOddsBet(
+                        item,
+                        isBack = true,
+                        forceOdds = centerLeftTwo
+                    )
+                }
             }
 
             findViewById<TextView>(R.id.center_left_three)?.apply {
@@ -800,7 +813,7 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
 }
 
 fun Long.pingText(): String {
-    return "${this/8}ms"
+    return "${this / 10}ms"
 }
 
 fun Double.twoDecimalString(): String = String.format("%.2f", this)

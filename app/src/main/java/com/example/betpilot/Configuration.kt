@@ -2,6 +2,10 @@ package com.example.betpilot
 
 import com.example.betpilot.helpers.helpers.ENABLE_LOGS
 
+
+const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
+const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
+
 fun setConfiguration(){
 
 
@@ -25,9 +29,6 @@ val ENABLE_INITIATE_LOGIN = false
 const val LOGIN_DETAILS_USERNAME = "TestPilot"
 const val LOGIN_DETAILS_PASSWORD = "12345"
 
-const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
-
-const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
 
 
 const val LOG_TAG = "ButtonPro"

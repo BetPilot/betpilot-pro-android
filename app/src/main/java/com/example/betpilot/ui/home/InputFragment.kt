@@ -311,7 +311,9 @@ class InputFragment : Fragment() {
                 role.persist(PREF_APP_ROLE)
 
 
-                pilot?.let {
+                if (pilot == null) {
+                    PREF_APP_OUR_PILOT.clearPref()
+                } else {
                     savePilot(pilot)
                     pilot.persist(PREF_APP_OUR_PILOT)
                 }
