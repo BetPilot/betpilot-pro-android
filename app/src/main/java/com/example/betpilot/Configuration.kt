@@ -6,6 +6,8 @@ import com.example.betpilot.helpers.helpers.ENABLE_LOGS
 const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
 const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
 
+const val IN_PLAY_ONLY = 1
+
 fun setConfiguration(){
 
 
