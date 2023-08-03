@@ -5,6 +5,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.ENABLE_INFINITE_PING
 import com.example.betpilot.PING_INTERVAL
+import com.example.betpilot.helpers.helpers.createNewDispatcher
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.logw
@@ -35,7 +36,7 @@ fun startWsPingJob() {
 
 
     wsPingJob?.cancel()
-    wsPingJob = mainScope.launch(ioDispatcher) {
+    wsPingJob = mainScope.launch(createNewDispatcher) {
 
         ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) {
 

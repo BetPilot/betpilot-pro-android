@@ -5,6 +5,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.ENABLE_INFINITE_MATCH_BET_BOOK_LOOP
 import com.example.betpilot.KHATU_BETBOOK_GAP
+import com.example.betpilot.helpers.helpers.createNewDispatcher
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
@@ -18,10 +19,12 @@ import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.pro.khatu.value
 import com.example.pro.khatuApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.concurrent.Executors
 
 private const val TAG = "MatchBetBook"
 
@@ -33,7 +36,7 @@ fun startMarketBetBookJob() {
     logDebug("startMarketBetBookJob() called")
     khatuMatchBetBookJob?.cancel()
 
-    khatuMatchBetBookJob = mainScope.launch(ioDispatcher) {
+    khatuMatchBetBookJob = mainScope.launch(createNewDispatcher) {
 
         ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) {
 

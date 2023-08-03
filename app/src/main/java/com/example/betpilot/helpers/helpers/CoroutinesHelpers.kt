@@ -6,8 +6,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 
 /**
  * Why this class of helper variables.
@@ -24,6 +26,10 @@ import kotlinx.coroutines.withContext
  * @author ishaan.kumar@tothenew.com
  */
 val ioDispatcher = Dispatchers.IO
+
+
+val createNewDispatcher
+    get() = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
 suspend fun <T> withIO(
     block: suspend CoroutineScope.() -> T,

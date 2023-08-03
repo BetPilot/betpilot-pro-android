@@ -5,6 +5,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.BALANCE_ENQUIRY_GAP
 import com.example.betpilot.ENABLE_INFINITE_BALANCE_LOOP
+import com.example.betpilot.helpers.helpers.createNewDispatcher
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
@@ -26,10 +27,10 @@ val khatuBalance: MutableStateFlow<Double> = MutableStateFlow((0F).toDouble())
 var balanceEnquiryJob: Job? = null
 
 fun startBalanceJob() {
-    logDebug("balanceEnquiry() called")
+    logDebug("startBalanceJob() called")
     balanceEnquiryJob?.cancel()
 
-    balanceEnquiryJob = mainScope.launch(ioDispatcher) {
+    balanceEnquiryJob = mainScope.launch(createNewDispatcher) {
 
         ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) {
 
