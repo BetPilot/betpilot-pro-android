@@ -33,7 +33,7 @@ const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
 const val LOG_TAG = "ButtonPro"
 val JS_LOG_TAG : String = "JSButtonPro"
 
-val ENABLE_API_LOGS = false
+val ENABLE_API_LOGS = BuildConfig.DEBUG
 
 const val GET_MARKET_DETAIL_GAP = 500L
 

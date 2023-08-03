@@ -17,7 +17,13 @@ import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.clearPrefs
 import com.example.betpilot.helpers.getIsBoss
 import com.example.betpilot.helpers.getUserName
+import com.example.betpilot.helpers.helpers.gone
 import com.example.betpilot.helpers.helpers.ioDispatcher
+import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.showSToast
+import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.helpers.helpers.visible
+import com.example.betpilot.helpers.helpers.viv
 import com.example.betpilot.helpers.helpers.withMain
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.navAction
@@ -39,9 +45,12 @@ import com.example.pro.ProActivity
 import com.example.pro.khatu.persist
 import com.example.betpilot.state.PREF_APP_OUR_PILOT
 import com.example.betpilot.state.PREF_APP_ROLE
+import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
 import com.example.betpilot.state.PREF_WEBSITE
+import com.example.pro.khatu.clearPref
+import com.example.pro.khatu.value
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -96,6 +105,8 @@ class InputFragment : Fragment() {
     override fun onResume() {
         MLog.d(TAG, "onResume() called")
 
+        ensureAppToken()
+
         fetchAppConfig()
 //        userViewModel.refreshLoggedInUser()
         super.onResume()
@@ -109,6 +120,8 @@ class InputFragment : Fragment() {
         binding.tvUser.text = "Welcome, ${getUserName()}"
 
         binding.apply {
+
+            inputLayout.gone()
 
             tvUser.toastOnLongPress(versionText)
 
@@ -181,12 +194,16 @@ class InputFragment : Fragment() {
 //            }
 
 
-
 //            if (devMode) {
 //                etUrls.setText("khatuexch.com")
 //                etSiteUsername.setText("D54321")
 //                etSitePassword.setText("Loky8080")
 //            }
+
+
+            loaderContainer.setOnClickListener {
+                log("loaderContainer is clicked")
+            }
         }
 
         binding.betpilotProButton.setOnClickListener {
@@ -199,13 +216,63 @@ class InputFragment : Fragment() {
         }
     }
 
+    private fun ensureAppToken() {
+        log("ensureAppToken() called")
+        traceCatching {
+            val result = PREF_APP_TOKEN.value()
+
+            if (result == null) {
+                log("ABORT! App Token is must. May be session expired.")
+
+                requireActivity().apply {
+                    openScreen(LoginActivity::class.java)
+                    finish()
+                }
+            }
+
+        }
+    }
+
     private fun fetchAppConfig() {
+
+
         lifecycleScope.launch(ioDispatcher) {
-            val config = loginDataSource.configNew()
 
-            val data = config?.data
+            withMain { viv(R.id.loader_container)?.visible() }
 
-            data?.apply { onConfigFetched(data) }
+
+            traceCatching {
+                val response = loginDataSource.configNew()
+
+                if(response?.status == 500) {
+
+
+                    withMain { showSToast("Session Expired") }
+
+                    PREF_APP_TOKEN.clearPref()
+
+                    return@traceCatching
+                }
+
+                val data = response?.data
+
+                onConfigFetched(data!!)
+                withMain {
+                    viv(R.id.loader_container)?.gone()
+                    viv(R.id.input_layout)?.visible()
+                }
+
+
+            }.onFailure {
+                it.printStackTrace()
+                withMain {
+
+                    showSToast("[E9751] Something went wrong")
+//                    viv(R.id.loader_container)?.gone()
+                    binding.inputLayout.gone()
+                }
+            }
+
 
         }
     }

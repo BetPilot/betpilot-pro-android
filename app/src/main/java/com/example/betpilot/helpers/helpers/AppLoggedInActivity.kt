@@ -12,7 +12,7 @@ open class AppLoggedInActivity : HelperBaseActivity() {
     }
 
     private fun ensureAppToken() {
-        log("requireWebsiteToken() called")
+        log("ensureAppToken() called")
         traceCatching {
             val result = PREF_APP_TOKEN.value()
 

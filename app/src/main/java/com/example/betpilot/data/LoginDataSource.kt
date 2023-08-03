@@ -1,5 +1,6 @@
 package com.example.betpilot.data
 
+import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.pro.khatu.value
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.google.gson.annotations.SerializedName
@@ -19,13 +20,13 @@ class LoginDataSource @Inject constructor(private val client: HttpClient) {
             .validate(username).getOrThrow()
     }
 
-    suspend fun loginNew(username: String, password: String) = runCatching {
+    suspend fun loginNew(username: String, password: String) = traceCatching {
         client.get("login?username=$username&password=$password")
             .body<BaseRes<LoginDTO>>()
     }.getOrThrow()
 
-    suspend fun configNew() = runCatching {
-        client.get("config?token=${PREF_APP_TOKEN.value()}")
+    suspend fun configNew() = traceCatching {
+        client.get("config?token=${PREF_APP_TOKEN.value()!!}")
             .body<BaseRes<Config>>()
     }.getOrNull()
 
