@@ -105,6 +105,7 @@ const val TAG = "MyWebSocket"
 const val WS_ACTION_PING = "ping-bhej-rha-hun"
 const val WS_ACTION_BET = "bet-place-kr-de"
 const val WS_ACTION_ECHO = "wapis-bhej-diya"
+const val WS_ACTION_REQUEST_ECHO = "wapis-bhej"
 
 val pingFromOurPilot = MutableStateFlow(0L)
 val pingFromServer = MutableStateFlow(0L)

@@ -1,13 +1,20 @@
 package com.example.betpilot.models
 
+import androidx.annotation.Keep
 import com.example.betpilot.models.PlaceBetPayload
 import com.example.betpilot.models.WSPayload
+import com.example.betpilot.websocket.WS_ACTION_BET
+import com.google.gson.annotations.SerializedName
 
+@Keep
 data class PlaceBetWSPayload(
-    val betPlaceData : PlaceBetPayload,
-    val url: String,
+    @SerializedName("betPlaceData")
+    var betPlaceData : PlaceBetPayload? = null,
+
+    @SerializedName("url")
+    var url: String? =null,
 ): WSPayload(
-    action = "bet-place-kr-de"
+    action = WS_ACTION_BET
 )
 
 

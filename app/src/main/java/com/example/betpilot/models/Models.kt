@@ -1,5 +1,6 @@
 package com.example.betpilot.models
 
+import androidx.annotation.Keep
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.state.PREF_APP_USERNAME
 import com.example.betpilot.state.PREF_FANCY_AMOUNT
@@ -11,6 +12,7 @@ import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatu.models.RunnerJsonX
 import com.example.pro.khatu.value
 import com.example.pro.khatu.valueI
+import com.google.gson.annotations.SerializedName
 
 
 data class PlaceFancyBetPayload(
@@ -89,8 +91,13 @@ data class WapisBhejWSPayload(
     action =  "wapis-bhej"
 )
 
-class PlaceBetPayload(
+@Keep
+data class PlaceBetPayload(
+
+    @SerializedName("oddBet")
     val oddBet: PlaceMarketBetPayload? = null,
+
+    @SerializedName("fancyBet")
     val fancyBet: PlaceFancyBetPayload? = null
 )
 
