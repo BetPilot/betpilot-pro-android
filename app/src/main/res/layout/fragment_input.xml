@@ -132,8 +132,9 @@
             android:layout_gravity="center"
             android:textSize="18sp"
             android:paddingVertical="10dp"
+            android:clickable="false"
             android:layout_marginVertical="10dp"
-            android:enabled="true"
+            android:enabled="false"
             android:text="Pro Mode" />
 
 

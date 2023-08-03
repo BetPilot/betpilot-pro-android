@@ -106,11 +106,11 @@ setOnTouchListener(this@WebViewFragment)
                 loadUrl(input.url)
             }
 
-            watchLiveData(userViewModel.currentLoggedInUser) {
-                if (it == null) {
-//                    navActionUp()
-                }
-            }
+//            watchLiveData(userViewModel.currentLoggedInUser) {
+//                if (it == null) {
+////                    navActionUp()
+//                }
+//            }
 
             runtime = Runtime.getRuntime()
             instrumentation = Instrumentation()

@@ -261,6 +261,10 @@ class InputFragment : Fragment() {
 
                 binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
 
+                binding.betpilotProButton.apply {
+                    isEnabled = true
+                    isClickable = true
+                }
 
             }
         }
