@@ -106,7 +106,7 @@ class InputFragment : Fragment() {
     override fun onResume() {
         MLog.d(TAG, "onResume() called")
 
-        ensureAppToken()
+//        ensureAppToken()
 
         fetchAppConfig()
 //        userViewModel.refreshLoggedInUser()
@@ -217,22 +217,22 @@ class InputFragment : Fragment() {
         }
     }
 
-    private fun ensureAppToken() {
-        log("ensureAppToken() called")
-        traceCatching {
-            val result = PREF_APP_TOKEN.value()
-
-            if (result == null) {
-                log("ABORT! App Token is must. May be session expired.")
-
-                requireActivity().apply {
-                    openScreen(LoginActivity::class.java)
-                    finish()
-                }
-            }
-
-        }
-    }
+//    private fun ensureAppToken() {
+//        log("ensureAppToken() called")
+//        traceCatching {
+//            val result = PREF_APP_TOKEN.value()
+//
+//            if (result == null) {
+//                log("ABORT! App Token is must. May be session expired.")
+//
+//                requireActivity().apply {
+//                    openScreen(LoginActivity::class.java)
+//                    finish()
+//                }
+//            }
+//
+//        }
+//    }
 
     var fetchConfigJob: Job? = null
     override fun onPause() {
