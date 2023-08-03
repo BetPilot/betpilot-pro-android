@@ -8,6 +8,7 @@ import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
 import com.example.betpilot.helpers.devMode
+import com.example.betpilot.helpers.helpers.AppLoggedInActivity
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.input
@@ -24,7 +25,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class KhatuLoginActivity : HelperBaseActivity() {
+class KhatuLoginActivity : AppLoggedInActivity() {
 
     @Inject
     lateinit var khatuLoginApi: KhatuLoginApi
