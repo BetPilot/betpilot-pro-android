@@ -80,6 +80,7 @@
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
                 <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/our_pilot_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_weight="1">
@@ -93,7 +94,7 @@
 
 
                     <TextView
-                        android:id="@+id/tv_pilot"
+                        android:id="@+id/tv_our_pilot"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"

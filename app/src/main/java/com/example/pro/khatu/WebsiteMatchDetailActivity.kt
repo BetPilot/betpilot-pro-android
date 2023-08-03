@@ -251,9 +251,13 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
         vit(R.id.tv_role)?.text = role
 
 
-//        if (PREF_APP_ROLE.value().equals("Passenger", true)) {
-        vit(R.id.tv_pilot)?.text = PREF_APP_OUR_PILOT.value()
-//        }
+        if (PREF_APP_ROLE.value().equals("Passenger", true)) {
+            vit(R.id.our_pilot_container)?.visible()
+            vit(R.id.tv_our_pilot)?.text = PREF_APP_OUR_PILOT.value()
+
+        } else {
+            vit(R.id.our_pilot_container)?.gone()
+        }
 
         rvMarketOdds.adapter = marketOddsAdapter
         marketOddsAdapter.setItemClickListener { item, isBack ->
