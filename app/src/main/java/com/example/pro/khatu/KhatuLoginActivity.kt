@@ -9,6 +9,7 @@ import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
 import com.example.betpilot.helpers.devMode
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
+import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.showSToast
@@ -51,15 +52,16 @@ class KhatuLoginActivity : HelperBaseActivity() {
     override fun onStart() {
         super.onStart()
         if (devMode) {
-//            loginButton?.text = "Raj00"
-            username?.setText("Ramji")
-            password?.setText("Vineet@123")
+            username?.setText("Raj00")
+//            username?.setText("Ramji")
+//            password?.setText("Vineet@123")
+            password?.setText("Asdf1234")
 
         }
     }
 
     private fun doLogin(input: String?, input1: String?) {
-        lifecycleScope.launch {
+        lifecycleScope.launch(ioDispatcher) {
             traceCatching {
                 val res = khatuLoginApi.loginR(input!!, input1!!)
                     .getOrThrow()

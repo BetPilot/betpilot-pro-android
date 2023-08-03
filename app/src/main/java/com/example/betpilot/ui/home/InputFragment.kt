@@ -52,6 +52,7 @@ import com.example.betpilot.state.PREF_WEBSITE
 import com.example.pro.khatu.clearPref
 import com.example.pro.khatu.value
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -233,10 +234,16 @@ class InputFragment : Fragment() {
         }
     }
 
+    var fetchConfigJob: Job? = null
+    override fun onPause() {
+        super.onPause()
+        fetchConfigJob?.cancel()
+    }
+
     private fun fetchAppConfig() {
 
 
-        lifecycleScope.launch(ioDispatcher) {
+        fetchConfigJob = lifecycleScope.launch(ioDispatcher) {
 
             withMain { viv(R.id.loader_container)?.visible() }
 
