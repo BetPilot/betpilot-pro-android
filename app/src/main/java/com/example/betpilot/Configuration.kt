@@ -40,9 +40,9 @@ val ENABLE_API_LOGS = BuildConfig.DEBUG
 
 const val GET_MARKET_DETAIL_GAP = 500L
 
-const val KHATU_BETBOOK_GAP: Long = 3000L
+const val KHATU_BETBOOK_GAP: Long = 5000L
 
-const val PING_INTERVAL: Long = 15000L
+const val PING_INTERVAL: Long = 1000L
 
 const val BALANCE_ENQUIRY_GAP = 10000L
 
