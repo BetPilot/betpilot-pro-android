@@ -1,6 +1,10 @@
 package com.example.betpilot
 
 import com.example.betpilot.helpers.helpers.ENABLE_LOGS
+import com.example.betpilot.helpers.helpers._logPlatform
+import com.example.betpilot.helpers.helpers.logDebug
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 
 
 const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
@@ -9,9 +13,13 @@ const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
 const val IN_PLAY_ONLY = 1
 
 fun setConfiguration(){
+    _logPlatform("setConfiguration() called")
 
 
     ENABLE_LOGS = BuildConfig.DEBUG
+
+
+    Firebase.remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
 }
 
 
@@ -71,13 +79,41 @@ const val BET_POPUP_RIGHT_DIFF_2: Double = 0.1
 const val BET_POPUP_RIGHT_DIFF_3: Double = 0.2
 
 
+const val FIREBASE_RC_KEY_ENABLED = "isEnabled"
+val firebaseIsEnabled: Boolean
+    get() {
+        logDebug("firebaseIsEnabled called")
+        val result = Firebase.remoteConfig.getBoolean(FIREBASE_RC_KEY_ENABLED)
+        logDebug("firebaseIsEnabled: returned: $result")
+        return result
+    }
+
+
+const val FIREBASE_RC_KEY_API_URL = "apiUrl"
+val firebaseApiUrl: String
+    get() {
+        logDebug("firebaseApiUrl called")
+        val result = Firebase.remoteConfig.getString(FIREBASE_RC_KEY_API_URL)
+        logDebug("firebaseApiUrl: returned: $result")
+        return result
+    }
+
+const val FIREBASE_RC_KEY_WS_URL = "wsUrl"
+
+val firebaseWsUrl: String
+    get() {
+        logDebug("firebaseWsUrl called")
+        val result = Firebase.remoteConfig.getString(FIREBASE_RC_KEY_WS_URL)
+        logDebug("firebaseWsUrl: returned: $result")
+        return result
+    }
 
 object Backend {
     const val k = "api.github.com"
 //    var URL = "5egjVfDycaXz5JXP72bLFSNG5b/wgyTR/Uc6U+/ZQ10=".decrypt1(k)
-    var URL = "uat-betpilot-api.onrender.com"
+//    var URL = "uat-betpilot-api.onrender.com"
 
-    var WS_URL = "wss://autobotx-dev-backend.onrender.com/"
+//    var WS_URL = "wss://autobotx-dev-backend.onrender.com/"
     const val PORT = 443
     const val TIME_OUT = 60_000
 }

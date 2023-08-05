@@ -1,6 +1,5 @@
 package com.example.betpilot.di
 
-import android.util.Log
 import com.example.betpilot.Backend
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.api.ApiResponseCodes.FORBIDDEN
@@ -10,16 +9,10 @@ import com.example.betpilot.data.LoginDataSource
 import com.example.betpilot.data.LoginRepository
 import com.example.betpilot.data.RoomDataSource
 import com.example.betpilot.data.RoomRepository
+import com.example.betpilot.firebaseApiUrl
 import com.example.betpilot.helpers.MLog
-import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.managers.SessionManager
-import com.example.betpilot.state.PREF_APP_OUR_PILOT
-import com.example.betpilot.state.PREF_APP_PASSWORD
-import com.example.betpilot.state.PREF_APP_ROLE
-import com.example.betpilot.state.PREF_APP_TOKEN
-import com.example.betpilot.state.PREF_APP_USERNAME
-import com.example.pro.khatu.clearPref
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -106,7 +99,7 @@ object ApiModule {
         install(DefaultRequest) {
             url {
                 protocol = URLProtocol.HTTPS
-                host = Backend.URL
+                host = firebaseApiUrl
                 port = Backend.PORT
             }
             contentType(ContentType.Application.Json)

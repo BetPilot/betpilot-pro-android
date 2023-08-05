@@ -3,12 +3,8 @@ package com.example.betpilot.helpers.helpers
 import android.content.Context
 import android.os.Bundle
 import android.util.AttributeSet
-import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import com.example.betpilot.state.PREF_APP_TOKEN
-import com.example.betpilot.state.PREF_WEBSITE_TOKEN
-import com.example.pro.khatu.value
 
 open class HelperBaseActivity : AppCompatActivity() {
     override fun onCreateView(

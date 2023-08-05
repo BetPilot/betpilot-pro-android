@@ -1,19 +1,19 @@
 package com.example.betpilot.websocket
 
-import com.example.betpilot.Backend.WS_URL
-import com.example.betpilot.RECEIVE_WS_FROM_OUR_PILOT_ONLY
 import com.example.betpilot.RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
+import com.example.betpilot.RECEIVE_WS_FROM_OUR_PILOT_ONLY
+import com.example.betpilot.firebaseWsUrl
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
-import com.example.betpilot.toJson
 import com.example.betpilot.models.WapisBhejWSPayload
 import com.example.betpilot.state.PREF_APP_OUR_PILOT
 import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_USERNAME
+import com.example.betpilot.toJson
 import com.example.pro.khatu.value
 import com.google.gson.Gson
 import kotlinx.coroutines.channels.BufferOverflow
@@ -28,7 +28,6 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
-import java.util.Date
 import java.util.concurrent.TimeUnit
 
 val okHttpClientWS
@@ -48,7 +47,8 @@ val okHttpClientWS
 
 
 fun wsRequest(): Request {
-    val websocketURL = WS_URL
+//    val websocketURL = WS_URL
+    val websocketURL = firebaseWsUrl
 
     return Request.Builder()
         .url(websocketURL)

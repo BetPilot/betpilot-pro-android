@@ -11,6 +11,10 @@ import android.util.Log
 var DEFAULT_LOG_TAG = "DEFAULT_TAG"
 
 var ENABLE_LOGS = false
+//    get() {
+//        Log.d(DEFAULT_LOG_TAG, "returning ENABLE_LOGS: $field")
+//        return field
+//    }
 
 fun Any.log(msg: String) = _log(msg, this::class.java.simpleName.toString())
 fun Any.logw(s: String) = logWarning(s, this::class.java.simpleName.toString())
@@ -24,9 +28,13 @@ fun logStackTrace() {
 }
 
 fun _log(msg: String, tag: String = DEFAULT_LOG_TAG) {
-    if (ENABLE_LOGS) Log.d(DEFAULT_LOG_TAG, "[$tag] $msg")
+    if (ENABLE_LOGS) _logPlatform("[$tag] $msg", DEFAULT_LOG_TAG)
 }
 
+fun _logPlatform(msg: String, tag: String = DEFAULT_LOG_TAG) {
+    Log.d(DEFAULT_LOG_TAG, "[$tag] $msg")
+}
+fun ld(msg: String, tag: String = DEFAULT_LOG_TAG) = logDebug(msg, tag = tag)
 fun logDebug(msg: String, tag: String = DEFAULT_LOG_TAG) = _log(msg, tag = tag)
 
 fun logWarning(s: String, tag: String = DEFAULT_LOG_TAG) = _logWarning(s, tag = tag)

@@ -20,7 +20,7 @@ import com.example.betpilot.LOGIN_DETAILS_USERNAME
 import com.example.betpilot.MainActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.MLog
-import com.example.betpilot.helpers.clearPrefs
+import com.example.betpilot.helpers.devMode
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
@@ -32,12 +32,16 @@ import com.example.betpilot.helpers.saveUserName
 import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
-import com.example.betpilot.toJson
-import com.example.pro.khatu.persist
 import com.example.betpilot.state.PREF_APP_PASSWORD
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_APP_USERNAME
+import com.example.betpilot.toJson
+import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -172,15 +176,41 @@ class LoginActivity : HelperBaseActivity() {
             proceedMainActivity()
         }
 
+        setupFirebaseRemoteConfig()
+
+    }
+
+    private fun setupFirebaseRemoteConfig() {
+        val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
+
+        if(devMode){
+            val configSettings = remoteConfigSettings {
+                minimumFetchIntervalInSeconds = 2
+            }
+            remoteConfig.setConfigSettingsAsync(configSettings)
+        }
+
+        remoteConfig.fetchAndActivate()
+            .addOnCompleteListener(this) { task ->
+                log("setupFirebaseRemoteConfig() called with: task = $task")
+                log("setupFirebaseRemoteConfig: isSuccessful: ${task.isSuccessful}")
+                if (task.isSuccessful) {
+                    val updated = task.result
+                    Log.d(TAG, "Config params updated: $updated")
+                } else {
+                }
+            }
     }
 
 
     private fun proceedMainActivity() {
+        log("proceedMainActivity() called")
         openScreen(MainActivity::class.java)
         finish()
     }
 
     private fun initiateLoginProcess() {
+        log("initiateLoginProcess() called")
         binding.apply {
             loading.visibility = View.VISIBLE
             loginViewModel.login(username.text.toString(), password.text.toString())
@@ -188,17 +218,17 @@ class LoginActivity : HelperBaseActivity() {
     }
 
     override fun onStop() {
-        MLog.d(TAG, "onStop() called")
+        log("onStop() called")
         super.onStop()
     }
 
     override fun onDestroy() {
-        MLog.d(TAG, "onDestroy() called")
+        log("onDestroy() called")
         super.onDestroy()
     }
 
     override fun onResume() {
-        MLog.d(TAG, "onResume() called")
+        log("onResume() called")
         super.onResume()
     }
 

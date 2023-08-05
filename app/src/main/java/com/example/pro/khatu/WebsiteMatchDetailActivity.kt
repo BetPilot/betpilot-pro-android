@@ -25,8 +25,10 @@ import com.example.betpilot.BET_POPUP_RIGHT_DIFF_3
 import com.example.betpilot.ENABLE_INFINITE_MARKET_DETAIL_LOOP
 import com.example.betpilot.GET_MARKET_DETAIL_GAP
 import com.example.betpilot.R
-import com.example.betpilot.RECEIVE_WS_FROM_OUR_PILOT_ONLY
 import com.example.betpilot.RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
+import com.example.betpilot.RECEIVE_WS_FROM_OUR_PILOT_ONLY
+import com.example.betpilot.firebaseIsEnabled
+import com.example.betpilot.helpers.clearPrefs
 import com.example.betpilot.helpers.getValueFromPrefs
 import com.example.betpilot.helpers.helpers.WebsiteLoggedInActivity
 import com.example.betpilot.helpers.helpers.gone
@@ -46,20 +48,30 @@ import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.prefsManager
 import com.example.betpilot.khatu.khatuMatchBetBook
-import com.example.betpilot.models.PlaceFancyBetPayload
-import com.example.betpilot.toJson
-import com.example.betpilot.toPlaceBetWSPayload
-import com.example.betpilot.websocket.incomingPlaceBets
-import com.example.betpilot.websocket.sendOnWs
 import com.example.betpilot.models.MyAdapterItem
 import com.example.betpilot.models.PlaceBetPayload
 import com.example.betpilot.models.PlaceBetWSPayload
+import com.example.betpilot.models.PlaceFancyBetPayload
 import com.example.betpilot.models.SabkoBhejPayload
 import com.example.betpilot.models.api.KhatuBetBookResponse
 import com.example.betpilot.models.getOddsAdapterItemList
 import com.example.betpilot.models.toFancyBetPayload
 import com.example.betpilot.models.toMarketPlaceBetPayload
 import com.example.betpilot.pro.khatu.KhatuMatchBetBookActivity
+import com.example.betpilot.state.PREF_APP_OUR_PILOT
+import com.example.betpilot.state.PREF_APP_ROLE
+import com.example.betpilot.state.PREF_APP_USERNAME
+import com.example.betpilot.state.PREF_FANCY_AMOUNT
+import com.example.betpilot.state.PREF_MARKET_AMOUNT
+import com.example.betpilot.state.PREF_WEBSITE_USER_ID
+import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
+import com.example.betpilot.toJson
+import com.example.betpilot.toPlaceBetWSPayload
+import com.example.betpilot.websocket.incomingPlaceBets
+import com.example.betpilot.websocket.initiateWS
+import com.example.betpilot.websocket.pingFromOurPilot
+import com.example.betpilot.websocket.pingFromServer
+import com.example.betpilot.websocket.sendOnWs
 import com.example.pro.FANCY_BET_ENDPOINT
 import com.example.pro.MARKET_BET_ENDPOINT
 import com.example.pro.khatu.models.Fancy
@@ -69,16 +81,6 @@ import com.example.pro.khatu.models.LayX
 import com.example.pro.khatu.models.Market
 import com.example.pro.khatu.models.PlaceMarketBetPayload
 import com.example.pro.khatuApi
-import com.example.betpilot.state.PREF_APP_OUR_PILOT
-import com.example.betpilot.state.PREF_APP_ROLE
-import com.example.betpilot.state.PREF_APP_USERNAME
-import com.example.betpilot.state.PREF_FANCY_AMOUNT
-import com.example.betpilot.state.PREF_MARKET_AMOUNT
-import com.example.betpilot.state.PREF_WEBSITE_USER_ID
-import com.example.betpilot.state.PREF_WEBSITE_USER_NAME
-import com.example.betpilot.websocket.pingFromOurPilot
-import com.example.betpilot.websocket.initiateWS
-import com.example.betpilot.websocket.pingFromServer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -550,6 +552,13 @@ class WebsiteMatchDetailActivity : WebsiteLoggedInActivity(), View.OnClickListen
 
         getMarketDetailJob?.cancel()
         getMarketDetailJob = getMarketDetailFromServer()
+
+
+
+        if (firebaseIsEnabled.not()) {
+            logw("onResume: firebaseIsEnabled: false")
+            clearPrefs()
+        }
     }
 
 //    private fun startListeningBalance() {

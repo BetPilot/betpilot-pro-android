@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<defaults>
+  <entry>
+    <key>isEnabled</key>
+    <value>true</value>
+  </entry>
+  <entry>
+    <key>apiUrl</key>
+    <value>uat-betpilot-api.onrender.com</value>
+  </entry>
+  <entry>
+    <key>wsUrl</key>
+    <value>wss://autobotx-dev-backend.onrender.com</value>
+  </entry>
+</defaults>
