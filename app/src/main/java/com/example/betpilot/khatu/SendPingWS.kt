@@ -4,6 +4,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.ENABLE_INFINITE_PING
+import com.example.betpilot.ENABLE_PRO_MODE
 import com.example.betpilot.PING_INTERVAL
 import com.example.betpilot.helpers.helpers.createNewDispatcher
 import com.example.betpilot.helpers.helpers.ioDispatcher
@@ -27,7 +28,13 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "SendPingWS"
 
-var ENABLE_PING = true
+var ENABLE_PING = true && ENABLE_PRO_MODE
+    set(value) {
+        if (!value) {
+            wsPingJob?.cancel()
+        }
+        field = value
+    }
 
 //val wsPing: MutableStateFlow<Long> = MutableStateFlow(-1L)
 

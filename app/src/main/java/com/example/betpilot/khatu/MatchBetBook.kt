@@ -4,6 +4,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.ENABLE_INFINITE_MATCH_BET_BOOK_LOOP
+import com.example.betpilot.ENABLE_PRO_MODE
 import com.example.betpilot.KHATU_BETBOOK_GAP
 import com.example.betpilot.helpers.helpers.createNewDispatcher
 import com.example.betpilot.helpers.helpers.ioDispatcher
@@ -28,12 +29,24 @@ import java.util.concurrent.Executors
 
 private const val TAG = "MatchBetBook"
 
+var ENABLE_BET_BOOK = true && ENABLE_PRO_MODE
+    set(value) {
+        if (!value) {
+            khatuMatchBetBookJob?.cancel()
+        }
+        field = value
+    }
+
 val khatuMatchBetBook: MutableStateFlow<KhatuBetBookResponse?> = MutableStateFlow(null)
 
 var khatuMatchBetBookJob: Job? = null
 
 fun startMarketBetBookJob() {
     logDebug("startMarketBetBookJob() called")
+    if (!ENABLE_BET_BOOK) {
+        return
+    }
+
     khatuMatchBetBookJob?.cancel()
 
     khatuMatchBetBookJob = mainScope.launch(createNewDispatcher) {

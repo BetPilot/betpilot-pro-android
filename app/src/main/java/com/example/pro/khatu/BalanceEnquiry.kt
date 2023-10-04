@@ -5,6 +5,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.betpilot.BALANCE_ENQUIRY_GAP
 import com.example.betpilot.ENABLE_INFINITE_BALANCE_LOOP
+import com.example.betpilot.ENABLE_PRO_MODE
 import com.example.betpilot.helpers.helpers.createNewDispatcher
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.log
@@ -12,6 +13,8 @@ import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.helpers.helpers.logw
 import com.example.betpilot.helpers.helpers.mainScope
 import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.khatu.ENABLE_BET_BOOK
+import com.example.betpilot.khatu.khatuMatchBetBookJob
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.pro.khatuApi
@@ -23,11 +26,22 @@ import kotlinx.coroutines.launch
 
 const val TAG = "BalanceEnquiry"
 
+var ENABLE_BALANCE_ENQUIRY = true && ENABLE_PRO_MODE
+    set(value) {
+        if (!value) {
+            balanceEnquiryJob?.cancel()
+        }
+        field = value
+    }
+
 val khatuBalance: MutableStateFlow<Double> = MutableStateFlow((0F).toDouble())
 var balanceEnquiryJob: Job? = null
 
 fun startBalanceJob() {
     logDebug("startBalanceJob() called")
+    if (!ENABLE_BALANCE_ENQUIRY) {
+        return
+    }
     balanceEnquiryJob?.cancel()
 
     balanceEnquiryJob = mainScope.launch(createNewDispatcher) {

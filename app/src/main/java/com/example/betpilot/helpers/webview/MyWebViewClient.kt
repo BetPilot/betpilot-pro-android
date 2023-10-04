@@ -100,6 +100,7 @@ class MyWebViewClient(
 //        MLog.d(TAG, "shouldInterceptRequest(): request = $webResourceRequest")
         MLog.d(TAG, "shouldInterceptRequest(): request = ${webResourceRequest.url}")
 
+//        val blockedUrls: List<String> = emptyList()
         val blockedUrls: List<String> = listOf("app.js")
 
         val finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
