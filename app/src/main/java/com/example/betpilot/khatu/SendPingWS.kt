@@ -27,13 +27,17 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "SendPingWS"
 
+var ENABLE_PING = true
+
 //val wsPing: MutableStateFlow<Long> = MutableStateFlow(-1L)
 
 var wsPingJob: Job? = null
 
 fun startWsPingJob() {
     logDebug("startWsPingJob() called", tag = TAG)
-
+    if (!ENABLE_PING) {
+        return
+    }
 
     wsPingJob?.cancel()
     wsPingJob = mainScope.launch(createNewDispatcher) {

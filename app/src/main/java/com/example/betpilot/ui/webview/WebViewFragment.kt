@@ -23,6 +23,7 @@ import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
 import com.example.betpilot.helpers.watchLiveData
 import com.example.betpilot.helpers.webview.*
+import com.example.betpilot.khatu.ENABLE_PING
 import com.example.betpilot.ui.home.InputViewModel
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
@@ -215,8 +216,10 @@ setOnTouchListener(this@WebViewFragment)
     }
 
     private fun UiDevice.enterText(text: String) = executeShellCommand("input text $text")
-
-
+    override fun onResume() {
+        super.onResume()
+        ENABLE_PING = false
+    }
 //    private lateinit var device: UiDevice
 
     private fun showExitConfirmationDialog() {
