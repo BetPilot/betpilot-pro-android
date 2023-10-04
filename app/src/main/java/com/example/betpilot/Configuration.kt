@@ -1,7 +1,9 @@
 package com.example.betpilot
 
+import android.util.Log
 import com.example.betpilot.helpers.helpers.ENABLE_LOGS
 import com.example.betpilot.helpers.helpers._logPlatform
+import com.example.betpilot.helpers.helpers.ld
 import com.example.betpilot.helpers.helpers.logDebug
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
@@ -80,33 +82,63 @@ const val BET_POPUP_RIGHT_DIFF_3: Double = 0.2
 
 
 const val FIREBASE_RC_KEY_ENABLED = "isEnabled"
+
 val firebaseIsEnabled: Boolean
-    get() {
-        logDebug("firebaseIsEnabled called")
-        val result = Firebase.remoteConfig.getBoolean(FIREBASE_RC_KEY_ENABLED)
-        logDebug("firebaseIsEnabled: returned: $result")
-        return result
-    }
+    get() = FIREBASE_RC_KEY_ENABLED.boolFromFirebase()
+
+//val firebaseIsEnabled: Boolean
+//    get() {
+//        logDebug("firebaseIsEnabled called")
+//        val result = Firebase.remoteConfig.getBoolean(FIREBASE_RC_KEY_ENABLED)
+//        logDebug("firebaseIsEnabled: returned: $result")
+//        return result
+//    }
 
 
 const val FIREBASE_RC_KEY_API_URL = "apiUrl"
+
 val firebaseApiUrl: String
-    get() {
-        logDebug("firebaseApiUrl called")
-        val result = Firebase.remoteConfig.getString(FIREBASE_RC_KEY_API_URL)
-        logDebug("firebaseApiUrl: returned: $result")
-        return result
-    }
+    get() = FIREBASE_RC_KEY_API_URL.fromFirebase()
+
+//val firebaseApiUrl: String
+//    get() {
+//        logDebug("firebaseApiUrl called")
+//        val result = Firebase.remoteConfig.getString(FIREBASE_RC_KEY_API_URL)
+//        logDebug("firebaseApiUrl: returned: $result")
+//        return result
+//    }
 
 const val FIREBASE_RC_KEY_WS_URL = "wsUrl"
 
 val firebaseWsUrl: String
-    get() {
-        logDebug("firebaseWsUrl called")
-        val result = Firebase.remoteConfig.getString(FIREBASE_RC_KEY_WS_URL)
-        logDebug("firebaseWsUrl: returned: $result")
-        return result
-    }
+    get() = FIREBASE_RC_KEY_WS_URL.fromFirebase()
+//    get() = getStringFromFirebase(FIREBASE_RC_KEY_WS_URL)
+
+//val firebaseWsUrl: String
+//    get() {
+//        return getStringFromFirebase(FIREBASE_RC_KEY_WS_URL)
+////        logDebug("firebaseWsUrl called")
+////        val result = Firebase.remoteConfig.getString(FIREBASE_RC_KEY_WS_URL)
+////        logDebug("firebaseWsUrl: returned: $result")
+////        return result
+//    }
+
+fun getStringFromFirebase(key: String): String {
+    ld("getStringFromFirebase() called with: key = $key")
+    val result = Firebase.remoteConfig.getString(key)
+    ld("getStringFromFirebase() returned: $result")
+    return result
+}
+
+fun getBooleanFromFirebase(key: String): Boolean {
+    ld("getStringFromFirebase() called with: key = $key")
+    val result = Firebase.remoteConfig.getBoolean(key)
+    ld("getStringFromFirebase() returned: $result")
+    return result
+}
+
+fun String.boolFromFirebase() = getBooleanFromFirebase(this)
+fun String.fromFirebase() = getStringFromFirebase(this)
 
 object Backend {
     const val k = "api.github.com"
