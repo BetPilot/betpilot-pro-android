@@ -1,5 +1,6 @@
 package com.example.betpilot.websocket
 
+import com.example.betpilot.ENABLE_PRO_MODE
 import com.example.betpilot.RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY
 import com.example.betpilot.RECEIVE_WS_FROM_OUR_PILOT_ONLY
 import com.example.betpilot.firebaseWsUrl
@@ -29,6 +30,8 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
 import java.util.concurrent.TimeUnit
+
+var ENABLE_WEB_SOCKET = true && ENABLE_PRO_MODE
 
 val okHttpClientWS
     get() = OkHttpClient.Builder().apply {
@@ -60,6 +63,10 @@ var webSocket: WebSocket? = null
 
 fun initiateWS() {
     logDebug("initiateWS() called", TAG)
+
+    if (!ENABLE_WEB_SOCKET) {
+        return
+    }
 
     if (isMySocketOpen) {
         logDebug("initiateWS: Socket already open", TAG)
