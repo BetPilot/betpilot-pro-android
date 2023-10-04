@@ -7,6 +7,8 @@ import android.webkit.WebViewClient
 import com.example.betpilot.BuildConfig
 import com.example.betpilot.helpers.*
 import com.example.betpilot.helpers.Javascript.testJS
+import com.example.betpilot.helpers.helpers.ld
+import java.io.ByteArrayInputStream
 
 
 class MyWebViewClient(
@@ -98,19 +100,19 @@ class MyWebViewClient(
 //        MLog.d(TAG, "shouldInterceptRequest(): request = $webResourceRequest")
         MLog.d(TAG, "shouldInterceptRequest(): request = ${webResourceRequest.url}")
 
-//        val blockedUrls: List<String> = listOf("RANDOM_VALUE_TO_DISABLE_THIS")
-//
-//        val finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
-//
-//        webResourceRequest.url.toString().let { url ->
-//            finalBlockingUrls.find { url.contains(it, true) }?.let {
-//                return WebResourceResponse(
-//                    "text/javascript",
-//                    "UTF-8",
-//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
-//                )
-//            }
-//        }
+        val blockedUrls: List<String> = listOf("app.js")
+
+        val finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
+
+        webResourceRequest.url.toString().let { url ->
+            finalBlockingUrls.find { url.contains(it, true) }?.let {
+                return WebResourceResponse(
+                    "text/javascript",
+                    "UTF-8",
+                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+                )
+            }
+        }
         return super.shouldInterceptRequest(webView, webResourceRequest)
     }
 }
@@ -135,4 +137,8 @@ data class Input(
     val ignorePatterns: List<String>,
     val siteUsername: String,
     val sitePassword: String,
-)
+) {
+    init {
+        ld("NEW INSTANCE: ${toString()}")
+    }
+}
