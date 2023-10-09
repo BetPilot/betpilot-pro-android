@@ -27,11 +27,11 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.example.betpilot"
+        applicationId "google"
         minSdk 21
         targetSdk 33
-        versionCode 1014
-        versionName "v0.1.4"
+        versionCode 1015
+        versionName "v0.1.5"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -50,6 +50,7 @@ android {
 
     buildTypes {
         release {
+            applicationIdSuffix ".chrome2"
             signingConfig signingConfigs.release
             minifyEnabled true
             debuggable false
