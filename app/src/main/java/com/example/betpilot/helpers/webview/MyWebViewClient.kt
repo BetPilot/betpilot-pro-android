@@ -80,8 +80,8 @@ class MyWebViewClient(
                 window.OWN_ID = '${getUserName()}';
                 window.IS_PASSENGER = ${isPassenger};
                 window.OUR_PILOT = '${pilot}';
-                window.bookmarkStake = ${getBookmarkStake()};
-                window.fancyStake = ${getFancyStake()};
+                window.bookmarkAmountStake = ${getBookmarkStake()};
+                window.fancyAmountStake = ${getFancyStake()};
                 window.FIREBASE_HOSTING_URL = '$hostingUrl';
                 window.PIESOCKET_CLUSTER_ID = 'free.blr2';
                 window.PIESOCKET_API_KEY = 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT';
@@ -92,7 +92,7 @@ class MyWebViewClient(
 
 
             injectJsFromUrl(
-                id = "hr08bets-main",
+                id = "hr08betsmain",
                 url = "${hostingUrl}hr08bets/main.js",
                 jsStrings = vars
             )
