@@ -14,7 +14,7 @@ class MyWebChromeClient(private val tracerViewModel: TracerViewModel?) : WebChro
 
     override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
         MLog.d(TAG, "WebConsole: ${consoleMessage?.message()}")
-        jslog(consoleMessage?.message())
+        jslog("[${consoleMessage?.messageLevel()}] ${consoleMessage?.message()}")
         tracerViewModel?.addConsoleLogs(consoleMessage?.message())
         return true
     }
