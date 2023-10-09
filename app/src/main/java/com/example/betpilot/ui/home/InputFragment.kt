@@ -207,6 +207,7 @@ class InputFragment : Fragment() {
             }
         }
 
+        binding.betpilotProButton.gone()
         binding.betpilotProButton.setOnClickListener {
             requireActivity().apply {
 
