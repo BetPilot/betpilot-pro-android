@@ -8,7 +8,12 @@ import com.example.betpilot.BuildConfig
 import com.example.betpilot.helpers.*
 import com.example.betpilot.helpers.Javascript.testJS
 import com.example.betpilot.helpers.helpers.ld
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
 
 
 class MyWebViewClient(
@@ -58,36 +63,85 @@ class MyWebViewClient(
 //        }
 
         view?.apply {
-            runJS(testJS)
+//            runJS(testJS)
 //            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
 
             val isPassenger = getRole() == "passenger"
-            val enableSelfPilot = false
-            val pilot = if (enableSelfPilot) getUserName() else getPilot()
+//            val enableSelfPilot = false
+//            val pilot = if (enableSelfPilot) getUserName() else getPilot()
+
+
+            val pilot = getPilot() ?: ""
+
+            val hostingUrl = "https://betpilot-79205.web.app/"
 
             val vars = """
-                
-                window.ENABLE_BET_PILOT_INJECT = true;
-                
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
                 window.OWN_ID = '${getUserName()}';
-                
                 window.IS_PASSENGER = ${isPassenger};
                 window.OUR_PILOT = '${pilot}';
-                
                 window.bookmarkStake = ${getBookmarkStake()};
                 window.fancyStake = ${getFancyStake()};
+                window.FIREBASE_HOSTING_URL = '$hostingUrl';
+                window.PIESOCKET_CLUSTER_ID = 'free.blr2';
+                window.PIESOCKET_API_KEY = 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT';
+                window.INTERCEPT_ALL_XHR = false;
+                window.INTERCEPT_BETS_XHR = true;
+                window.CLEAR_NOTIFICATION_TIME = 10000;
             """.trimIndent()
 
-            val url1 = if (devMode)
-                "https://betpilot-79205.web.app/uatbetpilot.js"
-            else
-                "https://betpilot-79205.web.app/betpilot.js"
+
             injectJsFromUrl(
-                id = "betpilot",
-                url = url1,
+                id = "hr08bets-main",
+                url = "${hostingUrl}hr08bets/main.js",
                 jsStrings = vars
             )
+
+
+
+
+
+
+
+
+//            var url1 = if (devMode)
+//                "https://betpilot-79205.web.app/uatbetpilot.js"
+//            else
+//                "https://betpilot-79205.web.app/betpilot.js"
+//
+//            url1 = "https://betpilot-79205.web.app/obsolete/book-script.js"
+//
+//            MainScope().launch {
+//                delay(5000)
+////                injectJsFromUrl(
+////                    id = "betpilot",
+////                    url = url1,
+////                    jsStrings = vars
+////                )
+//
+////                loadUrl(
+////                    """
+////        javascript:(function humaraFunc() {
+////
+////                console.log('Injecting HumaraFunc');
+////                while (true) {
+////                    if (document.head != undefined) {
+////                        let script = document.createElement('script');
+////                        script.src = 'https://betpilot-79205.web.app/obsolete/book-script.js';
+////                        document.head.appendChild(script);
+////                        break;
+////                    }
+////                }
+////        })();
+////        """.trimIndent()
+////                )
+//
+//
+//
+//
+//
+//            }
+
         }
 
 
@@ -107,6 +161,21 @@ class MyWebViewClient(
 
         webResourceRequest.url.toString().let { url ->
             finalBlockingUrls.find { url.contains(it, true) }?.let {
+
+                ld("Replacing $url")
+
+//                return WebResourceResponse(
+//                    "text/javascript",
+//                    "UTF-8",
+//                    URL("https://betpilot-79205.web.app/hr08bets/inject.js").openStream().buffered()
+//                )
+//
+////                return WebResourceResponse(
+////                    "text/javascript",
+////                    "UTF-8",
+////                    webView?.context?.assets?.open("test.js")
+////                )
+
                 return WebResourceResponse(
                     "text/javascript",
                     "UTF-8",

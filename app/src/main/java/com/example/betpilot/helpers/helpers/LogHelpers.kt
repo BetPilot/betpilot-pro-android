@@ -16,10 +16,15 @@ var ENABLE_LOGS = false
 //        return field
 //    }
 
-fun Any.log(msg: String) = _log(msg, this::class.java.simpleName.toString())
+fun Any.log(msg: String) = _log(msg, tag)
 fun Any.logw(s: String) = logWarning(s, this::class.java.simpleName.toString())
 fun Any.loge(s: String) = logError(s, this::class.java.simpleName.toString())
+
+fun lst() = logst()
 fun logst() = logStackTrace()
+
+val Any.tag: String
+    get() = this::class.java.simpleName
 
 fun logStackTrace() {
     if (ENABLE_LOGS) {
