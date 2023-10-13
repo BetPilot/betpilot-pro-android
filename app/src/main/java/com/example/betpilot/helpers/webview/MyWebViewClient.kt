@@ -75,7 +75,7 @@ class MyWebViewClient(
 
             var hostingUrl = "https://betpilot-79205.web.app/"
 
-            if (BuildConfig.DEBUG) hostingUrl = "${hostingUrl}dev/"
+            if (BuildConfig.DEBUG) hostingUrl = "${hostingUrl}adev/"
 
             val vars = """
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
