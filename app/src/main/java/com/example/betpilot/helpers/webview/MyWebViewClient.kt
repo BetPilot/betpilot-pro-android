@@ -1,18 +1,24 @@
 package com.example.betpilot.helpers.webview
 
+import android.graphics.Bitmap
+import android.util.Log
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.example.betpilot.BuildConfig
-import com.example.betpilot.helpers.*
-import com.example.betpilot.helpers.Javascript.testJS
+import com.example.betpilot.helpers.TracerViewModel
+import com.example.betpilot.helpers.getBookmarkStake
+import com.example.betpilot.helpers.getFancyStake
+import com.example.betpilot.helpers.getPilot
+import com.example.betpilot.helpers.getRole
+import com.example.betpilot.helpers.getUserName
 import com.example.betpilot.helpers.helpers.ld
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.helpers.injectJsFromUrl
+import com.example.betpilot.hostingUrl
 import java.io.ByteArrayInputStream
-import java.net.HttpURLConnection
 import java.net.URL
 
 
@@ -21,21 +27,62 @@ class MyWebViewClient(
     private val webViewViewModel: TracerViewModel?,
 ) : WebViewClient() {
 
+
+    private var finalBlockingUrls: List<String> = emptyList()
+    private var finalReplacingUrls: List<String> = emptyList()
     init {
-        MLog.d(TAG, "input received: $input")
+        log("input received: $input")
     }
 
-    companion object {
-        private const val TAG = "MyWebViewClient"
+    private fun prepareBlockingList(url:String) {
+
+        val blockedUrls: MutableList<String> = mutableListOf()
+        val replacingUrls: MutableList<String> = mutableListOf()
+        if (url.contains("hr08bet")
+            or url.contains("allpaanel")
+        ) {
+            blockedUrls.add("app.js")
+        } else if (url.contains("lotus365.co")
+        ) {
+            replacingUrls.add("main.237ac7")
+//            main.237ac7cf.chunk.js?__WB_REVISION__=307200b64d1f969c35af
+        }
+
+        log("BEFORE")
+        log("finalBlockingUrls: Length: ${finalBlockingUrls.size}")
+        log("finalBlockingUrls:${finalBlockingUrls.joinToString()}")
+        finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
+        log("AFTER")
+        log("finalBlockingUrls: Length: ${finalBlockingUrls.size}")
+        log("finalBlockingUrls:${finalBlockingUrls.joinToString()}")
+
+
+        log("BEFORE")
+        log("finalReplacingUrls: Length: ${finalReplacingUrls.size}")
+        log("finalReplacingUrls:${finalReplacingUrls.joinToString()}")
+        finalReplacingUrls = replacingUrls
+        log("AFTER")
+        log("finalReplacingUrls: Length: ${finalReplacingUrls.size}")
+        log("finalReplacingUrls:${finalReplacingUrls.joinToString()}")
     }
 
     override fun onLoadResource(view: WebView?, url: String?) {
-        MLog.d(TAG, "onLoadResource() called with: view = $view, url = $url")
+        log("onLoadResource() called with: url = $url")
         super.onLoadResource(view, url)
     }
 
+    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+        log("onPageStarted() called with: url = $url, favicon = $favicon")
+        traceCatching {
+            prepareBlockingList(url!!)
+        }
+        super.onPageStarted(view, url, favicon)
+    }
+
+
+
     override fun onPageFinished(view: WebView?, url: String?) {
-        MLog.d(TAG, "onPageFinished: called")
+        log("onPageFinished: called")
 //        webViewViewModel?.addLogs("Loaded URL: $url")
 //        view?.apply {
 //            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
@@ -73,10 +120,6 @@ class MyWebViewClient(
 
             val pilot = getPilot() ?: ""
 
-            var hostingUrl = "https://betpilot-79205.web.app/"
-
-            if (BuildConfig.DEBUG) hostingUrl = "${hostingUrl}adev/"
-
             val vars = """
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
                 window.OWN_ID = '${getUserName()}';
@@ -93,11 +136,24 @@ class MyWebViewClient(
             """.trimIndent()
 
 
-            injectJsFromUrl(
-                id = "hr08betsmain",
-                url = "${hostingUrl}hr08bets/main.js",
-                jsStrings = vars
-            )
+            if (url.toString().contains("hr08bet") or
+                url.toString().contains("allpaanel")
+            ) {
+                injectJsFromUrl(
+                    id = "hr08betsmain",
+                    url = "${hostingUrl}hr08bets/main.js",
+                    jsStrings = vars
+                )
+            } else if (url.toString().contains("lotus365.co")
+            ) {
+                injectJsFromUrl(
+                    id = "lotus365main",
+                    url = "${hostingUrl}lotus365/main.js",
+                    jsStrings = vars
+                )
+            }
+
+
 
 
 
@@ -149,22 +205,34 @@ class MyWebViewClient(
 
     }
 
+    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+        log("shouldOverrideUrlLoading() called with: request = $request")
+        return super.shouldOverrideUrlLoading(view, request)
+    }
+
+//    @Deprecated("Deprecated in Java")
+//    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+//        log("shouldOverrideUrlLoadingD() called with: url = $url")
+//        return super.shouldOverrideUrlLoading(view, url)
+//    }
+
+//    @Deprecated("Deprecated in Java")
+//    override fun shouldInterceptRequest(view: WebView?, url: String?): WebResourceResponse? {
+//        log("shouldInterceptRequestD() called with: url = $url")
+//        return super.shouldInterceptRequest(view, url)
+//    }
+
     override fun shouldInterceptRequest(
         webView: WebView?,
         webResourceRequest: WebResourceRequest,
     ): WebResourceResponse? {
-//        MLog.d(TAG, "shouldInterceptRequest(): request = $webResourceRequest")
-        MLog.d(TAG, "shouldInterceptRequest(): request = ${webResourceRequest.url}")
-
-//        val blockedUrls: List<String> = emptyList()
-        val blockedUrls: List<String> = listOf("app.js")
-
-        val finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
+//        log("shouldInterceptRequest(): request = $webResourceRequest")
+        log("shouldInterceptRequest: url = ${webResourceRequest.url}")
 
         webResourceRequest.url.toString().let { url ->
             finalBlockingUrls.find { url.contains(it, true) }?.let {
 
-                ld("Replacing $url")
+                ld("shouldInterceptRequest: Blocking $url")
 
 //                return WebResourceResponse(
 //                    "text/javascript",
@@ -185,6 +253,27 @@ class MyWebViewClient(
                 )
             }
         }
+
+        webResourceRequest.url.toString().let { url ->
+            finalReplacingUrls.find { url.contains(it, true) }?.let {
+
+                ld("shouldInterceptRequest: Replacing $url")
+
+                return WebResourceResponse(
+                    "text/javascript",
+                    "UTF-8",
+                    URL("${hostingUrl}lotus365/preload/core.js").openStream().buffered()
+                )
+//
+//                return WebResourceResponse(
+//                    "text/javascript",
+//                    "UTF-8",
+//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+//                )
+            }
+        }
+
+        log("shouldInterceptRequest: super: ${webResourceRequest.url}")
         return super.shouldInterceptRequest(webView, webResourceRequest)
     }
 }

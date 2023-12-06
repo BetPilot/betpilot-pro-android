@@ -4,20 +4,27 @@ import AllPaanel
 import android.app.Instrumentation
 import android.content.DialogInterface
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.activity.addCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.test.uiautomator.UiDevice
+import androidx.webkit.ServiceWorkerClientCompat
+import androidx.webkit.ServiceWorkerControllerCompat
+import androidx.webkit.WebViewFeature
 import com.example.betpilot.BuildConfig
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.helpers.MLog
+import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
@@ -27,6 +34,7 @@ import com.example.betpilot.khatu.ENABLE_PING
 import com.example.betpilot.ui.home.InputViewModel
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
+import java.io.ByteArrayInputStream
 
 
 class WebViewFragment : Fragment(), View.OnTouchListener {
@@ -59,11 +67,49 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
+        listOf(
+            WebViewFeature.SERVICE_WORKER_BASIC_USAGE,
+            WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST,
+            WebViewFeature.SERVICE_WORKER_CACHE_MODE,
+            WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS,
+            WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
+        ).forEach {
+            log("${it}: ${WebViewFeature.isFeatureSupported(it)}")
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)) {
+            log(
+                "onCreateView() called with: inflater = $inflater, container = $container, savedInstanceState = $savedInstanceState"
+            )
+            ServiceWorkerControllerCompat.getInstance().apply {
+                setServiceWorkerClient(
+                    object : ServiceWorkerClientCompat() {
+                        override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
+//                        log( "shouldInterceptRequestSWCC() called with: request = $request")
+                            log("shouldInterceptRequestSWCC: url = ${request.url}")
+                            if(request.url.toString().contains("service-worker.js")){
+                                return WebResourceResponse(
+                                    "text/javascript",
+                                    "UTF-8",
+                                    ByteArrayInputStream("console.log('Blocking ${request.url}');".toByteArray())
+                                )
+                            }
+
+                            return null
+                        }
+                    })
+//                serviceWorkerWebSettings.apply {
+//                    allowContentAccess = true
+//                    allowFileAccess = true
+//                    blockNetworkLoads = true
+//                }
+            }
+        }
+
         return binding.root
     }
 
     override fun onDestroyView() {
-        MLog.d(TAG, "onDestroyView() called")
+        log("onDestroyView() called")
         super.onDestroyView()
         binding.apply {
             webView.destroy()
@@ -79,8 +125,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        MLog.d(
-            TAG,
+        log(
             "onViewCreated() called with: view = $view, savedInstanceState = $savedInstanceState"
         )
         binding.apply {
@@ -94,7 +139,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 myWebViewClient(input)
                 myJSInterface()
 
-setOnTouchListener(this@WebViewFragment)
+                setOnTouchListener(this@WebViewFragment)
 
 //                refresh.setOnClickListener { runJS(Javascript.refreshPage) }
 //                enterCreds.setOnClickListener{ runJS(AllPaanel.enterCreds("Klraj543", "Raj909090"))}
@@ -105,6 +150,9 @@ setOnTouchListener(this@WebViewFragment)
 
 
                 loadUrl(input.url)
+
+//                Service Worker URL to test ServiceWorker Intercept
+//                loadUrl("https://developers.google.com/web/fundamentals/primers/service-workers/")
             }
 
 //            watchLiveData(userViewModel.currentLoggedInUser) {

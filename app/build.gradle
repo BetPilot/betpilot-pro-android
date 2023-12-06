@@ -24,12 +24,12 @@ final BUILD_TIME = new Date().time
 
 android {
     namespace 'com.example.betpilot'
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "com.example.betpilot"
         minSdk 21
-        targetSdk 33
+        targetSdk 34
         versionCode 1015
         versionName "v0.1.5"
 
@@ -120,6 +120,7 @@ dependencies {
 
     //Hilt
     implementation "com.google.dagger:hilt-android:2.44"
+    implementation 'androidx.webkit:webkit:1.9.0'
     kapt "com.google.dagger:hilt-compiler:2.44"
 
     //Ktor

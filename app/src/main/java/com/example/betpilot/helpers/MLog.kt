@@ -6,6 +6,7 @@ import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.loge
 import com.example.betpilot.helpers.helpers.logst
 
+@Deprecated("Use log() or logDebug()")
 object MLog {
     private const val TAG = "MLog"
 

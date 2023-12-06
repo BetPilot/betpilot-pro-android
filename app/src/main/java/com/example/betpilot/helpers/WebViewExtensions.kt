@@ -6,13 +6,11 @@ import com.example.betpilot.JS_LOG_TAG
 import com.example.betpilot.helpers.Javascript.scriptFooter
 import com.example.betpilot.helpers.Javascript.scriptHeader
 import com.example.betpilot.helpers.Javascript.standardJSFunctions
+import com.example.betpilot.helpers.helpers.log
 import java.io.InputStream
 
-const val TAG = "WebViewExtensions"
-
 fun WebView.injectJsFromAsset(file: String, prependStatements: String = "") {
-    MLog.d(
-        TAG,
+    log(
         "injectJsFromAsset() called with: file = $file, prependStatements = $prependStatements"
     )
     try {
@@ -40,7 +38,7 @@ fun WebView.injectJsFromAsset(file: String, prependStatements: String = "") {
 
 
 fun WebView.injectJsFromString(jsString: String) {
-    MLog.d(TAG, "injectJsFromString() called with: jsString = $jsString")
+    log("injectJsFromString() called with: jsString = $jsString")
     loadUrl(
         """
         javascript:var "$jsString";
@@ -49,7 +47,7 @@ fun WebView.injectJsFromString(jsString: String) {
 }
 
 fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
-    MLog.d(TAG, "injectJsFromUrl() called with: id = $id, url = $url, jsStrings = $jsStrings")
+    log("injectJsFromUrl() called with: id = $id, url = $url, jsStrings = $jsStrings")
     loadUrl(
         """
         javascript:(function h$id() {
