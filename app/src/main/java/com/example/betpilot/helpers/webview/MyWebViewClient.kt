@@ -44,8 +44,9 @@ class MyWebViewClient(
             blockedUrls.add("app.js")
         } else if (url.contains("lotus365.co")
         ) {
-            replacingUrls.add("main.237ac7")
+            replacingUrls.add("main.f2a57454")
 //            main.237ac7cf.chunk.js?__WB_REVISION__=307200b64d1f969c35af
+            //main.f2a57454.chunk.js
         }
 
         log("BEFORE")
@@ -262,7 +263,7 @@ class MyWebViewClient(
                 return WebResourceResponse(
                     "text/javascript",
                     "UTF-8",
-                    URL("${hostingUrl}lotus365/preload/core.js").openStream().buffered()
+                    URL("${hostingUrl}lotus365/preload/core-f2a57454.js").openStream().buffered()
                 )
 //
 //                return WebResourceResponse(
