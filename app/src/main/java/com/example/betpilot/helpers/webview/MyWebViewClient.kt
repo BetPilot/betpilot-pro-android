@@ -229,11 +229,11 @@ class MyWebViewClient(
     ): WebResourceResponse? {
 //        log("shouldInterceptRequest(): request = $webResourceRequest")
         log("shouldInterceptRequest: url = ${webResourceRequest.url}")
+        traceCatching {
+            webResourceRequest.url.toString().let { url ->
+                finalBlockingUrls.find { url.contains(it, true) }?.let {
 
-        webResourceRequest.url.toString().let { url ->
-            finalBlockingUrls.find { url.contains(it, true) }?.let {
-
-                ld("shouldInterceptRequest: Blocking $url")
+                    ld("shouldInterceptRequest: Blocking $url")
 
 //                return WebResourceResponse(
 //                    "text/javascript",
@@ -247,31 +247,34 @@ class MyWebViewClient(
 ////                    webView?.context?.assets?.open("test.js")
 ////                )
 
-                return WebResourceResponse(
-                    "text/javascript",
-                    "UTF-8",
-                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
-                )
+                    return WebResourceResponse(
+                        "text/javascript",
+                        "UTF-8",
+                        ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+                    )
+                }
             }
-        }
 
-        webResourceRequest.url.toString().let { url ->
-            finalReplacingUrls.find { url.contains(it, true) }?.let {
+            webResourceRequest.url.toString().let { url ->
+                finalReplacingUrls.find { url.contains(it, true) }?.let {
 
-                ld("shouldInterceptRequest: Replacing $url")
+                    ld("shouldInterceptRequest: Replacing $url")
 
-                return WebResourceResponse(
-                    "text/javascript",
-                    "UTF-8",
-                    URL("${hostingUrl}lotus365/preload/core-f2a57454.js").openStream().buffered()
-                )
+                    return WebResourceResponse(
+                        "text/javascript",
+                        "UTF-8",
+                        URL("${hostingUrl}lotus365/preload/core-f2a57454.js").openStream()
+                            .buffered()
+                    )
 //
 //                return WebResourceResponse(
 //                    "text/javascript",
 //                    "UTF-8",
 //                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
 //                )
+                }
             }
+
         }
 
         log("shouldInterceptRequest: super: ${webResourceRequest.url}")
