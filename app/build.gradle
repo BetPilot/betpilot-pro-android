@@ -120,8 +120,6 @@ android {
 
         create("prod"){
             dimension = "server"
-            applicationIdSuffix = ".prod"
-            versionNameSuffix = "-prod"
         }
     }
 
