@@ -68,15 +68,60 @@ android {
             outputFileName = "BetPilot-${variant.versionName}-${getGitHash()}-${variant.buildType.name}.apk"
         }
         switch (variant.getName()) {
-            case "debug":
+            case "devDebug":
+                variant.resValue "string", "app_name", "DEV Debug Dollar Clicker"
+                break
+            case "devRelease":
+                variant.resValue "string", "app_name", "DEV Dollar Clicker"
+                break
+            case "uatDebug":
+                variant.resValue "string", "app_name", "UAT Debug Dollar Clicker"
+                break
+            case "uatRelease":
+                variant.resValue "string", "app_name", "UAT Dollar Clicker"
+                break
+            case "stageDebug":
+                variant.resValue "string", "app_name", "STAGE Debug Dollar Clicker"
+                break
+            case "stageRelease":
+                variant.resValue "string", "app_name", "STAGE Dollar Clicker"
+                break
+            case "prodDebug":
                 variant.resValue "string", "app_name", "Debug Dollar Clicker"
                 break
-            case "release":
+            case "prodRelease":
                 variant.resValue "string", "app_name", "Dollar Clicker"
                 break
             default:
                 throw new GradleException("The values are unknown for variant: ${variant.getName()}")
                 break
+        }
+    }
+
+    flavorDimensions += "server"
+    productFlavors{
+        create("dev"){
+            dimension = "server"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
+
+        create("uat"){
+            dimension = "server"
+            applicationIdSuffix = ".uat"
+            versionNameSuffix = "-uat"
+        }
+
+        create("stage"){
+            dimension = "server"
+            applicationIdSuffix = ".stage"
+            versionNameSuffix = "-stage"
+        }
+
+        create("prod"){
+            dimension = "server"
+            applicationIdSuffix = ".prod"
+            versionNameSuffix = "-prod"
         }
     }
 
