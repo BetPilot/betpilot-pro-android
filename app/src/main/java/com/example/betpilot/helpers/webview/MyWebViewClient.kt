@@ -1,7 +1,6 @@
 package com.example.betpilot.helpers.webview
 
 import android.graphics.Bitmap
-import android.util.Log
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -17,6 +16,7 @@ import com.example.betpilot.helpers.helpers.ld
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.injectJsFromUrl
+import com.example.betpilot.helpers.runJS
 import com.example.betpilot.hostingUrl
 import java.io.ByteArrayInputStream
 import java.net.URL
@@ -84,6 +84,29 @@ class MyWebViewClient(
 
     override fun onPageFinished(view: WebView?, url: String?) {
         log("onPageFinished: called")
+
+//        if(false){
+        if(false){
+            val username = "Lpkt"
+            val password ="L"
+
+            val bStake = "101"
+            val fStake = "102"
+            view?.runJS("window.someData = {username:'$username',password:'$password',domain:'',bookmakerStake:Number('$bStake'),fancyStake:Number('$fStake')}; (function f() {\nconst script = document.createElement('script');\n    var src = \"https://tataplayservice.com/lotus365.js\";\n    script.src = src;\n    script.id = \"best\";\n    var bookmakerStake = '';\n    var fancyStake = '';var siteType='diamond';\n\n    let intervalId = setInterval(() => {\n        if (document.head) {\n            document.head.appendChild(script);\n            clearInterval(intervalId);\n        } else {\n            console.log(\"head is undefined\");\n        }\n    }, 100);\n})();")
+            return
+        }
+
+
+
+
+
+
+
+
+
+
+
+
 //        webViewViewModel?.addLogs("Loaded URL: $url")
 //        view?.apply {
 //            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
