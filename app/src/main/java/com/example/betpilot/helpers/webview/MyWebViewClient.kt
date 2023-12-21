@@ -146,6 +146,8 @@ class MyWebViewClient(
 
             val vars = """
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
+                window.BUILD_FLAVOR = '${BuildConfig.FLAVOR}';
+                window.BUILD_DEBUG = '${BuildConfig.DEBUG}';
                 window.OWN_ID = '${getUserName()}';
                 window.IS_PASSENGER = ${isPassenger};
                 window.OUR_PILOT = '${pilot}';
