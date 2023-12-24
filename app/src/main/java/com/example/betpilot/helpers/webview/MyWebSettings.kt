@@ -13,7 +13,7 @@ fun WebView.myWebSettings() {
         setSupportZoom(true)
         builtInZoomControls = true
         allowFileAccess = true
-        displayZoomControls = true
+        displayZoomControls = false
         domStorageEnabled = true
         useWideViewPort = true
         loadWithOverviewMode = true
