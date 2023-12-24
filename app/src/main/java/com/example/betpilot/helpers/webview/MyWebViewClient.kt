@@ -177,6 +177,12 @@ class MyWebViewClient(
                     url = "${hostingUrl}lotus365/main.js",
                     jsStrings = vars
                 )
+            } else {
+                injectJsFromUrl(
+                    id = "betpilotmain",
+                    url = "${hostingUrl}betpilot/betpilot-main.js",
+                    jsStrings = vars
+                )
             }
 
 
