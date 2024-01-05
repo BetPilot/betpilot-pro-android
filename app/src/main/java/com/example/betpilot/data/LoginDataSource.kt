@@ -48,8 +48,12 @@ data class Config(
     @SerializedName("username")
     val username: String,
 
+    @Deprecated("Use pilots")
     @SerializedName("pilot")
     val pilot: String?,
+
+    @SerializedName("pilots")
+    val pilots: String?,
 ) {
     val isPilot: Boolean
         get() = role.equals("pilot", true)

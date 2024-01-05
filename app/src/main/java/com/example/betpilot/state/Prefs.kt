@@ -10,6 +10,8 @@ const val PREF_APP_ROLE = "PREF_APP_ROLE"
 
 const val PREF_APP_OUR_PILOT = "PREF_APP_OUR_PILOT"
 
+const val PREF_APP_OUR_PILOTS = "PREF_APP_OUR_PILOTS"
+
 
 
 

@@ -44,6 +44,7 @@ import com.example.betpilot.ui.login.RoomViewModel
 import com.example.pro.ProActivity
 import com.example.pro.khatu.persist
 import com.example.betpilot.state.PREF_APP_OUR_PILOT
+import com.example.betpilot.state.PREF_APP_OUR_PILOTS
 import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_FANCY_AMOUNT
@@ -317,6 +318,12 @@ class InputFragment : Fragment() {
                 } else {
                     savePilot(pilot)
                     pilot.persist(PREF_APP_OUR_PILOT)
+                }
+
+                if (pilots == null) {
+                    PREF_APP_OUR_PILOTS.clearPref()
+                } else {
+                    pilots.persist(PREF_APP_OUR_PILOTS)
                 }
 
 

@@ -18,6 +18,8 @@ import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.injectJsFromUrl
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.hostingUrl
+import com.example.betpilot.state.PREF_APP_OUR_PILOTS
+import com.example.pro.khatu.value
 import java.io.ByteArrayInputStream
 import java.net.URL
 
@@ -151,6 +153,7 @@ class MyWebViewClient(
                 window.OWN_ID = '${getUserName()}';
                 window.IS_PASSENGER = ${isPassenger};
                 window.OUR_PILOT = '${pilot}';
+                window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()?.split(',')}';
                 window.bookmarkAmountStake = ${getBookmarkStake()};
                 window.fancyAmountStake = ${getFancyStake()};
                 window.FIREBASE_HOSTING_URL = '$hostingUrl';
