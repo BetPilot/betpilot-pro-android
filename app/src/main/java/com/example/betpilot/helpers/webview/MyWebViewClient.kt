@@ -14,11 +14,13 @@ import com.example.betpilot.helpers.getRole
 import com.example.betpilot.helpers.getUserName
 import com.example.betpilot.helpers.helpers.ld
 import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.loge
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.injectJsFromUrl
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.hostingUrl
 import com.example.betpilot.state.PREF_APP_OUR_PILOTS
+import com.example.betpilot.state.PREF_APP_URL
 import com.example.pro.khatu.value
 import java.io.ByteArrayInputStream
 import java.net.URL
@@ -86,6 +88,10 @@ class MyWebViewClient(
 
     override fun onPageFinished(view: WebView?, url: String?) {
         log("onPageFinished: called")
+        if (url?.contains(PREF_APP_URL.value()!!) != true) {
+            loge("ABORT! Not the website to inject")
+            return
+        }
 
 //        if(false){
         if(false){
@@ -279,7 +285,7 @@ class MyWebViewClient(
 ////                    "text/javascript",
 ////                    "UTF-8",
 ////                    webView?.context?.assets?.open("test.js")
-////                )
+////                )-
 
                     return WebResourceResponse(
                         "text/javascript",
