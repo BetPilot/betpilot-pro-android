@@ -153,7 +153,7 @@ class MyWebViewClient(
                 window.OWN_ID = '${getUserName()}';
                 window.IS_PASSENGER = ${isPassenger};
                 window.OUR_PILOT = '${pilot}';
-                window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()?.split(',')}';
+                window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()}';
                 window.bookmarkAmountStake = ${getBookmarkStake()};
                 window.fancyAmountStake = ${getFancyStake()};
                 window.FIREBASE_HOSTING_URL = '$hostingUrl';
