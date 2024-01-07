@@ -156,6 +156,9 @@ class MyWebViewClient(
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
                 window.BUILD_FLAVOR = '${BuildConfig.FLAVOR}';
                 window.BUILD_DEBUG = '${BuildConfig.DEBUG}';
+                window.BUILD_VERSION_NAME = '${BuildConfig.VERSION_NAME}';
+                window.BUILD_VERSION_CODE = '${BuildConfig.VERSION_CODE}';
+                window.BUILD_HASH = '${BuildConfig.GIT_HASH}';
                 window.OWN_ID = '${getUserName()}';
                 window.IS_PASSENGER = ${isPassenger};
                 window.OUR_PILOT = '${pilot}';
