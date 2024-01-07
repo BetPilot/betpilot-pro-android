@@ -33,6 +33,7 @@ import com.example.betpilot.helpers.watchLiveData
 import com.example.betpilot.helpers.webview.*
 import com.example.betpilot.khatu.ENABLE_PING
 import com.example.betpilot.state.PREF_APP_OUR_PILOT
+import com.example.betpilot.state.PREF_APP_URL
 import com.example.betpilot.ui.home.InputViewModel
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
@@ -150,7 +151,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 //                enterCreds.setOnClickListener{ runJS(AllPaanel.ENTER_BET)}
 //                enterCreds.setOnClickListener{ runJS(AllPaanel.CLICK_PLACE_BET)}
 
-                prefsManager.save(PREF_APP_OUR_PILOT, input.url)
+                prefsManager.save(PREF_APP_URL, input.url)
                 loadUrl(input.url)
 
 //                Service Worker URL to test ServiceWorker Intercept
