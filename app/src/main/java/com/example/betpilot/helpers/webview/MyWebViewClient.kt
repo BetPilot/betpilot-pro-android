@@ -34,8 +34,10 @@ class MyWebViewClient(
 
     private var finalBlockingUrls: List<String> = emptyList()
     private var finalReplacingUrls: List<String> = emptyList()
+    private lateinit var websiteUrl: String
     init {
         log("input received: $input")
+        websiteUrl = PREF_APP_URL.value()!!
     }
 
     private fun prepareBlockingList(url:String) {
@@ -87,8 +89,9 @@ class MyWebViewClient(
 
 
     override fun onPageFinished(view: WebView?, url: String?) {
-        log("onPageFinished: called")
-        if (url?.contains(PREF_APP_URL.value()!!) != true) {
+        log("onPageFinished: called with: url = $url,")
+        log("onPageFinished: websiteUrl = $websiteUrl,")
+        if (url?.contains(websiteUrl) != true) {
             loge("ABORT! Not the website to inject")
             return
         }

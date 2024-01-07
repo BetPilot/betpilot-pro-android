@@ -47,10 +47,12 @@ import com.example.betpilot.state.PREF_APP_OUR_PILOT
 import com.example.betpilot.state.PREF_APP_OUR_PILOTS
 import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_TOKEN
+import com.example.betpilot.state.PREF_APP_URL
 import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
 import com.example.betpilot.state.PREF_WEBSITE
 import com.example.pro.khatu.clearPref
+import com.example.pro.khatu.save
 import com.example.pro.khatu.value
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -132,6 +134,7 @@ class InputFragment : Fragment() {
                     val isAdmin = roomViewModel.roomResult.value?.success?.isAdmin == true
 
                     vm.setUrl("${etUrlsLayout.prefixText}${etUrls.input()}")
+                    etUrls.input().persist(key = PREF_APP_URL)
                     vm.setBookmarkStake(etBookmarkStake.input())
                     vm.setFancyStake(etFancyStake.input())
                     vm.setIsAdmin(isAdmin)
