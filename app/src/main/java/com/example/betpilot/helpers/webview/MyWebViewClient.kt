@@ -89,8 +89,8 @@ class MyWebViewClient(
 
 
     override fun onPageFinished(view: WebView?, url: String?) {
-        log("onPageFinished: called with: url = $url,")
-        log("onPageFinished: websiteUrl = $websiteUrl,")
+        log("onPageFinished: called with: url = $url")
+        log("onPageFinished: websiteUrl = $websiteUrl")
         if (url?.contains(websiteUrl) != true) {
             loge("ABORT! Not the website to inject")
             return
