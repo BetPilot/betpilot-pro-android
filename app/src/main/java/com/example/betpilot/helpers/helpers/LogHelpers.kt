@@ -16,7 +16,16 @@ var ENABLE_LOGS = false
 //        return field
 //    }
 
-fun Any.log(msg: String) = _log(msg, tag)
+fun Any.log(s: String, logIf: Boolean = true) {
+    if(logIf){
+        logIt(s, this::class.java.simpleName.toString())
+    }
+}
+
+fun logIt(s : String, tag : String = DEFAULT_LOG_TAG) {
+    if (ENABLE_LOGS) Log.i(DEFAULT_LOG_TAG, "[$tag] $s")
+}
+
 fun Any.logw(s: String) = logWarning(s, this::class.java.simpleName.toString())
 fun Any.loge(s: String) = logError(s, this::class.java.simpleName.toString())
 

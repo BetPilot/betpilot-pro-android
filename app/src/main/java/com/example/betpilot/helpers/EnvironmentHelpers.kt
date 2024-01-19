@@ -4,4 +4,4 @@ import com.example.betpilot.BuildConfig
 
 val isDebugMode = BuildConfig.DEBUG
 
-val isDevMode = isDebugMode
+val isDevMode = BuildConfig.FLAVOR.contains("dev")

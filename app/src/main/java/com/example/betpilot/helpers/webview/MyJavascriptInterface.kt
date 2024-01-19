@@ -4,6 +4,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.TracerViewModel
+import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.webview.WebView.JAVASCRIPT_INTERFACE_NAME
 
 class MyJavascriptInterface(private val tracerViewModel: TracerViewModel?) {
@@ -12,9 +13,8 @@ class MyJavascriptInterface(private val tracerViewModel: TracerViewModel?) {
     }
 
     @JavascriptInterface
-    fun clickEvent(item: String) {
-        MLog.d(TAG, "clickPerfomed() called")
-        tracerViewModel?.addLogs("$item clicked")
+    fun logThis(item: String?) {
+        log(item.toString())
     }
 
 }

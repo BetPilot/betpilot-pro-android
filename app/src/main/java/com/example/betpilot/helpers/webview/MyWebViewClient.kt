@@ -25,7 +25,7 @@ import com.example.pro.khatu.value
 import java.io.ByteArrayInputStream
 import java.net.URL
 
-
+const val ENABLE_WV_CLIENT_LOGS = false
 class MyWebViewClient(
     private val input: Input,
     private val webViewViewModel: TracerViewModel?,
@@ -74,7 +74,7 @@ class MyWebViewClient(
     }
 
     override fun onLoadResource(view: WebView?, url: String?) {
-        log("onLoadResource() called with: url = $url")
+        log("onLoadResource() called with: url = $url", ENABLE_WV_CLIENT_LOGS)
         super.onLoadResource(view, url)
     }
 
@@ -253,7 +253,7 @@ class MyWebViewClient(
     }
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-        log("shouldOverrideUrlLoading() called with: request = $request")
+        log("shouldOverrideUrlLoading() called with: request = $request", ENABLE_WV_CLIENT_LOGS)
         return super.shouldOverrideUrlLoading(view, request)
     }
 
@@ -274,7 +274,7 @@ class MyWebViewClient(
         webResourceRequest: WebResourceRequest,
     ): WebResourceResponse? {
 //        log("shouldInterceptRequest(): request = $webResourceRequest")
-        log("shouldInterceptRequest: url = ${webResourceRequest.url}")
+        log("shouldInterceptRequest: url = ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
         traceCatching {
             webResourceRequest.url.toString().let { url ->
                 finalBlockingUrls.find { url.contains(it, true) }?.let {
@@ -324,7 +324,7 @@ class MyWebViewClient(
 
         }
 
-        log("shouldInterceptRequest: super: ${webResourceRequest.url}")
+        log("shouldInterceptRequest: super: ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
         return super.shouldInterceptRequest(webView, webResourceRequest)
     }
 }

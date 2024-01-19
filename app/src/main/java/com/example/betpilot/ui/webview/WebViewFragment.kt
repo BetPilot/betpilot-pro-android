@@ -24,6 +24,7 @@ import com.example.betpilot.BuildConfig
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.isDevMode
 import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
@@ -135,7 +136,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 val input = createInput(inputViewModel, userViewModel, roomViewModel)
                 myWebSettings()
                 registerForContextMenu(webView)
-                WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+                WebView.setWebContentsDebuggingEnabled(isDevMode)
                 myWebChromeClient()
 
                 myWebViewClient(input)
