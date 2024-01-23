@@ -20,11 +20,10 @@ import androidx.test.uiautomator.UiDevice
 import androidx.webkit.ServiceWorkerClientCompat
 import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewFeature
-import com.example.betpilot.BuildConfig
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.helpers.log
-import com.example.betpilot.helpers.isDevMode
+import com.example.betpilot.helpers.isChromeDebugEnabled
 import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
@@ -89,7 +88,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                         override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
 //                        log( "shouldInterceptRequestSWCC() called with: request = $request")
                             log("shouldInterceptRequestSWCC: url = ${request.url}")
-                            if(request.url.toString().contains("service-worker.js")){
+                            if (request.url.toString().contains("service-worker.js")) {
                                 return WebResourceResponse(
                                     "text/javascript",
                                     "UTF-8",
@@ -136,7 +135,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 val input = createInput(inputViewModel, userViewModel, roomViewModel)
                 myWebSettings()
                 registerForContextMenu(webView)
-                WebView.setWebContentsDebuggingEnabled(isDevMode)
+                WebView.setWebContentsDebuggingEnabled(isChromeDebugEnabled)
                 myWebChromeClient()
 
                 myWebViewClient(input)
