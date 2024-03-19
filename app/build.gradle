@@ -92,6 +92,13 @@ android {
             case "prodRelease":
                 variant.resValue "string", "app_name", "Dollar Clicker"
                 break
+
+            case "hotfixDebug":
+                variant.resValue "string", "app_name", "[HOTFIX] Debug Dollar Clicker"
+                break
+            case "hotfixRelease":
+                variant.resValue "string", "app_name", "[HOTFIX] Dollar Clicker"
+                break
             default:
                 throw new GradleException("The values are unknown for variant: ${variant.getName()}")
                 break
@@ -116,6 +123,12 @@ android {
             dimension = "server"
             applicationIdSuffix = ".stage"
             versionNameSuffix = "-stage"
+        }
+
+        create("hotfix"){
+            dimension = "server"
+            applicationIdSuffix = ".hotfix"
+            versionNameSuffix = "-hotfix"
         }
 
         create("prod"){

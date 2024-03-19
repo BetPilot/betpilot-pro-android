@@ -123,6 +123,64 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:709566502041:android:27c340c5b6bf4442f5d408",
+        "android_client_info": {
+          "package_name": "com.example.betpilot.hotfix"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnKPKuyOPs5XTc64bLq9Rxx75-Pjubovg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:709566502041:android:114ee041127bb834f5d408",
+        "android_client_info": {
+          "package_name": "com.example.betpilot.hotfix.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnKPKuyOPs5XTc64bLq9Rxx75-Pjubovg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "709566502041-cdepgu7htqpfu2unu82ukhvqcdjj30c1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:709566502041:android:f18b8d1167528472f5d408",
         "android_client_info": {
           "package_name": "com.example.betpilot.stage"

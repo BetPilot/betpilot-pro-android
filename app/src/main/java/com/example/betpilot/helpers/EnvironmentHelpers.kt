@@ -9,4 +9,4 @@ val isDebugMode = BuildConfig.DEBUG
 val isDevMode = flavor.contains("dev")
 val isStageMode = flavor.contains("stage")
 
-val isChromeDebugEnabled = isDevMode or isStageMode
+val isChromeDebugEnabled = false
