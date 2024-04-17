@@ -178,6 +178,7 @@ class MyWebViewClient(
 
 
             if (url.toString().contains("hr08bet") or
+                url.toString().contains("bigbro247.co") or
                 url.toString().contains("allpaanel")
             ) {
                 injectJsFromUrl(
