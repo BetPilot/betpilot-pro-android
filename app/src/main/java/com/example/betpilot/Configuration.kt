@@ -1,13 +1,13 @@
 package com.example.betpilot
 
-import android.util.Log
 import com.example.betpilot.helpers.helpers.ENABLE_LOGS
 import com.example.betpilot.helpers.helpers._logPlatform
 import com.example.betpilot.helpers.helpers.ld
-import com.example.betpilot.helpers.helpers.logDebug
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 
+val alphaWebsiteRegex = Regex("alphaWebsiteRegex".fromFirebase())
+val betaWebsiteRegex = Regex("betaWebsiteRegex".fromFirebase())
 
 const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
 const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true

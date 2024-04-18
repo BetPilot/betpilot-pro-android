@@ -6,6 +6,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.example.betpilot.BuildConfig
+import com.example.betpilot.alphaWebsiteRegex
+import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.helpers.TracerViewModel
 import com.example.betpilot.helpers.getBookmarkStake
 import com.example.betpilot.helpers.getFancyStake
@@ -44,12 +46,9 @@ class MyWebViewClient(
 
         val blockedUrls: MutableList<String> = mutableListOf()
         val replacingUrls: MutableList<String> = mutableListOf()
-        if (url.contains("hr08bet")
-            or url.contains("allpaanel")
-        ) {
+        if (url.matches(alphaWebsiteRegex)) {
             blockedUrls.add("app.js")
-        } else if (url.contains("lotus365.co")
-        ) {
+        } else if (url.matches(betaWebsiteRegex)) {
             replacingUrls.add("main.72bff76c")
 //            main.237ac7cf.chunk.js?__WB_REVISION__=307200b64d1f969c35af
             //main.f2a57454.chunk.js
@@ -177,16 +176,13 @@ class MyWebViewClient(
             """.trimIndent()
 
 
-            if (url.toString().contains("hr08bet") or
-                url.toString().contains("bigbro247.co") or
-                url.toString().contains("allpaanel")
-            ) {
+            if (url.toString().matches(alphaWebsiteRegex)) {
                 injectJsFromUrl(
                     id = "hr08betsmain",
                     url = "${hostingUrl}hr08bets/main.js",
                     jsStrings = vars
                 )
-            } else if (url.toString().contains("lotus365.co")
+            } else if (url.toString().matches(betaWebsiteRegex)
             ) {
                 injectJsFromUrl(
                     id = "lotus365main",
