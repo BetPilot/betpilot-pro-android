@@ -6,8 +6,13 @@ import com.example.betpilot.helpers.helpers.ld
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 
-val alphaWebsiteRegex = Regex("alphaWebsiteRegex".fromFirebase())
-val betaWebsiteRegex = Regex("betaWebsiteRegex".fromFirebase())
+
+const val ENABLE_WV_CLIENT_LOGS = false
+const val ENABLE_SCRIPT_INJECTION = true
+const val ENABLE_SERVICE_WORKER_BLOCKER = true
+
+val alphaWebsiteRegex = "alphaWebsiteRegex".fromFirebase().toRegex()
+val betaWebsiteRegex = "betaWebsiteRegex".fromFirebase().toRegex()
 
 const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
 const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true

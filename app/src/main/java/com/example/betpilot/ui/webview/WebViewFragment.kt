@@ -18,6 +18,8 @@ import androidx.webkit.ServiceWorkerClientCompat
 import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.example.betpilot.ENABLE_SCRIPT_INJECTION
+import com.example.betpilot.ENABLE_SERVICE_WORKER_BLOCKER
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.helpers.log
@@ -74,7 +76,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
         ).forEach {
             log("${it}: ${WebViewFeature.isFeatureSupported(it)}")
         }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)) {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) && ENABLE_SERVICE_WORKER_BLOCKER) {
             log(
                 "onCreateView() called with: inflater = $inflater, container = $container, savedInstanceState = $savedInstanceState"
             )
@@ -139,7 +141,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
                 setOnTouchListener(this@WebViewFragment)
 
-                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && ENABLE_SCRIPT_INJECTION) {
                     WebViewCompat.addDocumentStartJavaScript(
                         webView,
                         documentStartScript,

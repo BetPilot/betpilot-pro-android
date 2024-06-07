@@ -6,6 +6,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.example.betpilot.BuildConfig
+import com.example.betpilot.ENABLE_SCRIPT_INJECTION
+import com.example.betpilot.ENABLE_WV_CLIENT_LOGS
 import com.example.betpilot.alphaWebsiteRegex
 import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.helpers.TracerViewModel
@@ -27,7 +29,6 @@ import com.example.pro.khatu.value
 import java.io.ByteArrayInputStream
 import java.net.URL
 
-const val ENABLE_WV_CLIENT_LOGS = false
 class MyWebViewClient(
     private val input: Input,
     private val webViewViewModel: TracerViewModel?,
@@ -46,9 +47,9 @@ class MyWebViewClient(
 
         val blockedUrls: MutableList<String> = mutableListOf()
         val replacingUrls: MutableList<String> = mutableListOf()
-        if (url.matches(alphaWebsiteRegex)) {
+        if (alphaWebsiteRegex.containsMatchIn(url)) {
             blockedUrls.add("app.js")
-        } else if (url.matches(betaWebsiteRegex)) {
+        } else if (betaWebsiteRegex.containsMatchIn(url)) {
             replacingUrls.add("main.72bff76c")
 //            main.237ac7cf.chunk.js?__WB_REVISION__=307200b64d1f969c35af
             //main.f2a57454.chunk.js
@@ -90,6 +91,13 @@ class MyWebViewClient(
     override fun onPageFinished(view: WebView?, url: String?) {
         log("onPageFinished: called with: url = $url")
         log("onPageFinished: websiteUrl = $websiteUrl")
+
+        if (!ENABLE_SCRIPT_INJECTION) {
+            loge("onPageFinished: ABORT! Script Injection is not enabled")
+            return
+        }
+
+
         if (url?.contains(websiteUrl) != true) {
             loge("ABORT! Not the website to inject")
             return
@@ -176,13 +184,13 @@ class MyWebViewClient(
             """.trimIndent()
 
 
-            if (url.toString().matches(alphaWebsiteRegex)) {
+            if (alphaWebsiteRegex.containsMatchIn(url.toString())) {
                 injectJsFromUrl(
                     id = "hr08betsmain",
                     url = "${hostingUrl}hr08bets/main.js",
                     jsStrings = vars
                 )
-            } else if (url.toString().matches(betaWebsiteRegex)
+            } else if (betaWebsiteRegex.containsMatchIn(url.toString())
             ) {
                 injectJsFromUrl(
                     id = "lotus365main",
@@ -272,6 +280,12 @@ class MyWebViewClient(
     ): WebResourceResponse? {
 //        log("shouldInterceptRequest(): request = $webResourceRequest")
         log("shouldInterceptRequest: url = ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
+
+        if (!ENABLE_SCRIPT_INJECTION) {
+            loge("onPageFinished: ABORT! Script Injection is not enabled")
+            return null
+        }
+
         traceCatching {
             webResourceRequest.url.toString().let { url ->
                 finalBlockingUrls.find { url.contains(it, true) }?.let {
