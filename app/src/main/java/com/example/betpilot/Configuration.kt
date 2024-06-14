@@ -11,8 +11,8 @@ const val ENABLE_WV_CLIENT_LOGS = false
 const val ENABLE_SCRIPT_INJECTION = true
 const val ENABLE_SERVICE_WORKER_BLOCKER = true
 
-val alphaWebsiteRegex = "alphaWebsiteRegex".fromFirebase().toRegex()
-val betaWebsiteRegex = "betaWebsiteRegex".fromFirebase().toRegex()
+val alphaWebsiteRegex get() = "alphaWebsiteRegex".fromFirebase().toRegex()
+val betaWebsiteRegex get() = "betaWebsiteRegex".fromFirebase().toRegex()
 
 const val RECEIVE_WS_BETS_FOR_PASSENGERS_ONLY = true
 const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
