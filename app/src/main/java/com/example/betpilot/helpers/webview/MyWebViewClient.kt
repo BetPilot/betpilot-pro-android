@@ -24,6 +24,7 @@ import com.example.betpilot.helpers.injectJsFromUrl
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.hostingUrl
 import com.example.betpilot.state.PREF_APP_OUR_PILOTS
+import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_APP_URL
 import com.example.pro.khatu.value
 import java.io.ByteArrayInputStream
@@ -163,6 +164,7 @@ class MyWebViewClient(
             val pilot = getPilot() ?: ""
 
             val vars = """
+                window.BETPILOT_TOKEN = '${PREF_APP_TOKEN.value()}';
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
                 window.BUILD_FLAVOR = '${BuildConfig.FLAVOR}';
                 window.BUILD_DEBUG = '${BuildConfig.DEBUG}';
