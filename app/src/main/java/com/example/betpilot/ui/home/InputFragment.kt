@@ -32,7 +32,6 @@ import com.example.betpilot.helpers.saveBookmarkStake
 import com.example.betpilot.helpers.saveFancyStake
 import com.example.betpilot.helpers.savePilot
 import com.example.betpilot.helpers.saveRole
-import com.example.betpilot.helpers.saveScript
 import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.helpers.utils.toastOnLongPress
 import com.example.betpilot.helpers.utils.versionText
@@ -330,7 +329,7 @@ class InputFragment : Fragment() {
                 }
 
 
-                saveScript(script)
+//                saveScript(script)
 //            saveSites(sites)
 
                 binding.etUrls.apply {
