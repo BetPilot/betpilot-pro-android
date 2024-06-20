@@ -22,6 +22,9 @@ class LoginDTO(
     @SerializedName("token")
     val token: String,
 
+    @SerializedName("role")
+    val role: String,
+
 )
 
 

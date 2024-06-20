@@ -37,6 +37,14 @@
         <activity
             android:name="com.example.pro.khatu.KhatuLoginActivity"
             android:exported="false" />
+
+        <activity
+            android:name="com.example.pro.button.ButtonLoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.example.pro.button.ButtonDashboardActivity"
+            android:exported="false" />
         <activity
             android:name=".ui.login.LoginActivity"
             android:exported="true"

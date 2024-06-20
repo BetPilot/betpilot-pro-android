@@ -4,6 +4,8 @@ import android.util.Log
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.betpilot.websocket.initiateWS
+import com.example.pro.button.ButtonDashboardActivity
+import com.example.pro.button.ButtonLoginActivity
 import com.example.pro.khatu.WebsiteDashboardActivity
 import com.example.pro.khatu.KhatuLoginActivity
 import com.example.pro.khatu.clearPref
@@ -26,6 +28,10 @@ open class WebsiteLoggedInActivity : AppLoggedInActivity() {
 
                 if (this is WebsiteDashboardActivity) {
                     openScreen(KhatuLoginActivity::class.java)
+                    showSToast("Please login in website again")
+                }
+                if (this is ButtonDashboardActivity) {
+                    openScreen(ButtonLoginActivity::class.java)
                     showSToast("Please login in website again")
                 }
                 finish()

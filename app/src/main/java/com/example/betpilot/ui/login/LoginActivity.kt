@@ -1,6 +1,7 @@
 package com.example.betpilot.ui.login
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -18,6 +19,9 @@ import com.example.betpilot.ENABLE_INITIATE_LOGIN
 import com.example.betpilot.LOGIN_DETAILS_PASSWORD
 import com.example.betpilot.LOGIN_DETAILS_USERNAME
 import com.example.betpilot.MainActivity
+import com.example.betpilot.ROLE_BUTTON_PASSENGER
+import com.example.betpilot.ROLE_PASSENGER
+import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.devMode
@@ -33,9 +37,11 @@ import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.state.PREF_APP_PASSWORD
+import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_APP_USERNAME
 import com.example.betpilot.toJson
+import com.example.pro.button.ButtonLoginActivity
 import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
 import com.google.firebase.ktx.Firebase
@@ -124,8 +130,16 @@ class LoginActivity : HelperBaseActivity() {
                     it.username.persist(PREF_APP_USERNAME)
                     binding.password.input().persist(PREF_APP_PASSWORD)
                     it.token.persist(PREF_APP_TOKEN)
+                    it.role.persist(PREF_APP_ROLE)
 
-                    proceedMainActivity()
+                    when (it.role) {
+                        ROLE_BUTTON_PASSENGER -> proceedButoonLoginActivity()
+
+                        ROLE_PASSENGER, ROLE_PILOT -> proceedMainActivity()
+
+                        else -> log("Role Unknown: ${it.role}")
+                    }
+
                 }
 
             }
@@ -173,7 +187,11 @@ class LoginActivity : HelperBaseActivity() {
         }
 
         PREF_APP_TOKEN.value()?.let {
-            proceedMainActivity()
+            val role = PREF_APP_ROLE.value()
+            when (role) {
+                ROLE_BUTTON_PASSENGER -> proceedButoonLoginActivity()
+                ROLE_PASSENGER, ROLE_PILOT -> proceedMainActivity()
+            }
         }
 
         setupFirebaseRemoteConfig()
@@ -183,7 +201,7 @@ class LoginActivity : HelperBaseActivity() {
     private fun setupFirebaseRemoteConfig() {
         val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
 
-        if(devMode){
+        if (devMode) {
             val configSettings = remoteConfigSettings {
                 minimumFetchIntervalInSeconds = 2
             }
@@ -206,6 +224,12 @@ class LoginActivity : HelperBaseActivity() {
     private fun proceedMainActivity() {
         log("proceedMainActivity() called")
         openScreen(MainActivity::class.java)
+        finish()
+    }
+
+    private fun proceedButoonLoginActivity() {
+        log("proceedButoonLoginActivity() called")
+        openScreen(ButtonLoginActivity::class.java)
         finish()
     }
 

@@ -34,6 +34,10 @@ const val ALLOW_USB_DEBUGGING = true
 
 val isDebugMode = BuildConfig.DEBUG
 
+const val ROLE_BUTTON_PASSENGER = "button-passenger"
+const val ROLE_PASSENGER = "passenger"
+const val ROLE_PILOT = "pilot"
+
 val ENABLE_FILL_LOGIN_DETAILS = isDebugMode
 val ENABLE_INITIATE_LOGIN = false
 
@@ -43,7 +47,10 @@ val ENABLE_INITIATE_LOGIN = false
 //const val LOGIN_DETAILS_USERNAME = "OldDemo"
 //const val LOGIN_DETAILS_PASSWORD = "123123"
 
-const val LOGIN_DETAILS_USERNAME = "TestPilot"
+//const val LOGIN_DETAILS_USERNAME = "TestPilot"
+//const val LOGIN_DETAILS_PASSWORD = "12345"
+
+const val LOGIN_DETAILS_USERNAME = "TestBetfairPassenger"
 const val LOGIN_DETAILS_PASSWORD = "12345"
 
 
