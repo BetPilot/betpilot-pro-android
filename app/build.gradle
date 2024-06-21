@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         applicationId "com.example.betpilot"
-        minSdk 21
+        minSdk 27
         targetSdk 34
         versionCode 1026
         versionName "v0.2.6"
@@ -193,6 +193,8 @@ dependencies {
     implementation("io.ktor:ktor-client-resources:$ktor_version")
 
     implementation("io.arrow-kt:arrow-core:1.0.0")
+
+    implementation("com.piesocket:channels-sdk:1.0.6")
 
 
 

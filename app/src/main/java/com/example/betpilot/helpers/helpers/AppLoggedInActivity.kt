@@ -36,7 +36,7 @@ open class AppLoggedInActivity : HelperBaseActivity() {
         super.onResume()
         ensureAppToken()
 
-        initiateWS()
+//        initiateWS()
     }
 
 }

@@ -31,7 +31,7 @@ class MyApplication : Application() {
 
         setConfiguration()
 
-        initiateWS()
+//        initiateWS()
 
         startMarketBetBookJob()
 

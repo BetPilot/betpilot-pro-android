@@ -7,6 +7,8 @@ import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 
 
+const val BETFAIR_APPKEY: String = "gBVsBoAsW0CI0oph"
+
 const val ENABLE_WV_CLIENT_LOGS = false
 const val ENABLE_SCRIPT_INJECTION = true
 const val ENABLE_SERVICE_WORKER_BLOCKER = true

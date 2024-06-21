@@ -36,6 +36,7 @@ import com.example.betpilot.helpers.saveUserName
 import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
+import com.example.betpilot.state.PREF_APP_OUR_PILOTS
 import com.example.betpilot.state.PREF_APP_PASSWORD
 import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_TOKEN
@@ -131,6 +132,7 @@ class LoginActivity : HelperBaseActivity() {
                     binding.password.input().persist(PREF_APP_PASSWORD)
                     it.token.persist(PREF_APP_TOKEN)
                     it.role.persist(PREF_APP_ROLE)
+                    it.pilots.persist(PREF_APP_OUR_PILOTS)
 
                     when (it.role) {
                         ROLE_BUTTON_PASSENGER -> proceedButoonLoginActivity()

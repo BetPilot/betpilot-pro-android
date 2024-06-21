@@ -45,7 +45,9 @@ open class WebsiteLoggedInActivity : AppLoggedInActivity() {
         super.onResume()
         ensureWebsiteToken()
 
-        initiateWS()
+        if(this is WebsiteDashboardActivity){
+            initiateWS()
+        }
     }
 
     fun requireWebsiteToken() {
@@ -62,7 +64,12 @@ open class WebsiteLoggedInActivity : AppLoggedInActivity() {
     fun userLogout(){
         log("userLogout() called")
         logoutWebsite()
-        openScreen(KhatuLoginActivity::class.java)
+        if (this is WebsiteDashboardActivity) {
+            openScreen(KhatuLoginActivity::class.java)
+        }
+        if (this is ButtonDashboardActivity) {
+            openScreen(ButtonLoginActivity::class.java)
+        }
         showSToast("You are logged out now.")
         finish()
     }

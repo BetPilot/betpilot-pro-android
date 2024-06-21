@@ -3,10 +3,12 @@ package com.example.pro.button
 import android.os.Bundle
 import android.widget.EditText
 import androidx.lifecycle.lifecycleScope
+import com.example.betpilot.BETFAIR_APPKEY
 import com.example.betpilot.helpers.helpers.mainDispatcher
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
+import com.example.betpilot.data.MyException
 import com.example.betpilot.helpers.clearPrefs
 import com.example.betpilot.helpers.devMode
 import com.example.betpilot.helpers.helpers.AppLoggedInActivity
@@ -17,6 +19,7 @@ import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.showSToast
 import com.example.betpilot.state.PREF_WEBSITE_TOKEN
 import com.example.betpilot.ui.login.LoginActivity
+import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -30,7 +33,7 @@ import retrofit2.create
 class ButtonLoginActivity : AppLoggedInActivity() {
 
     lateinit var retrofit: Retrofit
-    lateinit var api : ButtonRetrofitInt
+    lateinit var api: ButtonRetrofitInt
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_button_login)
@@ -77,14 +80,18 @@ class ButtonLoginActivity : AppLoggedInActivity() {
         lifecycleScope.launch(ioDispatcher) {
             traceCatching {
 
-                val res = api.login("appKey", input!!, input1!!)
+                val res = api.login(BETFAIR_APPKEY, input!!, input1!!)
 
-                res;
-                res.getAsJsonPrimitive("loginStatus")
+                val loginStatus = res.getAsJsonPrimitive("loginStatus").asString
 
-//                withContext(mainDispatcher) {
-//                    openButtonDashboard()
-//                }
+                if (loginStatus == "SUCCESS") {
+                    val sessionToken = res.getAsJsonPrimitive("sessionToken").asString
+                    sessionToken.persist(PREF_WEBSITE_TOKEN)
+                    openButtonDashboard()
+                } else {
+                    throw RuntimeException("Login Failed")
+                }
+
 
             }.onFailure {
                 withMain { showSToast("Login Failed") }
@@ -97,18 +104,4 @@ class ButtonLoginActivity : AppLoggedInActivity() {
         openScreen(ButtonDashboardActivity::class.java)
         finish()
     }
-}
-
-object Prefs {
-
-    val USER_TYPE_ID: String = "user_type_id"
-    val MATCH_ID: String = "match_id"
-    val MATCH_NAME: String = "match_name"
-    val USER_NAME: String = "user_name"
-    val USER_ID: String = "user_id"
-    val ID: String = "id"
-
-    val WEBSITE_TOKEN = "website_token"
-
-    val APP_TOKEN = "app_token"
 }
