@@ -43,7 +43,7 @@ class PreferenceManager @Inject constructor(
         sharedPreferences.clearAll()
     }
 
-    fun save(key: String, value: String) {
+    fun save(key: String, value: String?) {
         log("save() called with: key = $key, value = $value")
         editor.putString(key, value).commit()
     }

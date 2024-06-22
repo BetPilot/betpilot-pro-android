@@ -867,7 +867,7 @@ fun String.clearPref() = prefsManager.clear(this)
 fun String.value() = getValueFromPrefs(this)
 fun String.valueI() = getValueFromPrefs(this)?.toInt()
 
-fun String.persist(key: String) = com.example.betpilot.helpers.save(key, this)
+fun String?.persist(key: String) = com.example.betpilot.helpers.save(key, this)
 fun Int.persist(key: String) = toString().persist(key)
 
 @Deprecated(

@@ -50,7 +50,7 @@ fun saveRole(s: String) {
     message = "Use persist()",
     ReplaceWith("value.persist(key)")
 )
-fun save(key: String, value: String) = prefsManager.save(key, value)
+fun save(key: String, value: String?) = prefsManager.save(key, value)
 
 @Deprecated(
     message = "Use persist()",
