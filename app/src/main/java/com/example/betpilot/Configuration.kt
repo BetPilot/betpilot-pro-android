@@ -49,11 +49,10 @@ val ENABLE_INITIATE_LOGIN = false
 //const val LOGIN_DETAILS_USERNAME = "OldDemo"
 //const val LOGIN_DETAILS_PASSWORD = "123123"
 
-//const val LOGIN_DETAILS_USERNAME = "TestPilot"
-//const val LOGIN_DETAILS_PASSWORD = "12345"
-
-const val LOGIN_DETAILS_USERNAME = "TestBetfairPassenger"
+const val LOGIN_DETAILS_USERNAME = "TestPilot"
 const val LOGIN_DETAILS_PASSWORD = "12345"
+//
+//const val LOGIN_DETAILS_USERNAME = "TestBetfairPassenger"
 
 
 
