@@ -104,7 +104,6 @@ class MyWebViewClient(
             return
         }
 
-//        if(false){
         if(false){
             val username = "Lpkt"
             val password ="L"
@@ -115,54 +114,9 @@ class MyWebViewClient(
             return
         }
 
-
-
-
-
-
-
-
-
-
-
-
-//        webViewViewModel?.addLogs("Loaded URL: $url")
-//        view?.apply {
-//            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
-//            val jsStrings = listOf(
-//                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
-//                "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
-//                "var isAdmin = ${input.isAdmin}; window.isAdmin = isAdmin;",
-//                "var token = \"${input.token}\"; window.token = token;",
-//                "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
-//                "var roomName = \"${input.room}\"; window.roomName = roomName;",
-//                "var allowedsites = \"${input.allowedSites}\"; window.allowedsites = allowedsites;"
-//            )
-//            val jsStringData = jsStrings.joinToString(separator = " ")
-//
-//            val url1 = "${ValuesObj.FIREBASE_BASE_URL}/${input.scriptEndpoint}"
-//            Log.e(TAG, "onPageFinished: scriptUrl: $url1")
-//
-//
-//            injectJsFromUrl(
-//                ValuesObj.BookScript.ID,
-//                "",
-//                jsStringData
-//            )
-//            injectJsFromAsset("script.js")
-//        }
-
         view?.apply {
-//            runJS(testJS)
-//            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
-
             val isPassenger = getRole() == "passenger"
-//            val enableSelfPilot = false
-//            val pilot = if (enableSelfPilot) getUserName() else getPilot()
-
-
             val pilot = getPilot() ?: ""
-
             val vars = """
                 window.BETPILOT_TOKEN = '${PREF_APP_TOKEN.value()}';
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
@@ -207,53 +161,6 @@ class MyWebViewClient(
                 )
             }
 
-
-
-
-
-
-
-
-
-
-//            var url1 = if (devMode)
-//                "https://betpilot-79205.web.app/uatbetpilot.js"
-//            else
-//                "https://betpilot-79205.web.app/betpilot.js"
-//
-//            url1 = "https://betpilot-79205.web.app/obsolete/book-script.js"
-//
-//            MainScope().launch {
-//                delay(5000)
-////                injectJsFromUrl(
-////                    id = "betpilot",
-////                    url = url1,
-////                    jsStrings = vars
-////                )
-//
-////                loadUrl(
-////                    """
-////        javascript:(function humaraFunc() {
-////
-////                console.log('Injecting HumaraFunc');
-////                while (true) {
-////                    if (document.head != undefined) {
-////                        let script = document.createElement('script');
-////                        script.src = 'https://betpilot-79205.web.app/obsolete/book-script.js';
-////                        document.head.appendChild(script);
-////                        break;
-////                    }
-////                }
-////        })();
-////        """.trimIndent()
-////                )
-//
-//
-//
-//
-//
-//            }
-
         }
 
 
@@ -264,23 +171,11 @@ class MyWebViewClient(
         return super.shouldOverrideUrlLoading(view, request)
     }
 
-//    @Deprecated("Deprecated in Java")
-//    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-//        log("shouldOverrideUrlLoadingD() called with: url = $url")
-//        return super.shouldOverrideUrlLoading(view, url)
-//    }
-
-//    @Deprecated("Deprecated in Java")
-//    override fun shouldInterceptRequest(view: WebView?, url: String?): WebResourceResponse? {
-//        log("shouldInterceptRequestD() called with: url = $url")
-//        return super.shouldInterceptRequest(view, url)
-//    }
 
     override fun shouldInterceptRequest(
         webView: WebView?,
         webResourceRequest: WebResourceRequest,
     ): WebResourceResponse? {
-//        log("shouldInterceptRequest(): request = $webResourceRequest")
         log("shouldInterceptRequest: url = ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
 
         if (!ENABLE_SCRIPT_INJECTION) {
@@ -293,18 +188,6 @@ class MyWebViewClient(
                 finalBlockingUrls.find { url.contains(it, true) }?.let {
 
                     ld("shouldInterceptRequest: Blocking $url")
-
-//                return WebResourceResponse(
-//                    "text/javascript",
-//                    "UTF-8",
-//                    URL("https://betpilot-79205.web.app/hr08bets/inject.js").openStream().buffered()
-//                )
-//
-////                return WebResourceResponse(
-////                    "text/javascript",
-////                    "UTF-8",
-////                    webView?.context?.assets?.open("test.js")
-////                )-
 
                     return WebResourceResponse(
                         "text/javascript",
@@ -323,15 +206,8 @@ class MyWebViewClient(
                         "text/javascript",
                         "UTF-8",
                         URL("${hostingUrl}lotus365/preload/core-72bff76c.js").openStream()
-//                        URL("${hostingUrl}lotus365/preload/core-72bff76c.js").openStream()
                             .buffered()
                     )
-//
-//                return WebResourceResponse(
-//                    "text/javascript",
-//                    "UTF-8",
-//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
-//                )
                 }
             }
 
