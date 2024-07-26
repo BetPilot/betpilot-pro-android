@@ -30,8 +30,8 @@ android {
         applicationId "com.example.betpilot"
         minSdk 27
         targetSdk 34
-        versionCode 1027
-        versionName "v0.2.7"
+        versionCode 1028
+        versionName "v0.2.8"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
