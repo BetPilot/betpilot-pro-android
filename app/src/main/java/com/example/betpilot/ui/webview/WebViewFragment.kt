@@ -86,6 +86,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                         override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
 //                        log( "shouldInterceptRequestSWCC() called with: request = $request")
                             log("shouldInterceptRequestSWCC: url = ${request.url}")
+                            log("shouldInterceptRequestSWCC: method = ${request.method}")
                             if (request.url.toString().contains("service-worker.js")) {
                                 return WebResourceResponse(
                                     "text/javascript",

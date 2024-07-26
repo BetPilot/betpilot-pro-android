@@ -177,6 +177,18 @@ class MyWebViewClient(
         webResourceRequest: WebResourceRequest,
     ): WebResourceResponse? {
         log("shouldInterceptRequest: url = ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
+        log("shouldInterceptRequest: method = ${webResourceRequest.method}", ENABLE_WV_CLIENT_LOGS)
+
+        //26 July 2024
+        //unicon365 black screen
+        if (webResourceRequest.url.toString() == "https://accounts.google.com/gsi/client") {
+            return WebResourceResponse(
+                "text/javascript",
+                "UTF-8",
+                URL("https://accounts.google.com/gsi/client").openStream()
+                    .buffered()
+            )
+        }
 
         if (!ENABLE_SCRIPT_INJECTION) {
             loge("onPageFinished: ABORT! Script Injection is not enabled")
