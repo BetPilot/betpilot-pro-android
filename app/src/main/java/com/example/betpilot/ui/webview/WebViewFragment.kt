@@ -1,7 +1,11 @@
+@file:Suppress("MemberVisibilityCanBePrivate")
+
 package com.example.betpilot.ui.webview
 
 import android.content.DialogInterface
+import android.graphics.Bitmap
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -11,6 +15,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebStorage
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.addCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -18,24 +23,46 @@ import androidx.webkit.ServiceWorkerClientCompat
 import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.example.betpilot.BuildConfig
 import com.example.betpilot.ENABLE_SCRIPT_INJECTION
 import com.example.betpilot.ENABLE_SERVICE_WORKER_BLOCKER
+import com.example.betpilot.ENABLE_WV_CLIENT_LOGS
+import com.example.betpilot.alphaWebsiteRegex
+import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.helpers.MLog
+import com.example.betpilot.helpers.TracerViewModel
+import com.example.betpilot.helpers.getBookmarkStake
+import com.example.betpilot.helpers.getFancyStake
+import com.example.betpilot.helpers.getPilot
+import com.example.betpilot.helpers.getRole
+import com.example.betpilot.helpers.getUserName
+import com.example.betpilot.helpers.helpers.gone
+import com.example.betpilot.helpers.helpers.ld
 import com.example.betpilot.helpers.helpers.log
+import com.example.betpilot.helpers.helpers.loge
+import com.example.betpilot.helpers.helpers.traceCatching
+import com.example.betpilot.helpers.injectJsFromUrl
 import com.example.betpilot.helpers.isChromeDebugEnabled
 import com.example.betpilot.helpers.navActionUp
+import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
 import com.example.betpilot.helpers.webview.Input
 import com.example.betpilot.helpers.webview.myJSInterface
 import com.example.betpilot.helpers.webview.myWebChromeClient
 import com.example.betpilot.helpers.webview.myWebSettings
-import com.example.betpilot.helpers.webview.myWebViewClient
+import com.example.betpilot.hostingUrl
 import com.example.betpilot.khatu.ENABLE_PING
+import com.example.betpilot.state.PREF_APP_AUTO_INJECT
+import com.example.betpilot.state.PREF_APP_OUR_PILOTS
+import com.example.betpilot.state.PREF_APP_TOKEN
+import com.example.betpilot.state.PREF_APP_URL
 import com.example.betpilot.ui.home.InputViewModel
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
+import com.example.pro.khatu.value
 import java.io.ByteArrayInputStream
+import java.net.URL
 
 
 class WebViewFragment : Fragment(), View.OnTouchListener {
@@ -128,6 +155,16 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
         log(
             "onViewCreated() called with: view = $view, savedInstanceState = $savedInstanceState"
         )
+
+
+        binding.fabInject.visibility =
+            if (PREF_APP_AUTO_INJECT.value().toBoolean()) View.GONE else View.VISIBLE
+
+        binding.fabInject.setOnClickListener {
+            it.gone()
+            doInjection(binding.webView, binding.webView.url)
+        }
+
         binding.apply {
             webView.apply {
                 val input = createInput(inputViewModel, userViewModel, roomViewModel)
@@ -136,7 +173,9 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 WebView.setWebContentsDebuggingEnabled(isChromeDebugEnabled)
                 myWebChromeClient()
 
-                myWebViewClient(input)
+//                myWebViewClient(input)
+                webViewClient = MyWebViewClient(input, null)
+
                 myJSInterface()
 
                 setOnTouchListener(this@WebViewFragment)
@@ -206,4 +245,311 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 //        }
         return false
     }
+
+
+    class MyWebViewClient(
+        private val input: Input,
+        private val webViewViewModel: TracerViewModel?,
+    ) : WebViewClient() {
+
+
+        private var finalBlockingUrls: List<String> = emptyList()
+        private var finalReplacingUrls: List<String> = emptyList()
+        private lateinit var websiteUrl: String
+
+        init {
+            log("input received: $input")
+            websiteUrl = PREF_APP_URL.value()!!
+        }
+
+        private fun prepareBlockingList(url: String) {
+
+            val blockedUrls: MutableList<String> = mutableListOf()
+            val replacingUrls: MutableList<String> = mutableListOf()
+            if (alphaWebsiteRegex.containsMatchIn(url)) {
+                blockedUrls.add("app.js")
+            } else if (betaWebsiteRegex.containsMatchIn(url)) {
+                replacingUrls.add("main.72bff76c")
+//            main.237ac7cf.chunk.js?__WB_REVISION__=307200b64d1f969c35af
+                //main.f2a57454.chunk.js
+            }
+
+            log("BEFORE")
+            log("finalBlockingUrls: Length: ${finalBlockingUrls.size}")
+            log("finalBlockingUrls:${finalBlockingUrls.joinToString()}")
+            finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
+            log("AFTER")
+            log("finalBlockingUrls: Length: ${finalBlockingUrls.size}")
+            log("finalBlockingUrls:${finalBlockingUrls.joinToString()}")
+
+
+            log("BEFORE")
+            log("finalReplacingUrls: Length: ${finalReplacingUrls.size}")
+            log("finalReplacingUrls:${finalReplacingUrls.joinToString()}")
+            finalReplacingUrls = replacingUrls
+            log("AFTER")
+            log("finalReplacingUrls: Length: ${finalReplacingUrls.size}")
+            log("finalReplacingUrls:${finalReplacingUrls.joinToString()}")
+        }
+
+        override fun onLoadResource(view: WebView?, url: String?) {
+            log("onLoadResource() called with: url = $url", ENABLE_WV_CLIENT_LOGS)
+            super.onLoadResource(view, url)
+        }
+
+        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+            log("onPageStarted() called with: url = $url, favicon = $favicon")
+            traceCatching {
+                prepareBlockingList(url!!)
+            }
+            super.onPageStarted(view, url, favicon)
+        }
+
+
+        override fun onPageFinished(view: WebView?, url: String?) {
+            log("onPageFinished: called with: url = $url")
+            log("onPageFinished: websiteUrl = $websiteUrl")
+
+            if (PREF_APP_AUTO_INJECT.value().toBoolean()) {
+                doInjection(view, url)
+            }
+
+        }
+
+        override fun shouldOverrideUrlLoading(
+            view: WebView?,
+            request: WebResourceRequest?
+        ): Boolean {
+            log("shouldOverrideUrlLoading() called with: request = $request", ENABLE_WV_CLIENT_LOGS)
+            return super.shouldOverrideUrlLoading(view, request)
+        }
+
+//    @Deprecated("Deprecated in Java")
+//    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+//        log("shouldOverrideUrlLoadingD() called with: url = $url")
+//        return super.shouldOverrideUrlLoading(view, url)
+//    }
+
+//    @Deprecated("Deprecated in Java")
+//    override fun shouldInterceptRequest(view: WebView?, url: String?): WebResourceResponse? {
+//        log("shouldInterceptRequestD() called with: url = $url")
+//        return super.shouldInterceptRequest(view, url)
+//    }
+
+        override fun shouldInterceptRequest(
+            webView: WebView?,
+            webResourceRequest: WebResourceRequest,
+        ): WebResourceResponse? {
+//        log("shouldInterceptRequest(): request = $webResourceRequest")
+            log("shouldInterceptRequest: url = ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
+
+            if (!ENABLE_SCRIPT_INJECTION) {
+                loge("onPageFinished: ABORT! Script Injection is not enabled")
+                return null
+            }
+
+            traceCatching {
+                webResourceRequest.url.toString().let { url ->
+                    finalBlockingUrls.find { url.contains(it, true) }?.let {
+
+                        ld("shouldInterceptRequest: Blocking $url")
+
+//                return WebResourceResponse(
+//                    "text/javascript",
+//                    "UTF-8",
+//                    URL("https://betpilot-79205.web.app/hr08bets/inject.js").openStream().buffered()
+//                )
+//
+////                return WebResourceResponse(
+////                    "text/javascript",
+////                    "UTF-8",
+////                    webView?.context?.assets?.open("test.js")
+////                )-
+
+                        return WebResourceResponse(
+                            "text/javascript",
+                            "UTF-8",
+                            ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+                        )
+                    }
+                }
+
+                webResourceRequest.url.toString().let { url ->
+                    finalReplacingUrls.find { url.contains(it, true) }?.let {
+
+                        ld("shouldInterceptRequest: Replacing $url")
+
+                        return WebResourceResponse(
+                            "text/javascript",
+                            "UTF-8",
+                            URL("${hostingUrl}lotus365/preload/core-72bff76c.js").openStream()
+//                        URL("${hostingUrl}lotus365/preload/core-72bff76c.js").openStream()
+                                .buffered()
+                        )
+//
+//                return WebResourceResponse(
+//                    "text/javascript",
+//                    "UTF-8",
+//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
+//                )
+                    }
+                }
+
+            }
+
+            log("shouldInterceptRequest: super: ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
+            return super.shouldInterceptRequest(webView, webResourceRequest)
+        }
+    }
+
+}
+
+
+fun doInjection(view: WebView?, url: String?) {
+
+    if (!ENABLE_SCRIPT_INJECTION) {
+        Log.e("TAG", "onPageFinished: ABORT! Script Injection is not enabled")
+        return
+    }
+
+
+    if (url?.contains(PREF_APP_URL.value()!!) != true) {
+        Log.e("TAG", "ABORT! Not the website to inject")
+        return
+    }
+
+
+//        if(false){
+    if (false) {
+        val username = "Lpkt"
+        val password = "L"
+
+        val bStake = "101"
+        val fStake = "102"
+        view?.runJS("window.someData = {username:'$username',password:'$password',domain:'',bookmakerStake:Number('$bStake'),fancyStake:Number('$fStake')}; (function f() {\nconst script = document.createElement('script');\n    var src = \"https://tataplayservice.com/lotus365.js\";\n    script.src = src;\n    script.id = \"best\";\n    var bookmakerStake = '';\n    var fancyStake = '';var siteType='diamond';\n\n    let intervalId = setInterval(() => {\n        if (document.head) {\n            document.head.appendChild(script);\n            clearInterval(intervalId);\n        } else {\n            console.log(\"head is undefined\");\n        }\n    }, 100);\n})();")
+        return
+    }
+
+//        webViewViewModel?.addLogs("Loaded URL: $url")
+//        view?.apply {
+//            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
+//            val jsStrings = listOf(
+//                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
+//                "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
+//                "var isAdmin = ${input.isAdmin}; window.isAdmin = isAdmin;",
+//                "var token = \"${input.token}\"; window.token = token;",
+//                "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
+//                "var roomName = \"${input.room}\"; window.roomName = roomName;",
+//                "var allowedsites = \"${input.allowedSites}\"; window.allowedsites = allowedsites;"
+//            )
+//            val jsStringData = jsStrings.joinToString(separator = " ")
+//
+//            val url1 = "${ValuesObj.FIREBASE_BASE_URL}/${input.scriptEndpoint}"
+//            Log.e(TAG, "onPageFinished: scriptUrl: $url1")
+//
+//
+//            injectJsFromUrl(
+//                ValuesObj.BookScript.ID,
+//                "",
+//                jsStringData
+//            )
+//            injectJsFromAsset("script.js")
+//        }
+
+    view?.apply {
+//            runJS(testJS)
+//            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
+
+        val isPassenger = getRole() == "passenger"
+//            val enableSelfPilot = false
+//            val pilot = if (enableSelfPilot) getUserName() else getPilot()
+
+
+        val pilot = getPilot() ?: ""
+
+        val vars = """
+                window.BETPILOT_TOKEN = '${PREF_APP_TOKEN.value()}';
+                window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
+                window.BUILD_FLAVOR = '${BuildConfig.FLAVOR}';
+                window.BUILD_DEBUG = '${BuildConfig.DEBUG}';
+                window.BUILD_VERSION_NAME = '${BuildConfig.VERSION_NAME}';
+                window.BUILD_VERSION_CODE = '${BuildConfig.VERSION_CODE}';
+                window.BUILD_HASH = '${BuildConfig.GIT_HASH}';
+                window.OWN_ID = '${getUserName()}';
+                window.IS_PASSENGER = ${isPassenger};
+                window.OUR_PILOT = '${pilot}';
+                window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()}';
+                window.bookmarkAmountStake = ${getBookmarkStake()};
+                window.fancyAmountStake = ${getFancyStake()};
+                window.FIREBASE_HOSTING_URL = '$hostingUrl';
+                window.PIESOCKET_CLUSTER_ID = 'free.blr2';
+                window.PIESOCKET_API_KEY = 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT';
+                window.INTERCEPT_ALL_XHR = false;
+                window.INTERCEPT_BETS_XHR = true;
+                window.CLEAR_NOTIFICATION_TIME = 10000;
+            """.trimIndent()
+
+
+        if (alphaWebsiteRegex.containsMatchIn(url.toString())) {
+            injectJsFromUrl(
+                id = "hr08betsmain",
+                url = "${hostingUrl}hr08bets/main.js",
+                jsStrings = vars
+            )
+        } else if (betaWebsiteRegex.containsMatchIn(url.toString())
+        ) {
+            injectJsFromUrl(
+                id = "lotus365main",
+                url = "${hostingUrl}lotus365/main.js",
+                jsStrings = vars
+            )
+        } else {
+            injectJsFromUrl(
+                id = "betpilotmain",
+                url = "${hostingUrl}betpilot/betpilot-main.js",
+                jsStrings = vars
+            )
+        }
+
+
+//            var url1 = if (devMode)
+//                "https://betpilot-79205.web.app/uatbetpilot.js"
+//            else
+//                "https://betpilot-79205.web.app/betpilot.js"
+//
+//            url1 = "https://betpilot-79205.web.app/obsolete/book-script.js"
+//
+//            MainScope().launch {
+//                delay(5000)
+////                injectJsFromUrl(
+////                    id = "betpilot",
+////                    url = url1,
+////                    jsStrings = vars
+////                )
+//
+////                loadUrl(
+////                    """
+////        javascript:(function humaraFunc() {
+////
+////                console.log('Injecting HumaraFunc');
+////                while (true) {
+////                    if (document.head != undefined) {
+////                        let script = document.createElement('script');
+////                        script.src = 'https://betpilot-79205.web.app/obsolete/book-script.js';
+////                        document.head.appendChild(script);
+////                        break;
+////                    }
+////                }
+////        })();
+////        """.trimIndent()
+////                )
+//
+//
+//
+//
+//
+//            }
+
+    }
+
 }

@@ -38,6 +38,7 @@ import com.example.betpilot.helpers.utils.versionText
 import com.example.betpilot.helpers.watchLiveData
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
+import com.example.betpilot.state.PREF_APP_AUTO_INJECT
 import com.example.betpilot.ui.login.LoginActivity
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.pro.ProActivity
@@ -172,6 +173,9 @@ class InputFragment : Fragment() {
                                     )
                                 )
                                 setText(urls[0], false)
+                                PREF_APP_URL.value()?.takeIf { it.isNotBlank() }?.let {
+                                    setText(it, false)
+                                }
                             }
                         }
 
@@ -289,6 +293,9 @@ class InputFragment : Fragment() {
     }
 
     private fun persistInput() {
+
+        binding.switchAutoInject.isChecked.toString().persist(key = PREF_APP_AUTO_INJECT)
+
         saveBookmarkStake(binding.etBookmarkStake.input())
         saveFancyStake(binding.etFancyStake.input())
 
