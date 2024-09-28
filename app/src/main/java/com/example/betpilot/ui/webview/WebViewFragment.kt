@@ -10,9 +10,13 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -27,9 +31,11 @@ import com.example.betpilot.BuildConfig
 import com.example.betpilot.ENABLE_SCRIPT_INJECTION
 import com.example.betpilot.ENABLE_SERVICE_WORKER_BLOCKER
 import com.example.betpilot.ENABLE_WV_CLIENT_LOGS
+import com.example.betpilot.JS_LOG_TAG
 import com.example.betpilot.alphaWebsiteRegex
 import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.databinding.FragmentDashboardBinding
+import com.example.betpilot.fromFirebase
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.TracerViewModel
 import com.example.betpilot.helpers.getBookmarkStake
@@ -48,9 +54,7 @@ import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
 import com.example.betpilot.helpers.webview.Input
-import com.example.betpilot.helpers.webview.myJSInterface
-import com.example.betpilot.helpers.webview.myWebChromeClient
-import com.example.betpilot.helpers.webview.myWebSettings
+import com.example.betpilot.helpers.webview.WebView.JAVASCRIPT_INTERFACE_NAME
 import com.example.betpilot.hostingUrl
 import com.example.betpilot.khatu.ENABLE_PING
 import com.example.betpilot.state.PREF_APP_AUTO_INJECT
@@ -125,11 +129,6 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                             return null
                         }
                     })
-//                serviceWorkerWebSettings.apply {
-//                    allowContentAccess = true
-//                    allowFileAccess = true
-//                    blockNetworkLoads = true
-//                }
             }
         }
 
@@ -142,10 +141,10 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
         binding.apply {
             webView.destroy()
             WebStorage.getInstance().deleteAllData()
-            CookieManager.getInstance().apply {
-                removeAllCookies(null)
-                flush()
-            }
+//            CookieManager.getInstance().apply {
+//                removeAllCookies(null)
+//                flush()
+//            }
 
         }
         _binding = null
@@ -169,15 +168,62 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
         binding.apply {
             webView.apply {
                 val input = createInput(inputViewModel, userViewModel, roomViewModel)
-                myWebSettings()
+
+                settings.apply {
+                    pluginState = WebSettings.PluginState.ON
+                    javaScriptCanOpenWindowsAutomatically = true
+                    setSupportMultipleWindows(true)
+                    setSupportZoom(true)
+                    builtInZoomControls = true
+                    allowFileAccess = true
+                    displayZoomControls = false
+                    domStorageEnabled = true
+                    useWideViewPort = true
+                    loadWithOverviewMode = true
+                    javaScriptEnabled = true
+                    allowFileAccessFromFileURLs = true
+                    allowUniversalAccessFromFileURLs = true
+                    mixedContentMode = 0
+                    setSupportZoom(true)
+                    databaseEnabled = true
+                    databasePath = "/data/data/" + context.packageName.toString() + "/databases/"
+                    domStorageEnabled = true
+                    defaultTextEncodingName = "utf-8"
+                    clearCache(true)
+                    clearHistory()
+                    clearSslPreferences()
+                    cacheMode = WebSettings.LOAD_NO_CACHE
+
+
+                    "webviewUserAgent".fromFirebase()
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { userAgentString = it }
+                }
                 registerForContextMenu(webView)
                 WebView.setWebContentsDebuggingEnabled(isChromeDebugEnabled)
-                myWebChromeClient()
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                        Log.d(TAG, "WebConsole: ${consoleMessage?.message()}")
+                        "[${consoleMessage?.messageLevel()}] ${consoleMessage?.message()}".let {
+                            if (it.startsWith(JS_LOG_TAG) or it.startsWith("Uncaught")) {
+                                println("[$JS_LOG_TAG] ${it.removePrefix(JS_LOG_TAG)}")
+                            }
+                        }
+                        return true
+                    }
+                }
 
-//                myWebViewClient(input)
                 webViewClient = MyWebViewClient(input, null)
 
-                myJSInterface()
+                addJavascriptInterface(
+                    object {
+                        @JavascriptInterface
+                        fun logThis(item: String?) {
+                            log(item.toString())
+                        }
+                    },
+                    JAVASCRIPT_INTERFACE_NAME
+                )
 
                 setOnTouchListener(this@WebViewFragment)
 
@@ -341,8 +387,42 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
             webView: WebView?,
             webResourceRequest: WebResourceRequest,
         ): WebResourceResponse? {
-//        log("shouldInterceptRequest(): request = $webResourceRequest")
             log("shouldInterceptRequest: url = ${webResourceRequest.url}", ENABLE_WV_CLIENT_LOGS)
+
+            //26 July 2024
+            //unicorn365 black screen
+            if (webResourceRequest.url.toString() == "https://accounts.google.com/gsi/client") {
+                return WebResourceResponse(
+                    "text/javascript",
+                    "UTF-8",
+                    URL("https://accounts.google.com/gsi/client").openStream()
+                        .buffered()
+                )
+            }
+
+            when (webResourceRequest.url.toString()) {
+
+                //26 July 2024
+                //unicorn365 black screen
+                "https://accounts.google.com/gsi/client"->
+                    return WebResourceResponse(
+                        "text/javascript",
+                        "UTF-8",
+                        URL("https://accounts.google.com/gsi/client")
+                            .openStream()
+                            .buffered()
+                    )
+
+                "https://11xplay.pro/971.1ac82b3bdfa1d898c76c.js" ->
+                    return WebResourceResponse(
+                        "text/javascript",
+                        "UTF-8",
+                        URL("${hostingUrl}betpilot/website-groups/delta-mod/971.1ac82b3bdfa1d898c76c.js")
+                            .openStream()
+                            .buffered()
+                    )
+            }
+
 
             if (!ENABLE_SCRIPT_INJECTION) {
                 loge("onPageFinished: ABORT! Script Injection is not enabled")
@@ -353,20 +433,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 webResourceRequest.url.toString().let { url ->
                     finalBlockingUrls.find { url.contains(it, true) }?.let {
 
-                        ld("shouldInterceptRequest: Blocking $url")
-
-//                return WebResourceResponse(
-//                    "text/javascript",
-//                    "UTF-8",
-//                    URL("https://betpilot-79205.web.app/hr08bets/inject.js").openStream().buffered()
-//                )
-//
-////                return WebResourceResponse(
-////                    "text/javascript",
-////                    "UTF-8",
-////                    webView?.context?.assets?.open("test.js")
-////                )-
-
+                        Log.d(TAG, "shouldInterceptRequest: Blocking $url")
                         return WebResourceResponse(
                             "text/javascript",
                             "UTF-8",
@@ -383,16 +450,10 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                         return WebResourceResponse(
                             "text/javascript",
                             "UTF-8",
-                            URL("${hostingUrl}lotus365/preload/core-72bff76c.js").openStream()
-//                        URL("${hostingUrl}lotus365/preload/core-72bff76c.js").openStream()
+                            URL("${hostingUrl}lotus365/preload/core-72bff76c.js")
+                                .openStream()
                                 .buffered()
                         )
-//
-//                return WebResourceResponse(
-//                    "text/javascript",
-//                    "UTF-8",
-//                    ByteArrayInputStream("console.log('Blocking $url');".toByteArray())
-//                )
                     }
                 }
 
@@ -430,32 +491,6 @@ fun doInjection(view: WebView?, url: String?) {
         view?.runJS("window.someData = {username:'$username',password:'$password',domain:'',bookmakerStake:Number('$bStake'),fancyStake:Number('$fStake')}; (function f() {\nconst script = document.createElement('script');\n    var src = \"https://tataplayservice.com/lotus365.js\";\n    script.src = src;\n    script.id = \"best\";\n    var bookmakerStake = '';\n    var fancyStake = '';var siteType='diamond';\n\n    let intervalId = setInterval(() => {\n        if (document.head) {\n            document.head.appendChild(script);\n            clearInterval(intervalId);\n        } else {\n            console.log(\"head is undefined\");\n        }\n    }, 100);\n})();")
         return
     }
-
-//        webViewViewModel?.addLogs("Loaded URL: $url")
-//        view?.apply {
-//            injectJsFromUrl(ValuesObj.SocketScript.ID, ValuesObj.SocketScript.URL)
-//            val jsStrings = listOf(
-//                "var bookmarkStake = ${input.bookMarkStake}; window.bookmarkStake = bookmarkStake;",
-//                "var fancyStake = ${input.fancyStake}; window.fancyStake = fancyStake;",
-//                "var isAdmin = ${input.isAdmin}; window.isAdmin = isAdmin;",
-//                "var token = \"${input.token}\"; window.token = token;",
-//                "var socketUser = \"${input.socketUser}\"; window.socketUser = socketUser;",
-//                "var roomName = \"${input.room}\"; window.roomName = roomName;",
-//                "var allowedsites = \"${input.allowedSites}\"; window.allowedsites = allowedsites;"
-//            )
-//            val jsStringData = jsStrings.joinToString(separator = " ")
-//
-//            val url1 = "${ValuesObj.FIREBASE_BASE_URL}/${input.scriptEndpoint}"
-//            Log.e(TAG, "onPageFinished: scriptUrl: $url1")
-//
-//
-//            injectJsFromUrl(
-//                ValuesObj.BookScript.ID,
-//                "",
-//                jsStringData
-//            )
-//            injectJsFromAsset("script.js")
-//        }
 
     view?.apply {
 //            runJS(testJS)

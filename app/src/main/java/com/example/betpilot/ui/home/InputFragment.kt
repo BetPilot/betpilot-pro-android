@@ -57,6 +57,7 @@ import com.example.pro.khatu.value
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.net.URL
 import javax.inject.Inject
 
 
@@ -264,7 +265,13 @@ class InputFragment : Fragment() {
 
                     withMain { showSToast("Session Expired") }
 
-                    PREF_APP_TOKEN.clearPref()
+//                    PREF_APP_TOKEN.clearPref()
+
+
+                    clearPrefs()
+//                sessionManager.removeCurrentSession()
+                    requireActivity().openScreen(LoginActivity::class.java)
+                    requireActivity().finish()
 
                     return@traceCatching
                 }
@@ -350,6 +357,10 @@ class InputFragment : Fragment() {
                         )
                         setText(urls[0], false)
                     }
+                }
+
+                PREF_WEBSITE.value()?.let {
+                    binding.etUrls.setText(it.removePrefix("https://"))
                 }
 
                 binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
