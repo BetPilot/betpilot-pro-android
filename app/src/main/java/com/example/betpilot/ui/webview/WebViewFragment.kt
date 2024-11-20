@@ -65,6 +65,8 @@ import com.example.betpilot.ui.home.InputViewModel
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
 import com.example.pro.khatu.value
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 import java.net.URL
 
@@ -227,13 +229,33 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
                 setOnTouchListener(this@WebViewFragment)
 
-                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && ENABLE_SCRIPT_INJECTION) {
-                    WebViewCompat.addDocumentStartJavaScript(
-                        webView,
-                        documentStartScript,
-                        setOf("*")
-                    )
-                }
+                val url = if (PREF_APP_URL.value()?.startsWith("https://") == true)
+                    PREF_APP_URL.value()?.removePrefix("https://")
+                else PREF_APP_URL.value()
+
+                val websiteStartScript = "${hostingUrl}betpilot/website-start/${url}.js"
+
+                Log.d(
+                    TAG,
+                    "wss.js url: ${
+                        websiteStartScript.replace("/", "q").replace("https", "q")
+                            .replace("://", "q")
+                    }"
+                )
+                runCatching {
+                    val jsScript = runBlocking(Dispatchers.IO) { URL(websiteStartScript).readText() }
+
+                    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && ENABLE_SCRIPT_INJECTION) {
+                        WebViewCompat.addDocumentStartJavaScript(
+                            webView,
+                            jsScript,
+                            setOf("*")
+                        )
+                    } else {
+                        println("DOCUMENT_START_SCRIPT Not Supported")
+                    }
+                }.onFailure { it.printStackTrace() }
+
 
 
                 loadUrl(input.url)
@@ -404,7 +426,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
                 //26 July 2024
                 //unicorn365 black screen
-                "https://accounts.google.com/gsi/client"->
+                "https://accounts.google.com/gsi/client" ->
                     return WebResourceResponse(
                         "text/javascript",
                         "UTF-8",
