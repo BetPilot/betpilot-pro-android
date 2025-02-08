@@ -30,11 +30,13 @@ android {
         applicationId "com.example.betpilot"
         minSdk 27
         targetSdk 34
-        versionCode 1031
-        versionName "v0.3.1"
+        versionCode 1033
+        versionName "v0.3.3"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
+
+        android.buildFeatures.buildConfig true
         buildConfigField "long", 'BUILD_TIME', "$BUILD_TIME"
         buildConfigField "String", "GIT_HASH", "\"${getGitHash()}\""
     }
@@ -51,9 +53,9 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
-            minifyEnabled true
+            minifyEnabled false
             debuggable false
-            shrinkResources true
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
 
@@ -137,11 +139,11 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = '17'
     }
     buildFeatures {
         viewBinding true
@@ -254,9 +256,9 @@ dependencies {
 
 
     // OkHttp3
-    implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.2'
-    implementation 'com.squareup.okhttp3:okhttp-tls:5.0.0-alpha.2'
-    implementation 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
 
 
     implementation(platform("com.google.firebase:firebase-bom:32.2.0"))
