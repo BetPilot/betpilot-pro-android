@@ -58,6 +58,13 @@ fun save(key: String, value: String?) = prefsManager.save(key, value)
 )
 fun save(key: String, value: Int) = prefsManager.save(key, value.toString())
 
+@Deprecated(
+    message = "Use persist()",
+    ReplaceWith("value.persist(key)")
+)
+fun save(key: String, value: Boolean) = prefsManager.save(key, value.toString())
+
+
 fun getValueFromPrefs(key: String) = prefsManager.get(key)
 
 //fun saveScript(s: String) {

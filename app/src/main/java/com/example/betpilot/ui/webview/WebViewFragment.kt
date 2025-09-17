@@ -52,6 +52,7 @@ import com.example.betpilot.helpers.injectJsFromUrl
 import com.example.betpilot.helpers.isChromeDebugEnabled
 import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
+import com.example.betpilot.helpers.save
 import com.example.betpilot.helpers.utils.showAlertDialog
 import com.example.betpilot.helpers.webview.Input
 import com.example.betpilot.helpers.webview.WebView.JAVASCRIPT_INTERFACE_NAME
@@ -64,6 +65,7 @@ import com.example.betpilot.state.PREF_APP_URL
 import com.example.betpilot.ui.home.InputViewModel
 import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
+import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -503,7 +505,7 @@ fun doInjection(view: WebView?, url: String?) {
     }
 
 
-//        if(false){
+
     if (false) {
         val username = "Lpkt"
         val password = "L"
@@ -515,13 +517,8 @@ fun doInjection(view: WebView?, url: String?) {
     }
 
     view?.apply {
-//            runJS(testJS)
-//            runJS(AllPaanel.enterCreds(input.siteUsername, input.sitePassword))
 
         val isPassenger = getRole() == "passenger"
-//            val enableSelfPilot = false
-//            val pilot = if (enableSelfPilot) getUserName() else getPilot()
-
 
         val pilot = getPilot() ?: ""
 
