@@ -165,6 +165,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
         binding.fabInject.setOnClickListener {
             it.gone()
+            true.toString().persist(PREF_APP_AUTO_INJECT)
             doInjection(binding.webView, binding.webView.url)
         }
 
