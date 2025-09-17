@@ -869,6 +869,7 @@ fun String.valueI() = getValueFromPrefs(this)?.toInt()
 
 fun String?.persist(key: String) = com.example.betpilot.helpers.save(key, this)
 fun Int.persist(key: String) = toString().persist(key)
+fun Boolean.persist(key: String) = toString().persist(key)
 
 @Deprecated(
     message = "Use persist()",

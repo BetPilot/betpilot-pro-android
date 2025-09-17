@@ -301,7 +301,7 @@ class InputFragment : Fragment() {
 
     private fun persistInput() {
 
-        binding.switchAutoInject.isChecked.toString().persist(key = PREF_APP_AUTO_INJECT)
+        binding.switchAutoInject.isChecked.persist(key = PREF_APP_AUTO_INJECT)
 
         saveBookmarkStake(binding.etBookmarkStake.input())
         saveFancyStake(binding.etFancyStake.input())

@@ -52,28 +52,8 @@ fun saveRole(s: String) {
 )
 fun save(key: String, value: String?) = prefsManager.save(key, value)
 
-@Deprecated(
-    message = "Use persist()",
-    ReplaceWith("value.persist(key)")
-)
-fun save(key: String, value: Int) = prefsManager.save(key, value.toString())
-
-@Deprecated(
-    message = "Use persist()",
-    ReplaceWith("value.persist(key)")
-)
-fun save(key: String, value: Boolean) = prefsManager.save(key, value.toString())
-
 
 fun getValueFromPrefs(key: String) = prefsManager.get(key)
-
-//fun saveScript(s: String) {
-//    prefsManager.save("script", s)
-//}
-
-fun saveSites(s: String) {
-    prefsManager.save(Keys.SITES, s)
-}
 
 fun savePilot(s: String) {
     prefsManager.save("pilot", s)

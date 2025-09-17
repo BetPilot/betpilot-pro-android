@@ -52,7 +52,6 @@ import com.example.betpilot.helpers.injectJsFromUrl
 import com.example.betpilot.helpers.isChromeDebugEnabled
 import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
-import com.example.betpilot.helpers.save
 import com.example.betpilot.helpers.utils.showAlertDialog
 import com.example.betpilot.helpers.webview.Input
 import com.example.betpilot.helpers.webview.WebView.JAVASCRIPT_INTERFACE_NAME
