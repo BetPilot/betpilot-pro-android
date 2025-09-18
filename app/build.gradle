@@ -30,8 +30,8 @@ android {
         applicationId "com.example.betpilot"
         minSdk 27
         targetSdk 34
-        versionCode 1034
-        versionName "v0.3.4"
+        versionCode 1035
+        versionName "v0.3.5"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -92,7 +92,7 @@ android {
                 variant.resValue "string", "app_name", "Debug Dollar Clicker"
                 break
             case "prodRelease":
-                variant.resValue "string", "app_name", "Rajveer"
+                variant.resValue "string", "app_name", "Dollar Clicker"
                 break
 
             case "hotfixDebug":
