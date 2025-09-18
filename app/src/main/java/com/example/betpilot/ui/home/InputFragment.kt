@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.core.widget.doAfterTextChanged
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -39,25 +41,26 @@ import com.example.betpilot.helpers.watchLiveData
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.state.PREF_APP_AUTO_INJECT
-import com.example.betpilot.ui.login.LoginActivity
-import com.example.betpilot.ui.login.RoomViewModel
-import com.example.pro.ProActivity
-import com.example.pro.khatu.persist
 import com.example.betpilot.state.PREF_APP_OUR_PILOT
 import com.example.betpilot.state.PREF_APP_OUR_PILOTS
 import com.example.betpilot.state.PREF_APP_ROLE
-import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_APP_URL
 import com.example.betpilot.state.PREF_FANCY_AMOUNT
 import com.example.betpilot.state.PREF_MARKET_AMOUNT
 import com.example.betpilot.state.PREF_WEBSITE
+import com.example.betpilot.ui.login.LoginActivity
+import com.example.betpilot.ui.login.RoomViewModel
+import com.example.pro.ProActivity
 import com.example.pro.khatu.clearPref
-import com.example.pro.khatu.save
+import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.net.URL
 import javax.inject.Inject
 
 
@@ -151,7 +154,6 @@ class InputFragment : Fragment() {
 
             fabLogout.setOnClickListener {
                 clearPrefs()
-//                sessionManager.removeCurrentSession()
                 requireActivity().openScreen(LoginActivity::class.java)
                 requireActivity().finish()
             }
@@ -191,25 +193,6 @@ class InputFragment : Fragment() {
                 }
             }
 
-//            watchLiveData(userViewModel.currentLoggedInUser) { currentLoggedInUser ->
-//                MLog.d(
-//                    TAG,
-//                    "watchLiveData() called with: currentLoggedInUser = $currentLoggedInUser"
-//                )
-//                currentLoggedInUser?.let { it ->
-//                    roomViewModel.getRoom(it.token)
-//                    tvUser.text = "Welcome, ${it.id}"
-//                }
-//            }
-
-
-//            if (devMode) {
-//                etUrls.setText("khatuexch.com")
-//                etSiteUsername.setText("D54321")
-//                etSitePassword.setText("Loky8080")
-//            }
-
-
             loaderContainer.setOnClickListener {
                 log("loaderContainer is clicked")
             }
@@ -225,23 +208,6 @@ class InputFragment : Fragment() {
             }
         }
     }
-
-//    private fun ensureAppToken() {
-//        log("ensureAppToken() called")
-//        traceCatching {
-//            val result = PREF_APP_TOKEN.value()
-//
-//            if (result == null) {
-//                log("ABORT! App Token is must. May be session expired.")
-//
-//                requireActivity().apply {
-//                    openScreen(LoginActivity::class.java)
-//                    finish()
-//                }
-//            }
-//
-//        }
-//    }
 
     var fetchConfigJob: Job? = null
     override fun onPause() {
@@ -260,16 +226,12 @@ class InputFragment : Fragment() {
             traceCatching {
                 val response = loginDataSource.configNew()
 
-                if(response?.status == 500) {
+                if (response?.status == 500) {
 
 
                     withMain { showSToast("Session Expired") }
 
-//                    PREF_APP_TOKEN.clearPref()
-
-
                     clearPrefs()
-//                sessionManager.removeCurrentSession()
                     requireActivity().openScreen(LoginActivity::class.java)
                     requireActivity().finish()
 
@@ -306,9 +268,6 @@ class InputFragment : Fragment() {
         saveBookmarkStake(binding.etBookmarkStake.input())
         saveFancyStake(binding.etFancyStake.input())
 
-
-//        vm.setUrl("${etUrlsLayout.prefixText}${etUrls.input()}")
-
         binding.apply {
             val website = etUrlsLayout.prefixText.toString().plus(etUrls.input())
 
@@ -343,32 +302,58 @@ class InputFragment : Fragment() {
                 }
 
 
-//                saveScript(script)
-//            saveSites(sites)
+                binding.apply {
 
-                binding.etUrls.apply {
-                    sites.split(",").let { urls ->
+                    val websiteList: List<Map<String, Any?>> =
+                        Gson()
+                            .fromJson(
+                                Firebase.remoteConfig.getString("websites"),
+                                object : TypeToken<List<Map<String, Any?>>>() {}.type
+                            )
+
+                    etUrls.apply {
+
+                        val websiteUrlList =
+                            websiteList.mapNotNull { it["url"] as? String }.toTypedArray()
+
                         setAdapter(
                             ArrayAdapter(
                                 requireContext(),
                                 android.R.layout.simple_list_item_1,
-                                urls
+                                websiteUrlList
                             )
                         )
-                        setText(urls[0], false)
+
+
+                        setText(websiteUrlList[0], false)
+
+                        PREF_WEBSITE.value()?.let { setText(it.removePrefix("https://")) }
+
+
+
+                        val urlWithAutoInject: Map<String, Boolean?> = websiteList.associate {
+                            Pair(
+                                it["url"] as String,
+                                it["autoInject"] as? Boolean
+                            )
+                        }
+
+                        doAfterTextChanged {
+                            switchAutoInject.isChecked = urlWithAutoInject[it.toString()] ?: true
+                        }
+
+                    }
+
+
+
+                    tvMode.text = if (isPilot) "Pilot" else "Passenger"
+
+                    betpilotProButton.apply {
+                        isEnabled = true
+                        isClickable = true
                     }
                 }
 
-                PREF_WEBSITE.value()?.let {
-                    binding.etUrls.setText(it.removePrefix("https://"))
-                }
-
-                binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
-
-                binding.betpilotProButton.apply {
-                    isEnabled = true
-                    isClickable = true
-                }
 
             }
         }
