@@ -324,13 +324,6 @@ class InputFragment : Fragment() {
                             )
                         )
 
-
-                        setText(websiteUrlList[0], false)
-
-                        PREF_WEBSITE.value()?.let { setText(it.removePrefix("https://")) }
-
-
-
                         val urlWithAutoInject: Map<String, Boolean?> = websiteList.associate {
                             Pair(
                                 it["url"] as String,
@@ -341,6 +334,13 @@ class InputFragment : Fragment() {
                         doAfterTextChanged {
                             switchAutoInject.isChecked = urlWithAutoInject[it.toString()] ?: true
                         }
+
+
+
+                        setText(websiteUrlList[0], false)
+
+                        PREF_WEBSITE.value()?.let { setText(it.removePrefix("https://")) }
+
 
                     }
 
