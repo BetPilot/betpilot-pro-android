@@ -24,9 +24,6 @@ class LoginDataSource @Inject constructor(private val client: HttpClient) {
             .body<BaseRes<Config>>()
     }.getOrNull()
 
-    fun logout() {
-        // TODO: revoke authentication
-    }
 }
 
 data class Config(

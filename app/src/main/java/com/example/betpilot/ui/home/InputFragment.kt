@@ -74,8 +74,6 @@ class InputFragment : Fragment() {
 
     private val inputViewModel: InputViewModel by activityViewModels()
 
-//    private val userViewModel: UserViewModel by activityViewModels()
-
     private val roomViewModel: RoomViewModel by activityViewModels()
 
     @Inject
@@ -105,18 +103,12 @@ class InputFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        MLog.d(TAG, "onDestroyView() called")
-        super.onDestroyView()
         _binding = null
+        super.onDestroyView()
     }
 
     override fun onResume() {
-        MLog.d(TAG, "onResume() called")
-
-//        ensureAppToken()
-
         fetchAppConfig()
-//        userViewModel.refreshLoggedInUser()
         super.onResume()
     }
 

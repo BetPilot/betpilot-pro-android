@@ -36,10 +36,6 @@ class SessionManager @Inject constructor(
         loginListeners.add(listener)
     }
 
-    fun setCurrentSession(user: LoggedInUserView) {
-        addSession(user)
-    }
-
     fun addSession(user: LoggedInUserView) {
         MLog.d(TAG, "addSession() called with: user = $user")
         preferenceManager.sharedPreferences.putLoggedInUserView(user)
@@ -50,7 +46,7 @@ class SessionManager @Inject constructor(
         MLog.d(TAG, "removeSession() called with: user = $user")
         reason.logoutVerbiage?.let { appManager.context.showSToast(it) }
 
-        preferenceManager.onLogout(reason)
+        preferenceManager.onLogout()
 
         logoutListeners.forEach { it.invoke(reason) }
     }

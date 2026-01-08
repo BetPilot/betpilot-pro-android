@@ -5,10 +5,8 @@ package com.example.betpilot.managers
 import android.content.SharedPreferences
 import android.util.Log
 import com.example.betpilot.helpers.helpers.log
-import com.example.betpilot.helpers.enums.LogoutReason
 import com.example.betpilot.helpers.utils.clearAll
 import com.example.betpilot.managers.PreferenceManager.Companion.Keys.FIRST_TIME
-import com.example.pro.khatu.value
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,7 +36,7 @@ class PreferenceManager @Inject constructor(
         editor.putBoolean(FIRST_TIME, false).apply()
     }
 
-    fun onLogout(reason: LogoutReason) {
+    fun onLogout() {
         Log.d(TAG, "onLogout() called")
         sharedPreferences.clearAll()
     }

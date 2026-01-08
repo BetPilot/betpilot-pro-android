@@ -26,8 +26,5 @@ class RoomDTO(
 ) : BaseResponse()
 
 fun RoomDTO.validate(): Result<Room> {
-    if (roomName.isBlank()) return Result.failure(RoomNameNotFoundException())
-    if (scriptEndpoint.isBlank()) return Result.failure(ScriptNotFoundException())
-
     return Result.success(toRoom())
 }

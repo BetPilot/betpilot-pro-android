@@ -9,23 +9,28 @@ import com.example.betpilot.data.LoginDataSource
 import com.example.betpilot.data.LoginRepository
 import com.example.betpilot.data.RoomDataSource
 import com.example.betpilot.data.RoomRepository
-import com.example.betpilot.firebaseApiUrl
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.helpers.logDebug
 import com.example.betpilot.managers.SessionManager
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import io.ktor.client.*
-import io.ktor.client.engine.android.*
-import io.ktor.client.plugins.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.client.plugins.logging.*
-import io.ktor.client.plugins.observer.*
-import io.ktor.client.plugins.resources.*
-import io.ktor.http.*
-import io.ktor.serialization.gson.*
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.DefaultRequest
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.observer.ResponseObserver
+import io.ktor.client.plugins.resources.Resources
+import io.ktor.http.ContentType
+import io.ktor.http.URLProtocol
+import io.ktor.http.contentType
+import io.ktor.serialization.gson.gson
 import javax.inject.Singleton
 
 @Module
@@ -79,27 +84,10 @@ object ApiModule {
             level = LogLevel.ALL
         }
 
-        install(ResponseObserver) {
-            onResponse {
-                logDebug( "provideKtorHttpClient() called with it = $it")
-                when (it.getApiResponseCode()) {
-                    FORBIDDEN, UNAUTHORIZED -> {
-//                        sessionManager.onTokenExpired()
-                    }
-                    else -> {}
-                }
-
-//                if (!it.status.isSuccess()) {
-//                    log("Response code is not success")
-//                    PREF_APP_TOKEN.clearPref()
-//                }
-            }
-        }
-
         install(DefaultRequest) {
             url {
                 protocol = URLProtocol.HTTPS
-                host = firebaseApiUrl
+                host = Firebase.remoteConfig.getString("apiUrl")
                 port = Backend.PORT
             }
             contentType(ContentType.Application.Json)

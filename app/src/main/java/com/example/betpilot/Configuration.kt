@@ -110,9 +110,6 @@ val firebaseIsEnabled: Boolean
 
 const val FIREBASE_RC_KEY_API_URL = "apiUrl"
 
-val firebaseApiUrl: String
-    get() = FIREBASE_RC_KEY_API_URL.fromFirebase()
-
 //val firebaseApiUrl: String
 //    get() {
 //        logDebug("firebaseApiUrl called")

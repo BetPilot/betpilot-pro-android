@@ -56,7 +56,3 @@ open class MyAppException(exMessage : String) : RuntimeException(exMessage) {
 }
 
 object WebsiteSessionExpiredException : MyAppException("Session Expired")
-
-val Throwable?.isInternetException : Boolean
-    get()  = (this is SocketTimeoutException) or (this is UnknownHostException)
-    
