@@ -1,7 +1,13 @@
 package com.example.betpilot
 
 
-val hostingUrl: String
+const val FIREBASE_RC_KEY_FRONTEND_JS_BASE_URL = "frontendJsBaseUrl"
+
+private val firebaseHostingUrl
+    get() = FIREBASE_RC_KEY_FRONTEND_JS_BASE_URL.fromFirebase()
+
+
+private val hostingUrl: String
     get() {
         return if (firebaseHostingUrl.endsWith('/').not())
             "$firebaseHostingUrl/"
@@ -9,7 +15,8 @@ val hostingUrl: String
             firebaseHostingUrl
     }
 
-const val FIREBASE_RC_KEY_FRONTEND_JS_BASE_URL = "frontendJsBaseUrl"
-val firebaseHostingUrl
-    get() = FIREBASE_RC_KEY_FRONTEND_JS_BASE_URL.fromFirebase()
+
+fun getFrontendJsBaseUrl(isDevMode: Boolean): String {
+    return if (isDevMode) hostingUrl + "dev/" else hostingUrl
+}
 

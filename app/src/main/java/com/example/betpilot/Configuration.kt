@@ -21,6 +21,8 @@ const val RECEIVE_WS_FROM_OUR_PILOT_ONLY = true
 
 const val IN_PLAY_ONLY = 1
 
+const val DEV_MODE_CLICKER_MAX = 5
+
 fun setConfiguration(){
     _logPlatform("setConfiguration() called")
 

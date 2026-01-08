@@ -7,7 +7,7 @@ import com.example.betpilot.helpers.helpers.mainDispatcher
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.helpers.vid
 import com.example.betpilot.R
-import com.example.betpilot.helpers.devMode
+import com.example.betpilot.helpers.debugMode
 import com.example.betpilot.helpers.helpers.AppLoggedInActivity
 import com.example.betpilot.helpers.helpers.ioDispatcher
 import com.example.betpilot.helpers.helpers.withMain
@@ -56,13 +56,6 @@ class KhatuLoginActivity : AppLoggedInActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (devMode) {
-            username?.setText("Raj00")
-//            username?.setText("Ramji")
-//            password?.setText("Vineet@123")
-            password?.setText("Asdf1234")
-
-        }
     }
 
     private fun doLogin(input: String?, input1: String?) {

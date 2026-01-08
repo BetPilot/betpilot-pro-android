@@ -11,7 +11,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
-import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -36,6 +35,7 @@ import com.example.betpilot.alphaWebsiteRegex
 import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.fromFirebase
+import com.example.betpilot.getFrontendJsBaseUrl
 import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.TracerViewModel
 import com.example.betpilot.helpers.getBookmarkStake
@@ -55,8 +55,8 @@ import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
 import com.example.betpilot.helpers.webview.Input
 import com.example.betpilot.helpers.webview.WebView.JAVASCRIPT_INTERFACE_NAME
-import com.example.betpilot.hostingUrl
 import com.example.betpilot.khatu.ENABLE_PING
+import com.example.betpilot.managers.AppManager
 import com.example.betpilot.state.PREF_APP_AUTO_INJECT
 import com.example.betpilot.state.PREF_APP_OUR_PILOTS
 import com.example.betpilot.state.PREF_APP_TOKEN
@@ -66,13 +66,19 @@ import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
 import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 import java.net.URL
+import javax.inject.Inject
 
-
+@AndroidEntryPoint
 class WebViewFragment : Fragment(), View.OnTouchListener {
+
+    @Inject
+    lateinit var appManager: AppManager
+
     private var isBackPressed = false
 
     private var _binding: FragmentDashboardBinding? = null
@@ -166,7 +172,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
         binding.fabInject.setOnClickListener {
             it.gone()
             true.toString().persist(PREF_APP_AUTO_INJECT)
-            doInjection(binding.webView, binding.webView.url)
+            doInjection(binding.webView, binding.webView.url, appManager.devMode)
         }
 
         binding.apply {
@@ -217,7 +223,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                     }
                 }
 
-                webViewClient = MyWebViewClient(input, null)
+                webViewClient = MyWebViewClient(input, null, appManager.devMode)
 
                 addJavascriptInterface(
                     object {
@@ -235,7 +241,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                     PREF_APP_URL.value()?.removePrefix("https://")
                 else PREF_APP_URL.value()
 
-                val websiteStartScript = "${hostingUrl}betpilot/website-start/${url}.js"
+                val websiteStartScript = "${getFrontendJsBaseUrl(appManager.devMode)}betpilot/website-start/${url}.js"
 
                 Log.d(
                     TAG,
@@ -245,7 +251,8 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                     }"
                 )
                 runCatching {
-                    val jsScript = runBlocking(Dispatchers.IO) { URL(websiteStartScript).readText() }
+                    val jsScript =
+                        runBlocking(Dispatchers.IO) { URL(websiteStartScript).readText() }
 
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && ENABLE_SCRIPT_INJECTION) {
                         WebViewCompat.addDocumentStartJavaScript(
@@ -321,6 +328,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
     class MyWebViewClient(
         private val input: Input,
         private val webViewViewModel: TracerViewModel?,
+        private val isDevMode: Boolean
     ) : WebViewClient() {
 
 
@@ -382,7 +390,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
             log("onPageFinished: websiteUrl = $websiteUrl")
 
             if (PREF_APP_AUTO_INJECT.value().toBoolean()) {
-                doInjection(view, url)
+                doInjection(view, url, isDevMode)
             }
 
         }
@@ -441,7 +449,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                     return WebResourceResponse(
                         "text/javascript",
                         "UTF-8",
-                        URL("${hostingUrl}betpilot/website-groups/delta-mod/971.1ac82b3bdfa1d898c76c.js")
+                        URL("${getFrontendJsBaseUrl(isDevMode)}betpilot/website-groups/delta-mod/971.1ac82b3bdfa1d898c76c.js")
                             .openStream()
                             .buffered()
                     )
@@ -474,7 +482,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                         return WebResourceResponse(
                             "text/javascript",
                             "UTF-8",
-                            URL("${hostingUrl}lotus365/preload/core-72bff76c.js")
+                            URL("${getFrontendJsBaseUrl(isDevMode)}lotus365/preload/core-72bff76c.js")
                                 .openStream()
                                 .buffered()
                         )
@@ -491,7 +499,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 }
 
 
-fun doInjection(view: WebView?, url: String?) {
+fun doInjection(view: WebView?, url: String?, isDevMode: Boolean) {
 
     if (!ENABLE_SCRIPT_INJECTION) {
         Log.e("TAG", "onPageFinished: ABORT! Script Injection is not enabled")
@@ -536,7 +544,7 @@ fun doInjection(view: WebView?, url: String?) {
                 window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()}';
                 window.bookmarkAmountStake = ${getBookmarkStake()};
                 window.fancyAmountStake = ${getFancyStake()};
-                window.FIREBASE_HOSTING_URL = '$hostingUrl';
+                window.FIREBASE_HOSTING_URL = '${getFrontendJsBaseUrl(isDevMode)}';
                 window.PIESOCKET_CLUSTER_ID = 'free.blr2';
                 window.PIESOCKET_API_KEY = 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT';
                 window.INTERCEPT_ALL_XHR = false;
@@ -548,20 +556,20 @@ fun doInjection(view: WebView?, url: String?) {
         if (alphaWebsiteRegex.containsMatchIn(url.toString())) {
             injectJsFromUrl(
                 id = "hr08betsmain",
-                url = "${hostingUrl}hr08bets/main.js",
+                url = "${getFrontendJsBaseUrl(isDevMode)}hr08bets/main.js",
                 jsStrings = vars
             )
         } else if (betaWebsiteRegex.containsMatchIn(url.toString())
         ) {
             injectJsFromUrl(
                 id = "lotus365main",
-                url = "${hostingUrl}lotus365/main.js",
+                url = "${getFrontendJsBaseUrl(isDevMode)}lotus365/main.js",
                 jsStrings = vars
             )
         } else {
             injectJsFromUrl(
                 id = "betpilotmain",
-                url = "${hostingUrl}betpilot/betpilot-main.js",
+                url = "${getFrontendJsBaseUrl(isDevMode)}betpilot/betpilot-main.js",
                 jsStrings = vars
             )
         }

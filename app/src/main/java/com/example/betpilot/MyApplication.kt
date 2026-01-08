@@ -13,8 +13,8 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class MyApplication : Application() {
-    companion object{
-        var INSTANCE : MyApplication? =null
+    companion object {
+        var INSTANCE: MyApplication? = null
     }
 
     @Inject

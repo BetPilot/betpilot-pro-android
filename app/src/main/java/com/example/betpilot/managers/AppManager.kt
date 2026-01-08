@@ -10,4 +10,11 @@ import javax.inject.Singleton
 @Singleton
 class AppManager @Inject constructor(
     @ApplicationContext val context: Context,
-)
+) {
+    var devMode = false
+        private set
+
+    fun setDevMode(bool: Boolean) {
+        devMode = bool
+    }
+}

@@ -1,7 +1,6 @@
 package com.example.betpilot.ui.login
 
 import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -14,6 +13,7 @@ import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.lifecycle.Observer
+import com.example.betpilot.DEV_MODE_CLICKER_MAX
 import com.example.betpilot.ENABLE_FILL_LOGIN_DETAILS
 import com.example.betpilot.ENABLE_INITIATE_LOGIN
 import com.example.betpilot.LOGIN_DETAILS_PASSWORD
@@ -24,7 +24,7 @@ import com.example.betpilot.ROLE_PASSENGER
 import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.MLog
-import com.example.betpilot.helpers.devMode
+import com.example.betpilot.helpers.debugMode
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
@@ -34,6 +34,7 @@ import com.example.betpilot.helpers.savePassword
 import com.example.betpilot.helpers.saveToken
 import com.example.betpilot.helpers.saveUserName
 import com.example.betpilot.helpers.showLToast
+import com.example.betpilot.managers.AppManager
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
 import com.example.betpilot.state.PREF_APP_OUR_PILOTS
@@ -68,6 +69,11 @@ class LoginActivity : HelperBaseActivity() {
     @Inject
     lateinit var sessionManager: SessionManager
 
+    @Inject
+    lateinit var appManager: AppManager
+
+    private var devModeClicker = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         Log.d(TAG, "onCreate() called with: savedInstanceState = $savedInstanceState")
         super.onCreate(savedInstanceState)
@@ -78,8 +84,17 @@ class LoginActivity : HelperBaseActivity() {
 //        clearPrefs()
 
         binding.apply {
+
+            loginHeader.setOnClickListener {
+                devModeClicker++
+                if(devModeClicker == DEV_MODE_CLICKER_MAX){
+                    appManager.setDevMode(true)
+                    devModeClicker = 0
+                    showSToast("Dev Mode Activated")
+                }
+            }
+
             loginViewModel.loginFormState.observe(this@LoginActivity, Observer {
-//                MLog.d(TAG, "observe() called with loginFormState: $it")
                 val loginState = it ?: return@Observer
 
                 // disable login button unless both username / password is valid
@@ -203,7 +218,7 @@ class LoginActivity : HelperBaseActivity() {
     private fun setupFirebaseRemoteConfig() {
         val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
 
-        if (devMode) {
+        if (debugMode) {
             val configSettings = remoteConfigSettings {
                 minimumFetchIntervalInSeconds = 2
             }
