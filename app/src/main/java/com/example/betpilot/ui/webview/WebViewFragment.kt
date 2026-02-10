@@ -49,7 +49,6 @@ import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.loge
 import com.example.betpilot.helpers.helpers.traceCatching
 import com.example.betpilot.helpers.injectJsFromUrl
-import com.example.betpilot.helpers.isChromeDebugEnabled
 import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
@@ -210,7 +209,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                         ?.let { userAgentString = it }
                 }
                 registerForContextMenu(webView)
-                WebView.setWebContentsDebuggingEnabled(isChromeDebugEnabled)
+                WebView.setWebContentsDebuggingEnabled(appManager.devMode)
                 webChromeClient = object : WebChromeClient() {
                     override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
                         Log.d(TAG, "WebConsole: ${consoleMessage?.message()}")
@@ -241,20 +240,50 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                     PREF_APP_URL.value()?.removePrefix("https://")
                 else PREF_APP_URL.value()
 
-                val websiteStartScript = "${getFrontendJsBaseUrl(appManager.devMode)}betpilot/website-start/${url}.js"
+                val websiteStartScript =
+                    "${getFrontendJsBaseUrl(appManager.devMode)}betpilot/website-start/${url}.js"
 
                 Log.d(
                     TAG,
-                    "wss.js url: ${
-                        websiteStartScript.replace("/", "q").replace("https", "q")
-                            .replace("://", "q")
-                    }"
+                    "wss.js url: ${websiteStartScript.replace(Regex("/|https|://"), "q")}"
                 )
                 runCatching {
                     val jsScript =
                         runBlocking(Dispatchers.IO) { URL(websiteStartScript).readText() }
 
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && ENABLE_SCRIPT_INJECTION) {
+
+                        val isPassenger = getRole() == "passenger"
+
+                        val pilot = getPilot() ?: ""
+
+                        WebViewCompat.addDocumentStartJavaScript(
+                            webView,
+                            """
+                window.BETPILOT_TOKEN = '${PREF_APP_TOKEN.value()}';
+                window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
+                window.BUILD_FLAVOR = '${BuildConfig.FLAVOR}';
+                window.BUILD_DEBUG = '${BuildConfig.DEBUG}';
+                window.BUILD_VERSION_NAME = '${BuildConfig.VERSION_NAME}';
+                window.BUILD_VERSION_CODE = '${BuildConfig.VERSION_CODE}';
+                window.BUILD_HASH = '${BuildConfig.GIT_HASH}';
+                window.OWN_ID = '${getUserName()}';
+                window.IS_PASSENGER = ${isPassenger};
+                window.OUR_PILOT = '${pilot}';
+                window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()}';
+                window.bookmarkAmountStake = ${getBookmarkStake()};
+                window.fancyAmountStake = ${getFancyStake()};
+                window.FIREBASE_HOSTING_URL = '${getFrontendJsBaseUrl(appManager.devMode)}';
+                window.PIESOCKET_CLUSTER_ID = 'free.blr2';
+                window.PIESOCKET_API_KEY = 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT';
+                window.INTERCEPT_ALL_XHR = false;
+                window.INTERCEPT_BETS_XHR = true;
+                window.CLEAR_NOTIFICATION_TIME = 10000;
+            """.trimIndent(),
+                            setOf("*")
+                        )
+
+
                         WebViewCompat.addDocumentStartJavaScript(
                             webView,
                             jsScript,
