@@ -10,9 +10,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -30,14 +28,12 @@ import com.example.betpilot.BuildConfig
 import com.example.betpilot.ENABLE_SCRIPT_INJECTION
 import com.example.betpilot.ENABLE_SERVICE_WORKER_BLOCKER
 import com.example.betpilot.ENABLE_WV_CLIENT_LOGS
-import com.example.betpilot.JS_LOG_TAG
 import com.example.betpilot.alphaWebsiteRegex
 import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.fromFirebase
-import com.example.betpilot.getFrontendJsBaseUrl
+import com.example.betpilot.frontendJsBaseUrl
 import com.example.betpilot.helpers.MLog
-import com.example.betpilot.helpers.TracerViewModel
 import com.example.betpilot.helpers.getBookmarkStake
 import com.example.betpilot.helpers.getFancyStake
 import com.example.betpilot.helpers.getPilot
@@ -65,6 +61,8 @@ import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
 import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -171,7 +169,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
         binding.fabInject.setOnClickListener {
             it.gone()
             true.toString().persist(PREF_APP_AUTO_INJECT)
-            doInjection(binding.webView, binding.webView.url, appManager.devMode)
+            doInjection(binding.webView, binding.webView.url)
         }
 
         binding.apply {
@@ -209,20 +207,9 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                         ?.let { userAgentString = it }
                 }
                 registerForContextMenu(webView)
-                WebView.setWebContentsDebuggingEnabled(appManager.devMode)
-                webChromeClient = object : WebChromeClient() {
-                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                        Log.d(TAG, "WebConsole: ${consoleMessage?.message()}")
-                        "[${consoleMessage?.messageLevel()}] ${consoleMessage?.message()}".let {
-                            if (it.startsWith(JS_LOG_TAG) or it.startsWith("Uncaught")) {
-                                println("[$JS_LOG_TAG] ${it.removePrefix(JS_LOG_TAG)}")
-                            }
-                        }
-                        return true
-                    }
-                }
+                WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
-                webViewClient = MyWebViewClient(input, null, appManager.devMode)
+                webViewClient = MyWebViewClient(input)
 
                 addJavascriptInterface(
                     object {
@@ -241,7 +228,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 else PREF_APP_URL.value()
 
                 val websiteStartScript =
-                    "${getFrontendJsBaseUrl(appManager.devMode)}betpilot/website-start/${url}.js"
+                    "${Firebase.remoteConfig.frontendJsBaseUrl}betpilot/website-start/${url}.js"
 
                 Log.d(
                     TAG,
@@ -253,32 +240,34 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && ENABLE_SCRIPT_INJECTION) {
 
-                        val isPassenger = getRole() == "passenger"
-
-                        val pilot = getPilot() ?: ""
-
                         WebViewCompat.addDocumentStartJavaScript(
                             webView,
                             """
-                window.BETPILOT_TOKEN = '${PREF_APP_TOKEN.value()}';
-                window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
-                window.BUILD_FLAVOR = '${BuildConfig.FLAVOR}';
-                window.BUILD_DEBUG = '${BuildConfig.DEBUG}';
-                window.BUILD_VERSION_NAME = '${BuildConfig.VERSION_NAME}';
-                window.BUILD_VERSION_CODE = '${BuildConfig.VERSION_CODE}';
-                window.BUILD_HASH = '${BuildConfig.GIT_HASH}';
-                window.OWN_ID = '${getUserName()}';
-                window.IS_PASSENGER = ${isPassenger};
-                window.OUR_PILOT = '${pilot}';
-                window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()}';
-                window.bookmarkAmountStake = ${getBookmarkStake()};
-                window.fancyAmountStake = ${getFancyStake()};
-                window.FIREBASE_HOSTING_URL = '${getFrontendJsBaseUrl(appManager.devMode)}';
-                window.PIESOCKET_CLUSTER_ID = 'free.blr2';
-                window.PIESOCKET_API_KEY = 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT';
-                window.INTERCEPT_ALL_XHR = false;
-                window.INTERCEPT_BETS_XHR = true;
-                window.CLEAR_NOTIFICATION_TIME = 10000;
+                window.BetPilot = {
+
+        USER_BUNDLE : {
+            _id: '${getUserName()}',
+            rooms: '${if (getRole() == "passenger") PREF_APP_OUR_PILOTS.value() else getUserName()}',
+            sites: location.hostname,
+            roles: '${getRole()}'
+        },
+
+        ANDROID_BUNDLE : {
+            "versionName": '${BuildConfig.VERSION_NAME}',
+            "versionCode": '${BuildConfig.VERSION_CODE}',
+            "buildHash": '${BuildConfig.GIT_HASH}',
+            "isDebug": ${BuildConfig.DEBUG},
+            "flavor": '${BuildConfig.FLAVOR}',
+            "bookmakerAmountStake": ${getBookmarkStake()},
+            "fancyAmountStake": ${getFancyStake()},
+            "wssDomain": '${PREF_APP_URL.value()}',
+        },
+
+        firebaseBundle : {
+            "piesocketClusterId": 'free.blr2',
+            "piesocketApiKey": 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT'
+        }
+}
             """.trimIndent(),
                             setOf("*")
                         )
@@ -355,9 +344,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
 
     class MyWebViewClient(
-        private val input: Input,
-        private val webViewViewModel: TracerViewModel?,
-        private val isDevMode: Boolean
+        private val input: Input
     ) : WebViewClient() {
 
 
@@ -419,7 +406,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
             log("onPageFinished: websiteUrl = $websiteUrl")
 
             if (PREF_APP_AUTO_INJECT.value().toBoolean()) {
-                doInjection(view, url, isDevMode)
+                doInjection(view, url)
             }
 
         }
@@ -478,7 +465,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                     return WebResourceResponse(
                         "text/javascript",
                         "UTF-8",
-                        URL("${getFrontendJsBaseUrl(isDevMode)}betpilot/website-groups/delta-mod/971.1ac82b3bdfa1d898c76c.js")
+                        URL("${Firebase.remoteConfig.frontendJsBaseUrl}betpilot/website-groups/delta-mod/971.1ac82b3bdfa1d898c76c.js")
                             .openStream()
                             .buffered()
                     )
@@ -511,7 +498,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                         return WebResourceResponse(
                             "text/javascript",
                             "UTF-8",
-                            URL("${getFrontendJsBaseUrl(isDevMode)}lotus365/preload/core-72bff76c.js")
+                            URL("${Firebase.remoteConfig.frontendJsBaseUrl}lotus365/preload/core-72bff76c.js")
                                 .openStream()
                                 .buffered()
                         )
@@ -528,7 +515,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 }
 
 
-fun doInjection(view: WebView?, url: String?, isDevMode: Boolean) {
+fun doInjection(view: WebView?, url: String?) {
 
     if (!ENABLE_SCRIPT_INJECTION) {
         Log.e("TAG", "onPageFinished: ABORT! Script Injection is not enabled")
@@ -573,7 +560,7 @@ fun doInjection(view: WebView?, url: String?, isDevMode: Boolean) {
                 window.OUR_PILOTS = '${PREF_APP_OUR_PILOTS.value()}';
                 window.bookmarkAmountStake = ${getBookmarkStake()};
                 window.fancyAmountStake = ${getFancyStake()};
-                window.FIREBASE_HOSTING_URL = '${getFrontendJsBaseUrl(isDevMode)}';
+                window.FIREBASE_HOSTING_URL = '${Firebase.remoteConfig.frontendJsBaseUrl}';
                 window.PIESOCKET_CLUSTER_ID = 'free.blr2';
                 window.PIESOCKET_API_KEY = 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT';
                 window.INTERCEPT_ALL_XHR = false;
@@ -585,63 +572,23 @@ fun doInjection(view: WebView?, url: String?, isDevMode: Boolean) {
         if (alphaWebsiteRegex.containsMatchIn(url.toString())) {
             injectJsFromUrl(
                 id = "hr08betsmain",
-                url = "${getFrontendJsBaseUrl(isDevMode)}hr08bets/main.js",
+                url = "${Firebase.remoteConfig.frontendJsBaseUrl}hr08bets/main.js",
                 jsStrings = vars
             )
         } else if (betaWebsiteRegex.containsMatchIn(url.toString())
         ) {
             injectJsFromUrl(
                 id = "lotus365main",
-                url = "${getFrontendJsBaseUrl(isDevMode)}lotus365/main.js",
+                url = "${Firebase.remoteConfig.frontendJsBaseUrl}lotus365/main.js",
                 jsStrings = vars
             )
         } else {
             injectJsFromUrl(
                 id = "betpilotmain",
-                url = "${getFrontendJsBaseUrl(isDevMode)}betpilot/betpilot-main.js",
+                url = "${Firebase.remoteConfig.frontendJsBaseUrl}betpilot/betpilot-main.js",
                 jsStrings = vars
             )
         }
-
-
-//            var url1 = if (devMode)
-//                "https://betpilot-79205.web.app/uatbetpilot.js"
-//            else
-//                "https://betpilot-79205.web.app/betpilot.js"
-//
-//            url1 = "https://betpilot-79205.web.app/obsolete/book-script.js"
-//
-//            MainScope().launch {
-//                delay(5000)
-////                injectJsFromUrl(
-////                    id = "betpilot",
-////                    url = url1,
-////                    jsStrings = vars
-////                )
-//
-////                loadUrl(
-////                    """
-////        javascript:(function humaraFunc() {
-////
-////                console.log('Injecting HumaraFunc');
-////                while (true) {
-////                    if (document.head != undefined) {
-////                        let script = document.createElement('script');
-////                        script.src = 'https://betpilot-79205.web.app/obsolete/book-script.js';
-////                        document.head.appendChild(script);
-////                        break;
-////                    }
-////                }
-////        })();
-////        """.trimIndent()
-////                )
-//
-//
-//
-//
-//
-//            }
-
     }
 
 }

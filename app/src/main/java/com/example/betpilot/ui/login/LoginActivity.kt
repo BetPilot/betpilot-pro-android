@@ -33,7 +33,9 @@ import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.savePassword
 import com.example.betpilot.helpers.saveToken
 import com.example.betpilot.helpers.saveUserName
+import com.example.betpilot.helpers.sharedPrefs
 import com.example.betpilot.helpers.showLToast
+import com.example.betpilot.loggedInUser
 import com.example.betpilot.managers.AppManager
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
@@ -51,6 +53,8 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -135,6 +139,9 @@ class LoginActivity : HelperBaseActivity() {
                 log(it.toJson())
                 if (it == null) showLToast("Login Failed")
                 else {
+
+                    sharedPrefs.loggedInUser = Json.parseToJsonElement(it.toJson())
+
                     val welcome = "Welcome, ${it.username}"
                     showSToast(welcome)
 

@@ -1,6 +1,7 @@
 package com.example.betpilot
 
 import android.app.Application
+import android.content.SharedPreferences
 import com.example.betpilot.helpers.helpers._logPlatform
 import com.example.betpilot.khatu.startMarketBetBookJob
 import com.example.betpilot.khatu.startWsPingJob
@@ -22,6 +23,9 @@ class MyApplication : Application() {
 
     @Inject
     lateinit var sessionManager: SessionManager
+
+    @Inject
+    lateinit var sharedPreferences: SharedPreferences
 
     override fun onCreate() {
         _logPlatform("onCreate() called")
