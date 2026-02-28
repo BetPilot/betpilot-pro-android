@@ -1,7 +1,6 @@
 package com.example.betpilot.ui.login
 
 import android.content.SharedPreferences
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.betpilot.helpers.MLog
@@ -13,7 +12,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UserViewModel @Inject constructor(
-    val sessionManager: SessionManager,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
 
     companion object {
@@ -21,7 +20,6 @@ class UserViewModel @Inject constructor(
     }
 
     private val _currentLoggedInUser = MutableLiveData<LoggedInUserView>()
-    val currentLoggedInUser: LiveData<LoggedInUserView> = _currentLoggedInUser
 
 
     init {
@@ -31,7 +29,7 @@ class UserViewModel @Inject constructor(
         sessionManager.addSessionAddedListener { refreshLoggedInUser() }
     }
 
-    fun refreshLoggedInUser() {
+    private fun refreshLoggedInUser() {
         MLog.d(TAG, "refreshLoggedInUser() called")
         _currentLoggedInUser.postValue(sessionManager.getCurrentSession())
     }
@@ -51,9 +49,6 @@ fun SharedPreferences.getLoggedInUserView() =
 
 fun SharedPreferences.putLoggedInUserView(loggedInUserView: LoggedInUserView?) =
     putObject(LOGGED_IN_USER, loggedInUserView)
-
-fun SharedPreferences.removeLoggedInUserView() =
-    putObject(LOGGED_IN_USER, null)
 
 fun SharedPreferences.putObject(key: String?, any: Any?) = key?.let {
     edit().putString(key, Gson().toJson(any)).apply()

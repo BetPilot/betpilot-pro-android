@@ -5,7 +5,7 @@ import com.example.betpilot.helpers.utils.clearAll
 
 val myApp get() = MyApplication.INSTANCE!!
 
-val sharedPrefs get() = myApp.sharedPreferences
+val myPrefs get() = myApp.sharedPreferences
 
 val prefsManager
     get() = myApp.prefsManager
@@ -26,11 +26,6 @@ fun savePassword(s: String) {
 fun saveToken(s: String) {
     prefsManager.save("TOKEN", s)
 }
-
-fun getToken(): String? {
-    return prefsManager.get("TOKEN")
-}
-
 
 object Keys {
     const val ROLE = "role"
@@ -59,11 +54,7 @@ fun savePilot(s: String) {
     prefsManager.save("pilot", s)
 }
 
-fun saveBookmarkStake(s: String) = prefsManager.save(Keys.bookmarkStake, s)
-fun saveFancyStake(s: String) = prefsManager.save(Keys.fancyStake, s)
-
 fun getRole() = prefsManager.get(Keys.ROLE)
-fun getScript() = prefsManager.get(Keys.script)
 fun getPilot() = prefsManager.get(Keys.pilot)
 fun getBookmarkStake() = prefsManager.get(Keys.bookmarkStake)
 fun getFancyStake() = prefsManager.get(Keys.fancyStake)

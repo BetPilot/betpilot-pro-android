@@ -9,8 +9,3 @@ import kotlinx.coroutines.launch
 
 fun <T> LifecycleOwner.watchLiveData(liveData: LiveData<T>, observer: Observer<in T>) =
     liveData.observe(this, observer)
-
-fun LifecycleOwner.ls(block: suspend CoroutineScope.() -> Unit) =
-    lifecycleScope.launch {
-        block.invoke(this)
-    }

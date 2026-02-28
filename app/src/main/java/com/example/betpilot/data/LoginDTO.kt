@@ -1,6 +1,5 @@
 package com.example.betpilot.data
 
-import com.example.betpilot.data.model.LoggedInUser
 import com.google.gson.annotations.SerializedName
 
 
@@ -29,10 +28,3 @@ class LoginDTO(
     val pilots: String,
 
 )
-
-
-fun LoginDTO.validate(username: String): Result<LoggedInUser> {
-//    if (token.isBlank()) return Result.failure(TokenNotFoundException())
-//    return Result.success(LoggedInUser(username, token))
-    return Result.success(LoggedInUser(username, ""))
-}

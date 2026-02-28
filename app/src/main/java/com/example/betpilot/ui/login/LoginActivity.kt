@@ -13,27 +13,25 @@ import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.lifecycle.Observer
-import com.example.betpilot.DEV_MODE_CLICKER_MAX
+import com.example.betpilot.BuildConfig
+import com.example.betpilot.DEV_MODE_CLICKER_THRESHOLD
 import com.example.betpilot.ENABLE_FILL_LOGIN_DETAILS
 import com.example.betpilot.ENABLE_INITIATE_LOGIN
 import com.example.betpilot.LOGIN_DETAILS_PASSWORD
 import com.example.betpilot.LOGIN_DETAILS_USERNAME
 import com.example.betpilot.MainActivity
-import com.example.betpilot.ROLE_BUTTON_PASSENGER
 import com.example.betpilot.ROLE_PASSENGER
 import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.MLog
-import com.example.betpilot.helpers.debugMode
 import com.example.betpilot.helpers.helpers.HelperBaseActivity
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
-import com.example.betpilot.helpers.input
 import com.example.betpilot.helpers.openScreen
 import com.example.betpilot.helpers.savePassword
 import com.example.betpilot.helpers.saveToken
 import com.example.betpilot.helpers.saveUserName
-import com.example.betpilot.helpers.sharedPrefs
+import com.example.betpilot.helpers.myPrefs
 import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.loggedInUser
 import com.example.betpilot.managers.AppManager
@@ -45,7 +43,6 @@ import com.example.betpilot.state.PREF_APP_ROLE
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_APP_USERNAME
 import com.example.betpilot.toJson
-import com.example.pro.button.ButtonLoginActivity
 import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
 import com.google.firebase.ktx.Firebase
@@ -53,7 +50,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
@@ -91,7 +87,7 @@ class LoginActivity : HelperBaseActivity() {
 
             loginHeader.setOnClickListener {
                 devModeClicker++
-                if(devModeClicker == DEV_MODE_CLICKER_MAX){
+                if(devModeClicker == DEV_MODE_CLICKER_THRESHOLD){
                     appManager.setDevMode(true)
                     devModeClicker = 0
                     showSToast("Dev Mode Activated")
@@ -140,7 +136,7 @@ class LoginActivity : HelperBaseActivity() {
                 if (it == null) showLToast("Login Failed")
                 else {
 
-                    sharedPrefs.loggedInUser = Json.parseToJsonElement(it.toJson())
+                    myPrefs.loggedInUser = Json.parseToJsonElement(it.toJson())
 
                     val welcome = "Welcome, ${it.username}"
                     showSToast(welcome)
@@ -151,13 +147,12 @@ class LoginActivity : HelperBaseActivity() {
                     saveToken(it.token)
 
                     it.username.persist(PREF_APP_USERNAME)
-                    binding.password.input().persist(PREF_APP_PASSWORD)
+                    binding.password.text.toString().persist(PREF_APP_PASSWORD)
                     it.token.persist(PREF_APP_TOKEN)
                     it.role.persist(PREF_APP_ROLE)
                     it.pilots.persist(PREF_APP_OUR_PILOTS)
 
                     when (it.role) {
-                        ROLE_BUTTON_PASSENGER -> proceedButoonLoginActivity()
 
                         ROLE_PASSENGER, ROLE_PILOT -> proceedMainActivity()
 
@@ -213,7 +208,6 @@ class LoginActivity : HelperBaseActivity() {
         PREF_APP_TOKEN.value()?.let {
             val role = PREF_APP_ROLE.value()
             when (role) {
-                ROLE_BUTTON_PASSENGER -> proceedButoonLoginActivity()
                 ROLE_PASSENGER, ROLE_PILOT -> proceedMainActivity()
             }
         }
@@ -225,7 +219,7 @@ class LoginActivity : HelperBaseActivity() {
     private fun setupFirebaseRemoteConfig() {
         val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
 
-        if (debugMode) {
+        if (BuildConfig.DEBUG) {
             val configSettings = remoteConfigSettings {
                 minimumFetchIntervalInSeconds = 2
             }
@@ -248,12 +242,6 @@ class LoginActivity : HelperBaseActivity() {
     private fun proceedMainActivity() {
         log("proceedMainActivity() called")
         openScreen(MainActivity::class.java)
-        finish()
-    }
-
-    private fun proceedButoonLoginActivity() {
-        log("proceedButoonLoginActivity() called")
-        openScreen(ButtonLoginActivity::class.java)
         finish()
     }
 

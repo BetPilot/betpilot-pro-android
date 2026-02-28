@@ -28,13 +28,3 @@ object MLog {
         logst()
     }
 }
-
-fun jslog(s: String?) {
-    if (ENABLE_LOGS) {
-        s?.let {
-            if (it.startsWith(JS_LOG_TAG) or it.startsWith("Uncaught")) {
-                println("[$JS_LOG_TAG] ${s.removePrefix(JS_LOG_TAG)}")
-            }
-        }
-    }
-}

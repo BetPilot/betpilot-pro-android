@@ -9,43 +9,6 @@ import com.example.betpilot.helpers.Javascript.standardJSFunctions
 import com.example.betpilot.helpers.helpers.log
 import java.io.InputStream
 
-fun WebView.injectJsFromAsset(file: String, prependStatements: String = "") {
-    log(
-        "injectJsFromAsset() called with: file = $file, prependStatements = $prependStatements"
-    )
-    try {
-        val inputStream: InputStream = context.assets.open(file)
-        val buffer = ByteArray(inputStream.available())
-        inputStream.read(buffer)
-        inputStream.close()
-        val encoded: String = Base64.encodeToString(buffer, Base64.NO_WRAP)
-        loadUrl(
-            """
-            javascript:(function() {
-                $prependStatements;
-                var parent = document.getElementsByTagName('head').item(0);
-                var script = document.createElement('script');
-                script.type = 'text/javascript';
-                script.innerHTML = window.atob('$encoded');
-                parent.appendChild(script);
-            })()
-            """.trimIndent()
-        )
-    } catch (e: Exception) {
-        e.printStackTrace()
-    }
-}
-
-
-fun WebView.injectJsFromString(jsString: String) {
-    log("injectJsFromString() called with: jsString = $jsString")
-    loadUrl(
-        """
-        javascript:var "$jsString";
-        """
-    )
-}
-
 fun WebView.injectJsFromUrl(id: String, url: String, jsStrings: String = "") {
     log("injectJsFromUrl() called with: id = $id, url = $url, jsStrings = $jsStrings")
     loadUrl(
@@ -100,7 +63,5 @@ object Javascript {
     const val scriptHeader = """sop("Executing JS Snippet");"""
     const val scriptFooter = """sop("Ends JS Snippet");"""
 
-    const val testJS = """sop('Testing JS');"""
-    const val refreshPage = """location.reload(true);"""
     const val click = """.click();"""
 }

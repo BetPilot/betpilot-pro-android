@@ -2,16 +2,11 @@ package com.example.betpilot.di
 
 import com.example.betpilot.Backend
 import com.example.betpilot.ENABLE_API_LOGS
-import com.example.betpilot.api.ApiResponseCodes.FORBIDDEN
-import com.example.betpilot.api.ApiResponseCodes.UNAUTHORIZED
-import com.example.betpilot.api.getApiResponseCode
 import com.example.betpilot.data.LoginDataSource
 import com.example.betpilot.data.LoginRepository
 import com.example.betpilot.data.RoomDataSource
 import com.example.betpilot.data.RoomRepository
 import com.example.betpilot.helpers.MLog
-import com.example.betpilot.helpers.helpers.logDebug
-import com.example.betpilot.managers.SessionManager
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.Module
@@ -25,7 +20,6 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
-import io.ktor.client.plugins.observer.ResponseObserver
 import io.ktor.client.plugins.resources.Resources
 import io.ktor.http.ContentType
 import io.ktor.http.URLProtocol
@@ -47,15 +41,15 @@ object ApiModule {
 
     @Singleton
     @Provides
-    fun provideRoomRepository(roomDataSource: RoomDataSource) = RoomRepository(roomDataSource)
+    fun provideRoomRepository(roomDataSource: RoomDataSource) = RoomRepository()
 
     @Singleton
     @Provides
-    fun provideRoomDataSource(client: HttpClient) = RoomDataSource(client)
+    fun provideRoomDataSource() = RoomDataSource()
 
     @Singleton
     @Provides
-    fun provideKtorHttpClient(sessionManager: SessionManager) = HttpClient(Android) {
+    fun provideKtorHttpClient() = HttpClient(Android) {
 
         install(Resources)
 

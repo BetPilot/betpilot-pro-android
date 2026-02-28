@@ -33,7 +33,6 @@ import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.databinding.FragmentDashboardBinding
 import com.example.betpilot.fromFirebase
 import com.example.betpilot.frontendJsBaseUrl
-import com.example.betpilot.helpers.MLog
 import com.example.betpilot.helpers.getBookmarkStake
 import com.example.betpilot.helpers.getFancyStake
 import com.example.betpilot.helpers.getPilot
@@ -48,16 +47,13 @@ import com.example.betpilot.helpers.injectJsFromUrl
 import com.example.betpilot.helpers.navActionUp
 import com.example.betpilot.helpers.runJS
 import com.example.betpilot.helpers.utils.showAlertDialog
-import com.example.betpilot.helpers.webview.Input
 import com.example.betpilot.helpers.webview.WebView.JAVASCRIPT_INTERFACE_NAME
-import com.example.betpilot.khatu.ENABLE_PING
 import com.example.betpilot.managers.AppManager
 import com.example.betpilot.state.PREF_APP_AUTO_INJECT
 import com.example.betpilot.state.PREF_APP_OUR_PILOTS
 import com.example.betpilot.state.PREF_APP_TOKEN
 import com.example.betpilot.state.PREF_APP_URL
 import com.example.betpilot.ui.home.InputViewModel
-import com.example.betpilot.ui.login.RoomViewModel
 import com.example.betpilot.ui.login.UserViewModel
 import com.example.pro.khatu.persist
 import com.example.pro.khatu.value
@@ -76,8 +72,6 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
     @Inject
     lateinit var appManager: AppManager
 
-    private var isBackPressed = false
-
     private var _binding: FragmentDashboardBinding? = null
 
     private val binding get() = _binding!!
@@ -88,31 +82,15 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
 
     private val inputViewModel: InputViewModel by activityViewModels()
-    private val userViewModel: UserViewModel by activityViewModels()
-    private val roomViewModel: RoomViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        MLog.d(
-            TAG,
-            "onCreateView() called with: inflater = $inflater, container = $container, savedInstanceState = $savedInstanceState"
-        )
 
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
-        listOf(
-            WebViewFeature.SERVICE_WORKER_BASIC_USAGE,
-            WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST,
-            WebViewFeature.SERVICE_WORKER_CACHE_MODE,
-            WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS,
-            WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
-            WebViewFeature.DOCUMENT_START_SCRIPT,
-        ).forEach {
-            log("${it}: ${WebViewFeature.isFeatureSupported(it)}")
-        }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) && ENABLE_SERVICE_WORKER_BLOCKER) {
             log(
                 "onCreateView() called with: inflater = $inflater, container = $container, savedInstanceState = $savedInstanceState"
@@ -121,7 +99,6 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 setServiceWorkerClient(
                     object : ServiceWorkerClientCompat() {
                         override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
-//                        log( "shouldInterceptRequestSWCC() called with: request = $request")
                             log("shouldInterceptRequestSWCC: url = ${request.url}")
                             log("shouldInterceptRequestSWCC: method = ${request.method}")
                             if (request.url.toString().contains("service-worker.js")) {
@@ -172,9 +149,12 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
             doInjection(binding.webView, binding.webView.url)
         }
 
+        binding.footerRight.text = BuildConfig.VERSION_NAME
+
+        binding.windowLocation.text = inputViewModel.url.value
+
         binding.apply {
             webView.apply {
-                val input = createInput(inputViewModel, userViewModel, roomViewModel)
 
                 settings.apply {
                     pluginState = WebSettings.PluginState.ON
@@ -209,7 +189,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 registerForContextMenu(webView)
                 WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
-                webViewClient = MyWebViewClient(input)
+                webViewClient = MyWebViewClient()
 
                 addJavascriptInterface(
                     object {
@@ -285,7 +265,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
 
 
-                loadUrl(input.url)
+                inputViewModel.url.value?.let { loadUrl(it) }
 
 //                Service Worker URL to test ServiceWorker Intercept
 //                loadUrl("https://developers.google.com/web/fundamentals/primers/service-workers/")
@@ -301,7 +281,6 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
 
     override fun onResume() {
         super.onResume()
-        ENABLE_PING = false
     }
 
     private fun showExitConfirmationDialog() {
@@ -315,45 +294,19 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
     }
 
 
-    private fun createInput(
-        inputViewModel: InputViewModel,
-        userViewModel: UserViewModel,
-        roomViewModel: RoomViewModel
-    ) = Input(
-        url = inputViewModel.url.value!!,
-        bookMarkStake = inputViewModel.bookMarkStake.value!!,
-        fancyStake = inputViewModel.fancyStake.value!!,
-        isAdmin = inputViewModel.isAdmin.value!!,
-        token = userViewModel.currentLoggedInUser.value?.token ?: "",
-        socketUser = userViewModel.currentLoggedInUser.value?.id ?: "",
-        allowedSites = roomViewModel.roomResult.value?.success?.allowedSites ?: emptyList(),
-        ignorePatterns = roomViewModel.roomResult.value?.success?.ignorePatterns ?: emptyList(),
-        scriptEndpoint = roomViewModel.roomResult.value?.success?.scriptEndpoint ?: "",
-        room = roomViewModel.roomResult.value?.success?.room ?: "",
-        sitePassword = inputViewModel.sitePassword.value!!,
-        siteUsername = inputViewModel.sitePassword.value!!
-    )
-
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-//        Log.e(TAG, "onTouch: ")
-//        binding.webView.hitTestResult.apply {
-//            println("$type : $extra")
-//        }
         return false
     }
 
 
-    class MyWebViewClient(
-        private val input: Input
-    ) : WebViewClient() {
+    class MyWebViewClient : WebViewClient() {
 
 
         private var finalBlockingUrls: List<String> = emptyList()
         private var finalReplacingUrls: List<String> = emptyList()
-        private lateinit var websiteUrl: String
+        private var websiteUrl: String
 
         init {
-            log("input received: $input")
             websiteUrl = PREF_APP_URL.value()!!
         }
 
@@ -372,7 +325,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
             log("BEFORE")
             log("finalBlockingUrls: Length: ${finalBlockingUrls.size}")
             log("finalBlockingUrls:${finalBlockingUrls.joinToString()}")
-            finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
+//            finalBlockingUrls = blockedUrls.plus(input.ignorePatterns)
             log("AFTER")
             log("finalBlockingUrls: Length: ${finalBlockingUrls.size}")
             log("finalBlockingUrls:${finalBlockingUrls.joinToString()}")
@@ -418,18 +371,6 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
             log("shouldOverrideUrlLoading() called with: request = $request", ENABLE_WV_CLIENT_LOGS)
             return super.shouldOverrideUrlLoading(view, request)
         }
-
-//    @Deprecated("Deprecated in Java")
-//    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-//        log("shouldOverrideUrlLoadingD() called with: url = $url")
-//        return super.shouldOverrideUrlLoading(view, url)
-//    }
-
-//    @Deprecated("Deprecated in Java")
-//    override fun shouldInterceptRequest(view: WebView?, url: String?): WebResourceResponse? {
-//        log("shouldInterceptRequestD() called with: url = $url")
-//        return super.shouldInterceptRequest(view, url)
-//    }
 
         override fun shouldInterceptRequest(
             webView: WebView?,

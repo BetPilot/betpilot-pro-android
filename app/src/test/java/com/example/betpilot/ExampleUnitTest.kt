@@ -2,8 +2,7 @@ package com.example.betpilot
 
 import com.example.betpilot.helpers.decrypt
 import com.example.betpilot.helpers.encrypt
-import com.example.betpilot.helpers.parseIgnorePatterns
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
@@ -51,45 +50,4 @@ class ExampleUnitTest {
         }
     }
 
-    @Test
-    fun testEmptySplitting() {
-        val testString = ""
-
-        val splitted = parseIgnorePatterns(testString)
-
-        val expected: List<String> = listOf()
-        assertEquals(expected, splitted)
-
-    }
-
-    @Test
-    fun testEmptyStringWithSpacesSplitting() {
-        val testString = "    "
-
-        val splitted = parseIgnorePatterns(testString)
-
-        val expected: List<String> = listOf()
-        assertEquals(expected, splitted)
-    }
-
-    @Test
-    fun testEmptyStringWithSpacesAndCommaSplitting() {
-        val testString = " ,   "
-
-        val splitted = parseIgnorePatterns(testString)
-
-        val expected: List<String> = listOf()
-        assertEquals(expected, splitted)
-
-    }
-
-    @Test
-    fun testValidPatternWithSpacesAndCommaSplitting() {
-        val testString = "  ,app.js  , abc.js  "
-
-        val splitted = parseIgnorePatterns(testString)
-
-        val expected: List<String> = listOf("app.js", "abc.js")
-        assertEquals(expected, splitted)
-    }
 }
