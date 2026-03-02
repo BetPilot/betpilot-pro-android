@@ -28,6 +28,7 @@ import com.example.betpilot.BuildConfig
 import com.example.betpilot.ENABLE_SCRIPT_INJECTION
 import com.example.betpilot.ENABLE_SERVICE_WORKER_BLOCKER
 import com.example.betpilot.ENABLE_WV_CLIENT_LOGS
+import com.example.betpilot.FRC
 import com.example.betpilot.alphaWebsiteRegex
 import com.example.betpilot.betaWebsiteRegex
 import com.example.betpilot.databinding.FragmentDashboardBinding
@@ -208,7 +209,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
                 else PREF_APP_URL.value()
 
                 val websiteStartScript =
-                    "${Firebase.remoteConfig.frontendJsBaseUrl}betpilot/website-start/${url}.js"
+                    "${FRC.frontendJsBaseUrl}betpilot/website-start/${url}.js"
 
                 Log.d(
                     TAG,

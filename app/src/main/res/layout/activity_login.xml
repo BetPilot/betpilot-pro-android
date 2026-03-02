@@ -89,7 +89,6 @@
             android:layout_gravity="center"
             android:textSize="18sp"
             android:paddingVertical="10dp"
-            android:enabled="false"
             android:text="@string/action_sign_in" />
 
 

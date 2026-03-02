@@ -5,7 +5,7 @@ package com.example.betpilot.managers
 import android.content.SharedPreferences
 import android.util.Log
 import com.example.betpilot.helpers.helpers.log
-import com.example.betpilot.helpers.utils.clearAll
+import com.example.betpilot.utils.clearAll
 import com.example.betpilot.managers.PreferenceManager.Companion.Keys.FIRST_TIME
 import javax.inject.Inject
 import javax.inject.Singleton

@@ -1,289 +1,120 @@
 package com.example.betpilot.ui.login
 
-import android.app.Activity
+import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.util.Log
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.Toast
 import androidx.activity.addCallback
-import androidx.activity.viewModels
-import androidx.annotation.StringRes
-import androidx.lifecycle.Observer
-import com.example.betpilot.BuildConfig
-import com.example.betpilot.DEV_MODE_CLICKER_THRESHOLD
-import com.example.betpilot.ENABLE_FILL_LOGIN_DETAILS
-import com.example.betpilot.ENABLE_INITIATE_LOGIN
-import com.example.betpilot.LOGIN_DETAILS_PASSWORD
-import com.example.betpilot.LOGIN_DETAILS_USERNAME
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.betpilot.FRC
 import com.example.betpilot.MainActivity
+import com.example.betpilot.PK
 import com.example.betpilot.ROLE_PASSENGER
 import com.example.betpilot.ROLE_PILOT
+import com.example.betpilot.api
+import com.example.betpilot.apiUrl
+import com.example.betpilot.currentUser
 import com.example.betpilot.databinding.ActivityLoginBinding
-import com.example.betpilot.helpers.MLog
-import com.example.betpilot.helpers.helpers.HelperBaseActivity
-import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
-import com.example.betpilot.helpers.openScreen
-import com.example.betpilot.helpers.savePassword
-import com.example.betpilot.helpers.saveToken
-import com.example.betpilot.helpers.saveUserName
-import com.example.betpilot.helpers.myPrefs
-import com.example.betpilot.helpers.showLToast
-import com.example.betpilot.loggedInUser
-import com.example.betpilot.managers.AppManager
-import com.example.betpilot.managers.PreferenceManager
-import com.example.betpilot.managers.SessionManager
-import com.example.betpilot.state.PREF_APP_OUR_PILOTS
-import com.example.betpilot.state.PREF_APP_PASSWORD
-import com.example.betpilot.state.PREF_APP_ROLE
-import com.example.betpilot.state.PREF_APP_TOKEN
-import com.example.betpilot.state.PREF_APP_USERNAME
-import com.example.betpilot.toJson
-import com.example.pro.khatu.persist
-import com.example.pro.khatu.value
-import com.google.firebase.ktx.Firebase
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
-import com.google.firebase.remoteconfig.ktx.remoteConfig
-import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
+import com.example.betpilot.isLoggedIn
+import com.example.betpilot.mySP
+import com.example.betpilot.utils.applyString
+import com.example.betpilot.utils.debug
+import com.example.betpilot.utils.get
+import com.example.betpilot.utils.int
+import com.example.betpilot.utils.string
+import com.example.betpilot.utils.stringify
+import com.example.betpilot.utils.toJsonElement
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.serialization.json.Json
-import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.jsonObject
 
 @AndroidEntryPoint
-class LoginActivity : HelperBaseActivity() {
+class LoginActivity : AppCompatActivity() {
 
-    companion object {
-        private const val TAG = "LoginActivity"
-    }
-
-    private val loginViewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
-    @Inject
-    lateinit var prefsManager: PreferenceManager
-
-    @Inject
-    lateinit var sessionManager: SessionManager
-
-    @Inject
-    lateinit var appManager: AppManager
-
-    private var devModeClicker = 0
+    private val loginListener = SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+        if (key == PK.loginResponse) {
+            if (isLoggedIn) {
+                when (currentUser.string("role")) {
+                    ROLE_PASSENGER, ROLE_PILOT -> {
+                        startActivity(Intent(this, MainActivity::class.java))
+                        finish()
+                    }
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        Log.d(TAG, "onCreate() called with: savedInstanceState = $savedInstanceState")
         super.onCreate(savedInstanceState)
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-//        clearPrefs()
-
-        binding.apply {
-
-            loginHeader.setOnClickListener {
-                devModeClicker++
-                if(devModeClicker == DEV_MODE_CLICKER_THRESHOLD){
-                    appManager.setDevMode(true)
-                    devModeClicker = 0
-                    showSToast("Dev Mode Activated")
-                }
+        binding.password.setOnEditorActionListener { _, actionId, _ ->
+            when (actionId) {
+                EditorInfo.IME_ACTION_DONE -> binding.login.performClick()
             }
+            false
+        }
 
-            loginViewModel.loginFormState.observe(this@LoginActivity, Observer {
-                val loginState = it ?: return@Observer
+        binding.login.setOnClickListener {
+            doLogin(
+                binding.username.text.toString(),
+                binding.password.text.toString()
+            )
+        }
 
-                // disable login button unless both username / password is valid
-                login.isEnabled = loginState.isDataValid
+        onBackPressedDispatcher.addCallback {}
 
-                if (loginState.usernameError == null) {
-                    usernameLayout.isErrorEnabled = false
-                } else {
-                    usernameLayout.error = getString(loginState.usernameError)
-                }
-                if (loginState.passwordError == null) {
-                    passwordLayout.isErrorEnabled = false
-                } else {
-                    passwordLayout.error = getString(loginState.passwordError)
-                }
-            })
-
-            loginViewModel.loginResult.observe(this@LoginActivity, Observer {
-                MLog.d(TAG, "observe() called with loginResult: $it")
-                val loginResult = it ?: return@Observer
-
-                loading.visibility = View.INVISIBLE
-                if (loginResult.error != null) {
-                    showLoginFailed(loginResult.error)
-                }
-                if (loginResult.success != null) {
-                    prefsManager.hasSeenFirstTimeJourney()
-                    sessionManager.addSession(loginResult.success)
-
-                    setResult(Activity.RESULT_OK)
-
-                    //Complete and destroy login activity once successful
-                    finish()
-                }
-            })
-
-            loginViewModel._loginResultNew.observe(this@LoginActivity) {
-                log(it.toJson())
-                if (it == null) showLToast("Login Failed")
-                else {
-
-                    myPrefs.loggedInUser = Json.parseToJsonElement(it.toJson())
-
-                    val welcome = "Welcome, ${it.username}"
-                    showSToast(welcome)
-
-
-                    saveUserName(it.username)
-                    savePassword(binding.password.text.toString())
-                    saveToken(it.token)
-
-                    it.username.persist(PREF_APP_USERNAME)
-                    binding.password.text.toString().persist(PREF_APP_PASSWORD)
-                    it.token.persist(PREF_APP_TOKEN)
-                    it.role.persist(PREF_APP_ROLE)
-                    it.pilots.persist(PREF_APP_OUR_PILOTS)
-
-                    when (it.role) {
-
-                        ROLE_PASSENGER, ROLE_PILOT -> proceedMainActivity()
-
-                        else -> log("Role Unknown: ${it.role}")
-                    }
-
-                }
-
-            }
-
-            username.afterTextChanged {
-                loginViewModel.loginDataChanged(
-                    username.text.toString(),
-                    password.text.toString()
+        debug {
+            binding.login.setOnLongClickListener {
+                doLogin(
+                    "TestPilot",
+                    "12345"
                 )
-            }
-
-            password.apply {
-                afterTextChanged {
-                    loginViewModel.loginDataChanged(
-                        username.text.toString(),
-                        password.text.toString()
-                    )
-                }
-
-                setOnEditorActionListener { _, actionId, _ ->
-                    when (actionId) {
-                        EditorInfo.IME_ACTION_DONE ->
-                            loginViewModel.login(
-                                username.text.toString(),
-                                password.text.toString()
-                            )
-                    }
-                    false
-                }
-
-                login.setOnClickListener {
-                    initiateLoginProcess()
-                }
-            }
-
-            onBackPressedDispatcher.addCallback {
-                MLog.d(TAG, "Back Button Pressed")
-            }
-
-//            binding.betpilotProButton.setOnClickListener {
-//                openScreen(ProActivity::class.java)
-//                finish()
-//            }
-
-        }
-
-        PREF_APP_TOKEN.value()?.let {
-            val role = PREF_APP_ROLE.value()
-            when (role) {
-                ROLE_PASSENGER, ROLE_PILOT -> proceedMainActivity()
+                true
             }
         }
 
-        setupFirebaseRemoteConfig()
-
     }
 
-    private fun setupFirebaseRemoteConfig() {
-        val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
+    private fun doLogin(username: String, password: String) {
+        binding.loading.visibility = View.VISIBLE
 
-        if (BuildConfig.DEBUG) {
-            val configSettings = remoteConfigSettings {
-                minimumFetchIntervalInSeconds = 2
+        lifecycleScope.launch {
+            val loginResponse = api("${FRC.apiUrl}/login?username=$username&password=$password")
+
+            if (loginResponse?.int("status") == 200) {
+                mySP.applyString(PK.loginResponse, loginResponse["data"].toString())
+                showSToast("Login Success")
+            } else {
+                showSToast("Login Failed")
             }
-            remoteConfig.setConfigSettingsAsync(configSettings)
-        }
 
-        remoteConfig.fetchAndActivate()
-            .addOnCompleteListener(this) { task ->
-                log("setupFirebaseRemoteConfig() called with: task = $task")
-                log("setupFirebaseRemoteConfig: isSuccessful: ${task.isSuccessful}")
-                if (task.isSuccessful) {
-                    val updated = task.result
-                    Log.d(TAG, "Config params updated: $updated")
-                } else {
-                }
-            }
-    }
+            binding.loading.visibility = View.INVISIBLE
 
-
-    private fun proceedMainActivity() {
-        log("proceedMainActivity() called")
-        openScreen(MainActivity::class.java)
-        finish()
-    }
-
-    private fun initiateLoginProcess() {
-        log("initiateLoginProcess() called")
-        binding.apply {
-            loading.visibility = View.VISIBLE
-            loginViewModel.login(username.text.toString(), password.text.toString())
         }
     }
 
-    override fun onStop() {
-        log("onStop() called")
-        super.onStop()
-    }
-
-    override fun onDestroy() {
-        log("onDestroy() called")
-        super.onDestroy()
-    }
 
     override fun onResume() {
-        log("onResume() called")
         super.onResume()
+        mySP.registerOnSharedPreferenceChangeListener(loginListener)
     }
 
-    override fun onPostCreate(savedInstanceState: Bundle?) {
-        super.onPostCreate(savedInstanceState)
-        if (ENABLE_FILL_LOGIN_DETAILS) {
-            binding.apply {
-                username.setText(LOGIN_DETAILS_USERNAME)
-                password.setText(LOGIN_DETAILS_PASSWORD)
-            }
-            if (ENABLE_INITIATE_LOGIN) {
-                initiateLoginProcess()
-            }
-        }
-    }
-
-
-    private fun showLoginFailed(@StringRes errorString: Int) {
-        Toast.makeText(applicationContext, errorString, Toast.LENGTH_SHORT).show()
+    override fun onPause() {
+        super.onPause()
+        mySP.unregisterOnSharedPreferenceChangeListener(loginListener)
     }
 }
 

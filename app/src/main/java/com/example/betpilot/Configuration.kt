@@ -27,16 +27,8 @@ fun setConfiguration(){
 }
 
 
-val isDebugMode = BuildConfig.DEBUG
-
 const val ROLE_PASSENGER = "passenger"
 const val ROLE_PILOT = "pilot"
-
-val ENABLE_FILL_LOGIN_DETAILS = isDebugMode
-val ENABLE_INITIATE_LOGIN = false
-
-const val LOGIN_DETAILS_USERNAME = "TestPilot"
-const val LOGIN_DETAILS_PASSWORD = "12345"
 
 val JS_LOG_TAG : String = "JSButtonPro"
 

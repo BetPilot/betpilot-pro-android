@@ -2,9 +2,11 @@ package com.example.betpilot
 
 import android.app.Application
 import android.content.SharedPreferences
-import com.example.betpilot.helpers.helpers._logPlatform
+import android.util.Log
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.managers.SessionManager
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -24,11 +26,15 @@ class MyApplication : Application() {
     lateinit var sharedPreferences: SharedPreferences
 
     override fun onCreate() {
-        _logPlatform("onCreate() called")
+        Log.d(TAG, "onCreate() called")
+
         super.onCreate()
+
         INSTANCE = this
 
-        setConfiguration()
+        Firebase.remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
+
+        Firebase.remoteConfig.fetchAndActivate()
 
     }
 }

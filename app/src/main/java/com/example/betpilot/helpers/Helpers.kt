@@ -1,12 +1,9 @@
 package com.example.betpilot.helpers
 
-import com.example.betpilot.MyApplication
-import com.example.betpilot.helpers.utils.clearAll
+import com.example.betpilot.myApp
+import com.example.betpilot.utils.clearAll
 
-val myApp get() = MyApplication.INSTANCE!!
-
-val myPrefs get() = myApp.sharedPreferences
-
+@Deprecated("")
 val prefsManager
     get() = myApp.prefsManager
 

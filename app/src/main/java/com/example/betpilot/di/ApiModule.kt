@@ -2,6 +2,8 @@ package com.example.betpilot.di
 
 import com.example.betpilot.Backend
 import com.example.betpilot.ENABLE_API_LOGS
+import com.example.betpilot.FRC
+import com.example.betpilot.apiUrl
 import com.example.betpilot.data.LoginDataSource
 import com.example.betpilot.data.LoginRepository
 import com.example.betpilot.data.RoomDataSource
@@ -81,7 +83,7 @@ object ApiModule {
         install(DefaultRequest) {
             url {
                 protocol = URLProtocol.HTTPS
-                host = Firebase.remoteConfig.getString("apiUrl")
+                host = FRC.apiUrl
                 port = Backend.PORT
             }
             contentType(ContentType.Application.Json)
