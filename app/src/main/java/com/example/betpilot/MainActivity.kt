@@ -9,9 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.example.betpilot.databinding.ActivityMainBinding
-import com.example.betpilot.helpers.*
 import com.example.betpilot.helpers.helpers.AppLoggedInActivity
-import com.example.betpilot.ui.login.LoginActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -45,10 +43,6 @@ class MainActivity : AppLoggedInActivity() {
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-    }
-
-    companion object {
-        private const val TAG = "MainActivity"
     }
 
     private lateinit var binding: ActivityMainBinding

@@ -238,7 +238,7 @@ class WebViewFragment : Fragment(), View.OnTouchListener {
             "versionCode": '${BuildConfig.VERSION_CODE}',
             "buildHash": '${BuildConfig.GIT_HASH}',
             "isDebug": ${BuildConfig.DEBUG},
-            "flavor": '${BuildConfig.FLAVOR}',
+            "flavor": '',
             "bookmakerAmountStake": ${getBookmarkStake()},
             "fancyAmountStake": ${getFancyStake()},
             "wssDomain": '${PREF_APP_URL.value()}',
@@ -491,7 +491,7 @@ fun doInjection(view: WebView?, url: String?) {
         val vars = """
                 window.BETPILOT_TOKEN = '${PREF_APP_TOKEN.value()}';
                 window.ENABLE_LOGS = '${BuildConfig.DEBUG}';
-                window.BUILD_FLAVOR = '${BuildConfig.FLAVOR}';
+                window.BUILD_FLAVOR = '';
                 window.BUILD_DEBUG = '${BuildConfig.DEBUG}';
                 window.BUILD_VERSION_NAME = '${BuildConfig.VERSION_NAME}';
                 window.BUILD_VERSION_CODE = '${BuildConfig.VERSION_CODE}';

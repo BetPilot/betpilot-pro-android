@@ -9,7 +9,6 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.FRC
-import com.example.betpilot.MainActivity
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.USERNAME
 import com.example.betpilot.ROLE_PASSENGER
@@ -17,6 +16,7 @@ import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.api
 import com.example.betpilot.apiUrl
 import com.example.betpilot.currentUser
+import com.example.betpilot.dashboard.DashboardActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.isLoggedIn
@@ -35,7 +35,7 @@ class LoginActivity : AppCompatActivity() {
         if (isLoggedIn) {
             when (currentUser.get("role")) {
                 ROLE_PASSENGER, ROLE_PILOT -> {
-                    startActivity(Intent(this, MainActivity::class.java))
+                    startActivity(Intent(this, DashboardActivity::class.java))
                     finish()
                 }
             }
