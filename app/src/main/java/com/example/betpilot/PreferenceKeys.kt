@@ -1,8 +1,7 @@
 package com.example.betpilot
 
-@Suppress("ConstPropertyName")
 object PreferenceKeys {
-    const val firstTime = "ft"
-    const val loggedInUser = "loggedInUser"
-    const val loginResponse = "loginResponse"
+    const val USERNAME: String = "username"
+    const val PASSWORD: String = "password"
+    const val LOGIN_RESPONSE = "loginResponse"
 }

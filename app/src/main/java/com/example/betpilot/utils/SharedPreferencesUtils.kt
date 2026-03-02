@@ -3,7 +3,7 @@ package com.example.betpilot.utils
 import android.content.SharedPreferences
 
 
-fun SharedPreferences.get(key: String) =
+operator fun SharedPreferences.get(key: String) =
     getString(key, null)
 
 fun SharedPreferences.applyString(key: String, value: String?) =

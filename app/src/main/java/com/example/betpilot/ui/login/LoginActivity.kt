@@ -3,17 +3,15 @@ package com.example.betpilot.ui.login
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.widget.EditText
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.FRC
 import com.example.betpilot.MainActivity
 import com.example.betpilot.PK
+import com.example.betpilot.PreferenceKeys.USERNAME
 import com.example.betpilot.ROLE_PASSENGER
 import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.api
@@ -27,28 +25,18 @@ import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.debug
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
-import com.example.betpilot.utils.string
-import com.example.betpilot.utils.stringify
-import com.example.betpilot.utils.toJsonElement
-import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.jsonObject
 
-@AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
 
-    private val loginListener = SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
-        if (key == PK.loginResponse) {
-            if (isLoggedIn) {
-                when (currentUser.string("role")) {
-                    ROLE_PASSENGER, ROLE_PILOT -> {
-                        startActivity(Intent(this, MainActivity::class.java))
-                        finish()
-                    }
+    private val loginListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        if (isLoggedIn) {
+            when (currentUser.get("role")) {
+                ROLE_PASSENGER, ROLE_PILOT -> {
+                    startActivity(Intent(this, MainActivity::class.java))
+                    finish()
                 }
             }
         }
@@ -74,7 +62,11 @@ class LoginActivity : AppCompatActivity() {
             )
         }
 
+        //Block Back button
         onBackPressedDispatcher.addCallback {}
+
+        //Fill saved username
+        mySP[USERNAME]?.let { binding.username.setText(it) }
 
         debug {
             binding.login.setOnLongClickListener {
@@ -95,7 +87,9 @@ class LoginActivity : AppCompatActivity() {
             val loginResponse = api("${FRC.apiUrl}/login?username=$username&password=$password")
 
             if (loginResponse?.int("status") == 200) {
-                mySP.applyString(PK.loginResponse, loginResponse["data"].toString())
+                mySP.applyString(PK.LOGIN_RESPONSE, loginResponse["data"].toString())
+                mySP.applyString(PK.USERNAME, username)
+                mySP.applyString(PK.PASSWORD, password)
                 showSToast("Login Success")
             } else {
                 showSToast("Login Failed")
@@ -118,17 +112,3 @@ class LoginActivity : AppCompatActivity() {
     }
 }
 
-/**
- * Extension function to simplify setting an afterTextChanged action to EditText components.
- */
-fun EditText.afterTextChanged(afterTextChanged: (String) -> Unit) {
-    this.addTextChangedListener(object : TextWatcher {
-        override fun afterTextChanged(editable: Editable?) {
-            afterTextChanged.invoke(editable.toString())
-        }
-
-        override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
-
-        override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
-    })
-}

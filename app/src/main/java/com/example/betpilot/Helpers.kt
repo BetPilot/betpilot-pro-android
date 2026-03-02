@@ -16,9 +16,9 @@ val mySharedPrefs get() = myApp.sharedPreferences
 
 val PK get() = PreferenceKeys
 
-val currentUser get() = mySP.get(PK.loginResponse)!!.toJsonElement().jsonObject
+val currentUser get() = mySP.get(PK.LOGIN_RESPONSE)!!.toJsonElement()
 
-val isLoggedIn get() = mySP.get(PK.loginResponse) != null
+val isLoggedIn get() = mySP.get(PK.LOGIN_RESPONSE) != null
 
 const val TAG = "BetPilot"
 
