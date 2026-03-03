@@ -84,6 +84,7 @@ class WebviewActivity : AppCompatActivity() {
                         FIREBASE_BUNDLE : {
                             "piesocketClusterId": 'free.blr2',
                             "piesocketApiKey": 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT'
+                        }
                     };
             """.trimIndent()
 
