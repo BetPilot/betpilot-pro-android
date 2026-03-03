@@ -87,7 +87,7 @@ class WebviewActivity : AppCompatActivity() {
                     }
             """.trimIndent()
 
-        binding.footerRight.text = "${VERSION_NAME}(${GIT_HASH})"
+        binding.footerRight.text = "${VERSION_NAME} (${GIT_HASH})"
 
         binding.windowLocation.text = currentWebsite
 
