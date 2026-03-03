@@ -84,7 +84,7 @@ class WebviewActivity : AppCompatActivity() {
                         FIREBASE_BUNDLE : {
                             "piesocketClusterId": 'free.blr2',
                             "piesocketApiKey": 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT'
-                    }
+                    };
             """.trimIndent()
 
         binding.footerRight.text = "${VERSION_NAME} (${GIT_HASH})"
@@ -139,6 +139,8 @@ class WebviewActivity : AppCompatActivity() {
         
                 console.log('Injecting Script from URL');
 
+
+                $betpilotVars
                 const script = document.createElement('script');
                 var src = "$currentWSS";
                 script.src = src;
