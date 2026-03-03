@@ -14,6 +14,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.example.betpilot.BuildConfig
+import com.example.betpilot.BuildConfig.GIT_HASH
+import com.example.betpilot.BuildConfig.VERSION_NAME
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
@@ -85,7 +87,7 @@ class WebviewActivity : AppCompatActivity() {
                     }
             """.trimIndent()
 
-        binding.footerRight.text = BuildConfig.VERSION_NAME
+        binding.footerRight.text = "${VERSION_NAME}(${GIT_HASH})"
 
         binding.windowLocation.text = currentWebsite
 
