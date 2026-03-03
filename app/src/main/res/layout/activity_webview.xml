@@ -70,11 +70,12 @@
             tools:ignore="SmallSp" />
 
         <TextView
+            android:id="@+id/footer_center"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:paddingHorizontal="10dp"
-            android:text="BetPilot"
+            android:text="@string/app_name"
             android:textAlignment="center"
             android:textColor="@android:color/white"
             android:textSize="8sp"
