@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
@@ -19,16 +21,20 @@ import com.example.betpilot.BuildConfig.VERSION_NAME
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
+import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.TAG
 import com.example.betpilot.api
 import com.example.betpilot.apiUrl
+import com.example.betpilot.currentUser
 import com.example.betpilot.databinding.ActivityWebviewBinding
 import com.example.betpilot.frontendJsBaseUrl
+import com.example.betpilot.get
 import com.example.betpilot.helpers.helpers.gone
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.helpers.visible
 import com.example.betpilot.helpers.originOnly
+import com.example.betpilot.helpers.toUrl
 import com.example.betpilot.isEnabled
 import com.example.betpilot.mySP
 import com.example.betpilot.somethingIsWrong
@@ -41,6 +47,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 import java.net.URL
 
 class WebviewActivity : AppCompatActivity() {
@@ -72,25 +80,29 @@ class WebviewActivity : AppCompatActivity() {
 
 
         betpilotVars = """
-                    window.BetPilot = {
-
-                        USER_BUNDLE : ${mySP[PK.LOGIN_RESPONSE]},
-                        
-                        ANDROID_BUNDLE: {
-                            "currentWebsite": '$currentWebsite',
-                            "currentWSS": '$currentWSS'
-                        },
-
-                        FIREBASE_BUNDLE : {
-                            "piesocketClusterId": 'free.blr2',
-                            "piesocketApiKey": 'OlXuehMdXU5yhzl6XTPhVilYutT3fljW8Y7BGCaT'
-                        }
+                    window.USER_BUNDLE = ${mySP[PK.LOGIN_RESPONSE]};
+                    
+                    window.ANDROID_BUNDLE = {
+                        "currentWebsite": '$currentWebsite',
+                        "currentWSS": '$currentWSS',
+                        "piesocketClusterId": '${FRC["piesocketClusterId"]}',
+                        "piesocketApiKey": '${FRC["piesocketApiKey"]}'
                     };
             """.trimIndent()
 
-        binding.footerRight.text = "${VERSION_NAME} (${GIT_HASH})"
+        binding.footerRight.text = "$VERSION_NAME ($GIT_HASH)"
 
-        binding.windowLocation.text = currentWebsite
+        binding.headerCenter.text = currentWebsite
+
+        when (currentUser["role"]) {
+            "pilot" ->
+                binding.headerLeft.text = "${currentUser["_id"]} (A)"
+
+            "passenger" ->
+                binding.headerLeft.text = "${currentUser["_id"]} (C)"
+        }
+
+        binding.headerRight.text = currentUser["room"]
 
         binding.fabInject.setOnClickListener { finish() }
 
@@ -122,8 +134,42 @@ class WebviewActivity : AppCompatActivity() {
             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean = true
         }
 
+        val jsIntercepts: Map<String, String> =
+            Json.decodeFromString(FRC["jsIntercepts"])
+
+        val docIntercepts: Map<String, String> =
+            Json.decodeFromString(FRC["docIntercepts"])
+
 
         binding.webView.webViewClient = object : WebViewClient() {
+
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+
+                println("shouldInterceptRequest: url = ${request?.url}")
+
+                jsIntercepts[request?.url?.toString()]?.let {
+                    return WebResourceResponse(
+                        "text/javascript",
+                        "UTF-8",
+                        URL(it).openStream().buffered()
+                    )
+                }
+
+                docIntercepts[request?.url?.toString()]?.let {
+                    return WebResourceResponse(
+                        "text/html",
+                        "UTF-8",
+                        URL(it).openStream().buffered()
+                    )
+                }
+
+
+                return super.shouldInterceptRequest(view, request)
+            }
+
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 log("onPageFinished: called with: url = $url")
@@ -162,6 +208,8 @@ class WebviewActivity : AppCompatActivity() {
                 }
 
             }
+
+
         }
 
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -189,7 +237,7 @@ class WebviewActivity : AppCompatActivity() {
 
         }
 
-        binding.webView.loadUrl(currentWebsite)
+        binding.webView.loadUrl(currentWebsite.toUrl())
 
 
         onBackPressedDispatcher.addCallback {

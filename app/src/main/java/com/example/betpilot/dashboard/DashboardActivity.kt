@@ -90,7 +90,7 @@ class DashboardActivity : AppCompatActivity() {
                 (urlWithAutoInject[it.toString()] ?: true).toString()
             )
 
-            mySP.applyString(PK.WEBSITE, binding.etUrls.text.toString().toUrl())
+            mySP.applyString(PK.WEBSITE, binding.etUrls.text.toString())
 
             startActivity(Intent(this@DashboardActivity, WebviewActivity::class.java))
 
