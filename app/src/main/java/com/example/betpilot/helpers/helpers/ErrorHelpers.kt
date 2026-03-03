@@ -2,10 +2,7 @@ package com.example.betpilot.helpers.helpers
 
 import com.example.betpilot.BuildConfig
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.google.firebase.crashlytics.internal.common.CrashlyticsCore
 import java.lang.RuntimeException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 
 
 var ENABLE_TRACECATCHING = true
@@ -55,4 +52,3 @@ open class MyAppException(exMessage : String) : RuntimeException(exMessage) {
     }
 }
 
-object WebsiteSessionExpiredException : MyAppException("Session Expired")

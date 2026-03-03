@@ -16,9 +16,11 @@ val mySharedPrefs get() = myApp.sharedPreferences
 
 val PK get() = PreferenceKeys
 
-val currentUser get() = mySP.get(PK.LOGIN_RESPONSE)!!.toJsonElement()
+val currentUser get() = mySP[PK.LOGIN_RESPONSE]!!.toJsonElement()
 
-val isLoggedIn get() = mySP.get(PK.LOGIN_RESPONSE) != null
+val isLoggedIn get() = mySP[PK.LOGIN_RESPONSE] != null
+
+val isPilot get() = currentUser["role"] == "pilot"
 
 const val TAG = "BetPilot"
 
@@ -37,7 +39,8 @@ fun somethingIsWrong(
     ui: Int = 1,
     pst: Boolean = false
 ) {
-    Log.e(TAG, "somethingIsWrong() called")
+    println("somethingIsWrong called with errorCode: $errorCode, ui: $ui, pst: $pst")
+
     if (ui > 0) {
         val error =
             if (errorCode != null)

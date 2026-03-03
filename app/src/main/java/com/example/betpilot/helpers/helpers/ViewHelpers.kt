@@ -15,6 +15,8 @@ fun View?.visible() = this?.run { visibility = View.VISIBLE }
 
 fun View?.gone() = this?.run { visibility = View.GONE }
 
+fun View.invisible() = apply { visibility = View.INVISIBLE }
+
 fun Fragment.viv(@IdRes id: Int): View? = traceCatching {
     requireActivity().vid<View>(id)
 }.getOrNull()

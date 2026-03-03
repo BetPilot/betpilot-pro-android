@@ -7,6 +7,7 @@ import com.example.betpilot.utils.clearAll
 val prefsManager
     get() = myApp.prefsManager
 
+@Deprecated("")
 fun clearPrefs() = prefsManager.sharedPreferences.clearAll()
 
 
