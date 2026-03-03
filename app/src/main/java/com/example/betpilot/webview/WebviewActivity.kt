@@ -79,7 +79,7 @@ class WebviewActivity : AppCompatActivity() {
         currentWebsite = mySP[PK.WEBSITE]!!
 
         currentWSS =
-            "${FRC.frontendJsBaseUrl}/betpilot/v2/wss/${currentWebsite.originOnly()}.user.js"
+            "${FRC.frontendJsBaseUrl}/betpilot/v2/wss/${currentWebsite.originOnly()}.js"
 
         println("currentWebsite: $currentWebsite")
         println("currentWSS: $currentWSS")
