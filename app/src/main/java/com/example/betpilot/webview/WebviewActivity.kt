@@ -214,7 +214,7 @@ class WebviewActivity : AppCompatActivity() {
 
                 require(FRC.isEnabled)
 
-                require(api(FRC.apiUrl + "/config?token=" + mySP[LOGIN_TOKEN])!!.int("status") == 200)
+                require(api("${FRC.apiUrl}/config?token=${mySP[LOGIN_TOKEN]}")!!.int("status") == 200)
 
 
             }.onFailure {
