@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
@@ -130,6 +132,10 @@ class WebviewActivity : AppCompatActivity() {
 
         registerForContextMenu(binding.webView)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+
+        binding.webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean = true
+        }
 
 
         binding.webView.webViewClient = object : WebViewClient() {
