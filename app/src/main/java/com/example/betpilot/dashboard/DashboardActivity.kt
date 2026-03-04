@@ -3,6 +3,9 @@ package com.example.betpilot.dashboard
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.WebStorage
+import android.webkit.WebView
 import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -102,16 +105,37 @@ class DashboardActivity : AppCompatActivity() {
         binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
 
 
-        binding.fabLogout.setOnClickListener {
-            mySP.clearAll()
-            startActivity(Intent(this@DashboardActivity, LoginActivity::class.java))
-            finish()
-        }
+        binding.fabLogout.setOnClickListener { logout() }
 
 
         //set last used website
         mySP[PK.WEBSITE]?.let { binding.etUrls.setText(it.originOnly()) }
 
+    }
+
+    private fun logout() {
+        showSToast("Session Expired")
+
+
+        mySP.clearAll()
+
+        CookieManager.getInstance().removeAllCookies(null)
+        CookieManager.getInstance().flush()
+
+        WebStorage.getInstance().deleteAllData()
+
+
+        WebView(this@DashboardActivity).apply {
+            clearCache(true)
+            clearHistory()
+            clearFormData()
+            destroy()
+        }
+
+
+
+        startActivity(Intent(this@DashboardActivity, LoginActivity::class.java))
+        finish()
     }
 
     override fun onResume() {
@@ -139,10 +163,7 @@ class DashboardActivity : AppCompatActivity() {
 
 
             }.onFailure {
-                showSToast("Session Expired")
-                mySP.clearAll()
-                startActivity(Intent(this@DashboardActivity, LoginActivity::class.java))
-                finish()
+                logout()
             }
 
         }

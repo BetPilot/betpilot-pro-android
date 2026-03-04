@@ -8,6 +8,7 @@ import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
@@ -123,6 +124,7 @@ class WebviewActivity : AppCompatActivity() {
             databaseEnabled = true
             domStorageEnabled = true
             defaultTextEncodingName = "utf-8"
+            cacheMode = LOAD_CACHE_ELSE_NETWORK
         }
 
 
