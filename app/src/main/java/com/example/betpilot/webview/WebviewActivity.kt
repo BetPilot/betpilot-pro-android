@@ -257,6 +257,11 @@ class WebviewActivity : AppCompatActivity() {
         checkSession()
     }
 
+    override fun onDestroy() {
+        binding.webView.destroy()
+        super.onDestroy()
+
+    }
 
     private fun checkSession() {
 
