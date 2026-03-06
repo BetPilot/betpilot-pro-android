@@ -22,7 +22,6 @@ import com.example.betpilot.BuildConfig.VERSION_NAME
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
-import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.TAG
 import com.example.betpilot.api
 import com.example.betpilot.apiUrl
@@ -50,6 +49,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.net.URL
 
 class WebviewActivity : AppCompatActivity() {
@@ -139,9 +140,11 @@ class WebviewActivity : AppCompatActivity() {
         val jsIntercepts: Map<String, String> =
             Json.decodeFromString(FRC["jsIntercepts"])
 
-        val docIntercepts: Map<String, String> =
-            Json.decodeFromString(FRC["docIntercepts"])
 
+        val docIntercepts = Json.parseToJsonElement(FRC["wss"])
+            .jsonObject[currentWebsite]
+            ?.jsonObject?.get("docIntercepts")
+            ?.jsonObject?.mapValues { it.value.jsonPrimitive.content }
 
         binding.webView.webViewClient = object : WebViewClient() {
 
@@ -160,14 +163,24 @@ class WebviewActivity : AppCompatActivity() {
                     )
                 }
 
-                docIntercepts[request?.url?.toString()]?.let {
-                    return WebResourceResponse(
-                        "text/html",
-                        "UTF-8",
-                        URL(it).openStream().buffered()
-                    )
-                }
 
+                if (request?.url?.toString()?.originOnly() == currentWebsite) {
+
+                    docIntercepts?.let {
+                        var html = URL(request.url?.toString()).readText()
+
+                        docIntercepts.forEach {
+                            html = html.replace(it.key, it.value)
+                        }
+
+                        return WebResourceResponse(
+                            "text/html",
+                            "UTF-8",
+                            html.byteInputStream()
+                        )
+                    }
+
+                }
 
                 return super.shouldInterceptRequest(view, request)
             }
