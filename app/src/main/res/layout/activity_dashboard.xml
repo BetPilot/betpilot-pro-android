@@ -18,7 +18,7 @@
             android:gravity="center"
             android:orientation="vertical"
             android:paddingHorizontal="30dp"
-            app:layout_constraintBottom_toTopOf="@+id/fab"
+            app:layout_constraintBottom_toTopOf="@+id/proceed"
             app:layout_constraintTop_toTopOf="parent"
             tools:context=".ui.home.InputFragment">
 
@@ -43,60 +43,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:hint="@string/website"
-                    android:inputType="text"
                     android:maxLines="1"
                     tools:text="@string/lorem_ipsum" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingVertical="@dimen/input_fragment_inputs_spacing"
-                android:visibility="gone">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_room"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:editable="false"
-                    android:hint="Room" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingVertical="@dimen/input_fragment_inputs_spacing">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_site_username"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:editable="false"
-                    android:hint="Room"
-                    android:visibility="gone" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingVertical="@dimen/input_fragment_inputs_spacing">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_site_password"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:editable="false"
-                    android:hint="Room"
-                    android:visibility="gone" />
-
-            </com.google.android.material.textfield.TextInputLayout>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -113,7 +64,8 @@
             app:layout_constraintStart_toEndOf="@+id/tv_mode"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/linearLayoutCompat"
-            app:layout_constraintVertical_bias="0.5" />
+            app:layout_constraintVertical_bias="0.5"
+            tools:ignore="ContentDescription" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tv_mode"
@@ -122,7 +74,7 @@
             android:textSize="18sp"
             android:textStyle="italic"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/fab"
+            app:layout_constraintEnd_toStartOf="@+id/proceed"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@id/fab_logout"
             app:layout_constraintTop_toBottomOf="@+id/linearLayoutCompat"
@@ -130,7 +82,7 @@
             tools:text="Admin Mode" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fab"
+            android:id="@+id/proceed"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="40dp"
@@ -140,7 +92,8 @@
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/tv_mode"
             app:layout_constraintTop_toBottomOf="@+id/linearLayoutCompat"
-            app:layout_constraintVertical_bias="0.5" />
+            app:layout_constraintVertical_bias="0.5"
+            tools:ignore="ContentDescription" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

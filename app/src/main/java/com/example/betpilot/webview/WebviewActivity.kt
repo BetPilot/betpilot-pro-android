@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -29,10 +30,8 @@ import com.example.betpilot.currentUser
 import com.example.betpilot.databinding.ActivityWebviewBinding
 import com.example.betpilot.frontendJsBaseUrl
 import com.example.betpilot.get
-import com.example.betpilot.helpers.helpers.gone
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
-import com.example.betpilot.helpers.helpers.visible
 import com.example.betpilot.helpers.originOnly
 import com.example.betpilot.helpers.toUrl
 import com.example.betpilot.isEnabled
@@ -256,11 +255,11 @@ class WebviewActivity : AppCompatActivity() {
 
 
         onBackPressedDispatcher.addCallback {
-            binding.fabInject.visible()
+            binding.fabInject.visibility = View.VISIBLE
 
             lifecycleScope.launch {
                 delay(3000L)
-                binding.fabInject.gone()
+                binding.fabInject.visibility = View.GONE
             }
         }
     }

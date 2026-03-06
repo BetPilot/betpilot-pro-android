@@ -3,14 +3,14 @@ package com.example.betpilot.dashboard
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
@@ -19,11 +19,8 @@ import com.example.betpilot.apiUrl
 import com.example.betpilot.currentUser
 import com.example.betpilot.databinding.ActivityDashboardBinding
 import com.example.betpilot.get
-import com.example.betpilot.helpers.helpers.invisible
 import com.example.betpilot.helpers.helpers.showSToast
-import com.example.betpilot.helpers.helpers.visible
 import com.example.betpilot.helpers.originOnly
-import com.example.betpilot.helpers.toUrl
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isPilot
 import com.example.betpilot.mySP
@@ -36,6 +33,8 @@ import com.example.betpilot.webview.WebviewActivity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 
 class DashboardActivity : AppCompatActivity() {
 
@@ -85,7 +84,16 @@ class DashboardActivity : AppCompatActivity() {
 
         }
 
-        binding.fab.setOnClickListener {
+        binding.proceed.setOnClickListener {
+
+            val wss = Json.parseToJsonElement(FRC["wss"])
+                .jsonObject[binding.etUrls.text.toString()]
+                ?.jsonObject
+
+            if (wss == null) {
+                showSToast("Website not supported")
+                return@setOnClickListener
+            }
 
             //proceed to Webview
             mySP.applyString(
@@ -147,8 +155,8 @@ class DashboardActivity : AppCompatActivity() {
     private fun checkSession() {
 
 
-        binding.inputLayout.invisible()
-        binding.loaderContainer.visible()
+        binding.inputLayout.visibility = View.INVISIBLE
+        binding.loaderContainer.visibility = View.VISIBLE
 
         lifecycleScope.launch {
             runCatching {
@@ -158,8 +166,8 @@ class DashboardActivity : AppCompatActivity() {
                 require(api(FRC.apiUrl + "/config?token=" + mySP[LOGIN_TOKEN])!!.int("status") == 200)
 
 
-                binding.inputLayout.visible()
-                binding.loaderContainer.invisible()
+                binding.inputLayout.visibility = View.VISIBLE
+                binding.loaderContainer.visibility = View.INVISIBLE
 
 
             }.onFailure {

@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.SharedPreferences
 import android.util.Log
 import com.example.betpilot.managers.PreferenceManager
-import com.example.betpilot.managers.SessionManager
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.hilt.android.HiltAndroidApp
@@ -18,9 +17,6 @@ class MyApplication : Application() {
 
     @Inject
     lateinit var prefsManager: PreferenceManager
-
-    @Inject
-    lateinit var sessionManager: SessionManager
 
     @Inject
     lateinit var sharedPreferences: SharedPreferences

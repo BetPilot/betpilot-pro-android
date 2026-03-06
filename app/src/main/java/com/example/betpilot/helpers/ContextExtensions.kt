@@ -2,15 +2,8 @@ package com.example.betpilot.helpers
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.OpenableColumns
-import android.provider.Settings
 import android.widget.Toast
-import com.example.betpilot.helpers.helpers.mainDispatcher
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.withContext
-import java.io.IOException
 
 //Context Extension Functions
 fun Context?.showSToast(s: String) = showToast(s, Toast.LENGTH_SHORT)

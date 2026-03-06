@@ -4,13 +4,7 @@ import com.example.betpilot.Backend
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.FRC
 import com.example.betpilot.apiUrl
-import com.example.betpilot.data.LoginDataSource
-import com.example.betpilot.data.LoginRepository
-import com.example.betpilot.data.RoomDataSource
-import com.example.betpilot.data.RoomRepository
 import com.example.betpilot.helpers.MLog
-import com.google.firebase.ktx.Firebase
-import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,22 +26,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object ApiModule {
-
-    @Singleton
-    @Provides
-    fun provideLoginRepository(loginDataSource: LoginDataSource) = LoginRepository(loginDataSource)
-
-    @Singleton
-    @Provides
-    fun provideLoginDataSource(client: HttpClient) = LoginDataSource(client)
-
-    @Singleton
-    @Provides
-    fun provideRoomRepository(roomDataSource: RoomDataSource) = RoomRepository()
-
-    @Singleton
-    @Provides
-    fun provideRoomDataSource() = RoomDataSource()
 
     @Singleton
     @Provides
