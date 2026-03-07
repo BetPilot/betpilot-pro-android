@@ -114,6 +114,15 @@ class WebviewActivity : AppCompatActivity() {
             finish()
         }
 
+        binding.btRefreshWebview.setOnClickListener {
+            myApp.mAnalytics.logEvent("Refresh Webview Clicked", mapOf(
+                "webviewUrl" to binding.webView.url
+            ))
+
+            binding.webView.clearCache(true)
+            binding.webView.reload()
+        }
+
 
         binding.webView.settings.apply {
             javaScriptCanOpenWindowsAutomatically = true
@@ -264,10 +273,12 @@ class WebviewActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback {
             binding.btCloseWebview.visibility = View.VISIBLE
+            binding.btRefreshWebview.visibility = View.VISIBLE
 
             lifecycleScope.launch {
                 delay(3000L)
                 binding.btCloseWebview.visibility = View.GONE
+                binding.btRefreshWebview.visibility = View.GONE
             }
         }
     }
