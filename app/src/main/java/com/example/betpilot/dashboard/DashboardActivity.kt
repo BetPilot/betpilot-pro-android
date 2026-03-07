@@ -3,7 +3,6 @@ package com.example.betpilot.dashboard
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
-import android.text.InputType
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebStorage
@@ -21,8 +20,11 @@ import com.example.betpilot.databinding.ActivityDashboardBinding
 import com.example.betpilot.get
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.originOnly
+import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isPilot
+import com.example.betpilot.logEvent
+import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.ui.login.LoginActivity
 import com.example.betpilot.utils.applyString
@@ -103,6 +105,14 @@ class DashboardActivity : AppCompatActivity() {
 
             mySP.applyString(PK.WEBSITE, binding.etUrls.text.toString())
 
+
+            myApp.mAnalytics.logEvent(
+                "proceedClicked",
+                mapOf(
+                    "wss" to binding.etUrls.text.toString(),
+                )
+            )
+
             startActivity(Intent(this@DashboardActivity, WebviewActivity::class.java))
 
         }
@@ -122,8 +132,6 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun logout() {
-        showSToast("Session Expired")
-
 
         mySP.clearAll()
 
@@ -139,6 +147,8 @@ class DashboardActivity : AppCompatActivity() {
             clearFormData()
             destroy()
         }
+
+        myApp.mAnalytics.reset()
 
 
 
@@ -169,8 +179,30 @@ class DashboardActivity : AppCompatActivity() {
                 binding.inputLayout.visibility = View.VISIBLE
                 binding.loaderContainer.visibility = View.INVISIBLE
 
+                myApp.mAnalytics.logEvent(
+                    "checkSession",
+                    mapOf(
+                        "status" to true,
+                        "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
+                    )
+                )
+
+
+                println("checkSession : valid")
+
 
             }.onFailure {
+
+                println("checkSession : invalid")
+
+                myApp.mAnalytics.logEvent(
+                    "checkSession",
+                    mapOf(
+                        "status" to false,
+                        "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
+                    )
+                )
+
                 logout()
             }
 

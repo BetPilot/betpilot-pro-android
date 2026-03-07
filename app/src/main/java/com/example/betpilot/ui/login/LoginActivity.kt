@@ -1,7 +1,6 @@
 package com.example.betpilot.ui.login
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -11,22 +10,23 @@ import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.USERNAME
-import com.example.betpilot.ROLE_PASSENGER
-import com.example.betpilot.ROLE_PILOT
 import com.example.betpilot.api
 import com.example.betpilot.apiUrl
-import com.example.betpilot.currentUser
 import com.example.betpilot.dashboard.DashboardActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.helpers.showSToast
+import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isLoggedIn
+import com.example.betpilot.logEvent
+import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.debug
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 class LoginActivity : AppCompatActivity() {
 
@@ -92,13 +92,30 @@ class LoginActivity : AppCompatActivity() {
                 mySP.applyString(PK.USERNAME, username)
                 mySP.applyString(PK.PASSWORD, password)
 
-                loginResponse["data"]!!.let {
-                    mySP.applyString(PK.LOGIN_RESPONSE, it.toString())
-                    mySP.applyString(PK.LOGIN_TOKEN, it["token"])
-                }
+                val loginData = loginResponse["data"]!!
+
+
+                mySP.applyString(PK.LOGIN_RESPONSE, loginData.toString())
+                mySP.applyString(PK.LOGIN_TOKEN, loginData["token"])
 
                 showSToast("Login Success")
 
+                myApp.mAnalytics.logEvent(
+                    "login",
+                    mapOf(
+                        "username" to loginData["_id"],
+                        "role" to loginData["role"],
+                        "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
+                    )
+                )
+
+                myApp.mAnalytics.identify(loginData["_id"])
+
+                myApp.mAnalytics.registerSuperProperties(JSONObject().apply {
+                    put("username", loginData["_id"])
+                    put("role", loginData["role"])
+                    put("loginTime", System.currentTimeMillis())
+                })
 
                 proceedToDashboard()
             }.onFailure {

@@ -12,9 +12,9 @@ fun String.toJsonElement() = Json.parseToJsonElement(this)
 
 fun Any?.stringify(): String = Gson().toJson(this)
 
-operator fun JsonElement.get(key: String) = jsonObject[key]!!.jsonPrimitive.content
+operator fun JsonElement.get(key: String) = jsonObject[key]?.jsonPrimitive?.content
 
-fun JsonElement.int(key: String) = jsonObject[key]!!.jsonPrimitive.int
+fun JsonElement.int(key: String) = jsonObject[key]?.jsonPrimitive?.int
 
-fun JsonElement.bool(key: String) = jsonObject[key]!!.jsonPrimitive.boolean
+fun JsonElement.bool(key: String) = jsonObject[key]?.jsonPrimitive?.boolean
 

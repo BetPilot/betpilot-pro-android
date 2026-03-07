@@ -1,12 +1,14 @@
 package com.example.betpilot
 
-import android.util.Log
+import android.provider.Settings
 import android.widget.Toast
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.toJsonElement
+import com.mixpanel.android.mpmetrics.MixpanelAPI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.jsonObject
+import org.json.JSONObject
 import java.net.URL
 
 
@@ -26,9 +28,9 @@ const val TAG = "BetPilot"
 
 suspend fun api(url: String) = withContext(Dispatchers.IO) {
     runCatching {
-        Log.d(TAG, "api() called with url: $url")
         val res = URL(url).readText()
-        Log.d(TAG, "api() returned: $res")
+        println("api() url: $url")
+        println("api() returned: $res")
         res.toJsonElement().jsonObject
     }.getOrNull()
 }
@@ -57,3 +59,28 @@ fun somethingIsWrong(
 }
 
 val myApp get() = MyApplication.INSTANCE!!
+
+fun MixpanelAPI.logEvent(eventName: String, bundle: Map<String, Any?>) {
+    track(eventName, JSONObject().apply {
+        bundle.forEach { (key, value) ->
+            if (value == null) {
+                put(key, "null")
+            } else {
+                put(key, value)
+            }
+        }
+    })
+
+    if (BuildConfig.DEBUG) {
+        flush()
+    }
+}
+
+
+val MyApplication.isDeveloperOptionsEnabled
+    get() = runCatching {
+        Settings.Global.getInt(
+            contentResolver,
+            Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0
+        ) != 0
+    }.getOrNull()

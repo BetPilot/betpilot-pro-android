@@ -6,6 +6,7 @@ import android.util.Log
 import com.example.betpilot.managers.PreferenceManager
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.mixpanel.android.mpmetrics.MixpanelAPI
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -21,12 +22,18 @@ class MyApplication : Application() {
     @Inject
     lateinit var sharedPreferences: SharedPreferences
 
+    lateinit var mAnalytics: MixpanelAPI
+
     override fun onCreate() {
         Log.d(TAG, "onCreate() called")
 
         super.onCreate()
 
         INSTANCE = this
+
+        mAnalytics = MixpanelAPI.getInstance(this, BuildConfig.MIXPANEL_TOKEN, true)
+
+        mAnalytics.setEnableLogging(true)
 
         Firebase.remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
 
