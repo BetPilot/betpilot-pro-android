@@ -33,7 +33,9 @@ class MyApplication : Application() {
 
         mAnalytics = MixpanelAPI.getInstance(this, BuildConfig.MIXPANEL_TOKEN, true)
 
-        mAnalytics.setEnableLogging(true)
+        mAnalytics.run {
+            setEnableLogging(BuildConfig.DEBUG)
+        }
 
         Firebase.remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
 

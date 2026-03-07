@@ -35,6 +35,8 @@ import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.originOnly
 import com.example.betpilot.helpers.toUrl
 import com.example.betpilot.isEnabled
+import com.example.betpilot.logEvent
+import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.somethingIsWrong
 import com.example.betpilot.ui.login.LoginActivity
@@ -46,7 +48,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -106,7 +107,12 @@ class WebviewActivity : AppCompatActivity() {
 
         binding.headerRight.text = currentUser["room"]
 
-        binding.fabInject.setOnClickListener { finish() }
+        binding.btCloseWebview.setOnClickListener {
+            myApp.mAnalytics.logEvent("Close Webview Clicked", mapOf(
+                "webviewUrl" to binding.webView.url
+            ))
+            finish()
+        }
 
 
         binding.webView.settings.apply {
@@ -257,11 +263,11 @@ class WebviewActivity : AppCompatActivity() {
 
 
         onBackPressedDispatcher.addCallback {
-            binding.fabInject.visibility = View.VISIBLE
+            binding.btCloseWebview.visibility = View.VISIBLE
 
             lifecycleScope.launch {
                 delay(3000L)
-                binding.fabInject.visibility = View.GONE
+                binding.btCloseWebview.visibility = View.GONE
             }
         }
     }

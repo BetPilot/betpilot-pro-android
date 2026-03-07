@@ -86,7 +86,15 @@ class DashboardActivity : AppCompatActivity() {
 
         }
 
-        binding.proceed.setOnClickListener {
+        binding.buttonProceed.setOnClickListener {
+
+            myApp.mAnalytics.logEvent(
+                "Proceed Clicked",
+                mapOf(
+                    "etUrl" to binding.etUrls.text.toString(),
+                )
+            )
+
 
             val wss = Json.parseToJsonElement(FRC["wss"])
                 .jsonObject[binding.etUrls.text.toString()]
@@ -106,13 +114,6 @@ class DashboardActivity : AppCompatActivity() {
             mySP.applyString(PK.WEBSITE, binding.etUrls.text.toString())
 
 
-            myApp.mAnalytics.logEvent(
-                "proceedClicked",
-                mapOf(
-                    "wss" to binding.etUrls.text.toString(),
-                )
-            )
-
             startActivity(Intent(this@DashboardActivity, WebviewActivity::class.java))
 
         }
@@ -123,7 +124,7 @@ class DashboardActivity : AppCompatActivity() {
         binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
 
 
-        binding.fabLogout.setOnClickListener { logout() }
+        binding.buttonLogout.setOnClickListener { requestLogout() }
 
 
         //set last used website
@@ -131,7 +132,10 @@ class DashboardActivity : AppCompatActivity() {
 
     }
 
-    private fun logout() {
+    private fun requestLogout() {
+
+        myApp.mAnalytics.logEvent("Logout Clicked")
+
 
         mySP.clearAll()
 
@@ -148,9 +152,13 @@ class DashboardActivity : AppCompatActivity() {
             destroy()
         }
 
-        myApp.mAnalytics.reset()
+        myApp.mAnalytics.run {
+            flush()
+            reset()
+        }
 
 
+        myApp.mAnalytics.logEvent("Logout")
 
         startActivity(Intent(this@DashboardActivity, LoginActivity::class.java))
         finish()
@@ -203,7 +211,7 @@ class DashboardActivity : AppCompatActivity() {
                     )
                 )
 
-                logout()
+                requestLogout()
             }
 
         }

@@ -38,7 +38,7 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.password.setOnEditorActionListener { _, actionId, _ ->
+        binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
             when (actionId) {
                 EditorInfo.IME_ACTION_DONE -> binding.login.performClick()
             }
@@ -47,8 +47,8 @@ class LoginActivity : AppCompatActivity() {
 
         binding.login.setOnClickListener {
             doLogin(
-                binding.username.text.toString(),
-                binding.password.text.toString()
+                binding.etUsername.text.toString(),
+                binding.etPassword.text.toString()
             )
         }
 
@@ -56,7 +56,7 @@ class LoginActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback {}
 
         //Fill saved username
-        mySP[USERNAME]?.let { binding.username.setText(it) }
+        mySP[USERNAME]?.let { binding.etUsername.setText(it) }
 
         if (isLoggedIn) {
             proceedToDashboard()
@@ -89,10 +89,21 @@ class LoginActivity : AppCompatActivity() {
 
                 require(loginResponse.int("status") == 200)
 
+
+                val loginData = loginResponse["data"]!!
+
+                myApp.mAnalytics.logEvent(
+                    "Login",
+                    mapOf(
+                        "username" to loginData["_id"],
+                        "role" to loginData["role"],
+                        "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
+                    )
+                )
+
                 mySP.applyString(PK.USERNAME, username)
                 mySP.applyString(PK.PASSWORD, password)
 
-                val loginData = loginResponse["data"]!!
 
 
                 mySP.applyString(PK.LOGIN_RESPONSE, loginData.toString())
@@ -100,14 +111,6 @@ class LoginActivity : AppCompatActivity() {
 
                 showSToast("Login Success")
 
-                myApp.mAnalytics.logEvent(
-                    "login",
-                    mapOf(
-                        "username" to loginData["_id"],
-                        "role" to loginData["role"],
-                        "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
-                    )
-                )
 
                 myApp.mAnalytics.identify(loginData["_id"])
 
@@ -119,6 +122,16 @@ class LoginActivity : AppCompatActivity() {
 
                 proceedToDashboard()
             }.onFailure {
+
+                myApp.mAnalytics.logEvent(
+                    "Login",
+                    mapOf(
+                        "status" to true,
+                        "etUsername" to username,
+                        "etPassword" to password,
+                        "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
+                    )
+                )
 
                 showSToast("Login Failed")
             }

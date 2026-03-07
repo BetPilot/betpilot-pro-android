@@ -60,16 +60,21 @@ fun somethingIsWrong(
 
 val myApp get() = MyApplication.INSTANCE!!
 
-fun MixpanelAPI.logEvent(eventName: String, bundle: Map<String, Any?>) {
-    track(eventName, JSONObject().apply {
-        bundle.forEach { (key, value) ->
-            if (value == null) {
-                put(key, "null")
-            } else {
-                put(key, value)
+fun MixpanelAPI.logEvent(eventName: String, bundle: Map<String, Any?>? = null) {
+    track(
+        eventName,
+        bundle?.run {
+            JSONObject().apply {
+                bundle.forEach { (key, value) ->
+                    if (value == null) {
+                        put(key, "null")
+                    } else {
+                        put(key, value)
+                    }
+                }
             }
         }
-    })
+    )
 
     if (BuildConfig.DEBUG) {
         flush()
