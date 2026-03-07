@@ -124,7 +124,10 @@ class DashboardActivity : AppCompatActivity() {
         binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
 
 
-        binding.buttonLogout.setOnClickListener { requestLogout() }
+        binding.buttonLogout.setOnClickListener {
+            myApp.mAnalytics.logEvent("Logout Clicked")
+            requestLogout()
+        }
 
 
         //set last used website
@@ -133,10 +136,6 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun requestLogout() {
-
-        myApp.mAnalytics.logEvent("Logout Clicked")
-
-
         mySP.clearAll()
 
         CookieManager.getInstance().removeAllCookies(null)
@@ -167,10 +166,10 @@ class DashboardActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        checkSession()
+        verifySession()
     }
 
-    private fun checkSession() {
+    private fun verifySession() {
 
 
         binding.inputLayout.visibility = View.INVISIBLE
@@ -188,7 +187,7 @@ class DashboardActivity : AppCompatActivity() {
                 binding.loaderContainer.visibility = View.INVISIBLE
 
                 myApp.mAnalytics.logEvent(
-                    "checkSession",
+                    "Verify Session",
                     mapOf(
                         "status" to true,
                         "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
@@ -196,15 +195,15 @@ class DashboardActivity : AppCompatActivity() {
                 )
 
 
-                println("checkSession : valid")
+                println("verifySession : valid")
 
 
             }.onFailure {
 
-                println("checkSession : invalid")
+                println("verifySession : invalid")
 
                 myApp.mAnalytics.logEvent(
-                    "checkSession",
+                    "Verify Session",
                     mapOf(
                         "status" to false,
                         "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled

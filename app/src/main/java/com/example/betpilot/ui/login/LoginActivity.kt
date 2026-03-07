@@ -27,6 +27,10 @@ import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class LoginActivity : AppCompatActivity() {
 
@@ -111,14 +115,29 @@ class LoginActivity : AppCompatActivity() {
 
                 showSToast("Login Success")
 
+                myApp.mAnalytics.run {
+                    flush()
+                    identify(loginData["_id"])
 
-                myApp.mAnalytics.identify(loginData["_id"])
+                    registerSuperProperties(JSONObject().apply {
+                        put("username", loginData["_id"])
+                        put("role", loginData["role"])
+                        put(
+                            "loginSince",
+                            //3:30:01.623 am, Sun, Mar 8, 2026
+                            DateTimeFormatter.ofPattern("h:mm:ss.SSS a, E, MMM d, yyyy")
+                                .withZone(ZoneId.systemDefault()) // Required because Instant doesn't have a timezone
+                                .withLocale(Locale.US)
+                                .format(Instant.now())
+                        )
+                    })
 
-                myApp.mAnalytics.registerSuperProperties(JSONObject().apply {
-                    put("username", loginData["_id"])
-                    put("role", loginData["role"])
-                    put("loginTime", System.currentTimeMillis())
-                })
+                    people.set(JSONObject().apply {
+                        put("username", loginData["_id"])
+                        put("role", loginData["role"])
+                    })
+
+                }
 
                 proceedToDashboard()
             }.onFailure {
