@@ -136,12 +136,13 @@ class WebviewActivity : AppCompatActivity() {
             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean = true
         }
 
-        val jsIntercepts: Map<String, String> =
-            Json.decodeFromString(FRC["jsIntercepts"])
+        val wssObject = Json.parseToJsonElement(FRC["wss"]).jsonObject[currentWebsite]
 
+        val urlIntercepts = wssObject
+            ?.jsonObject?.get("urlIntercepts")
+            ?.jsonObject?.mapValues { it.value.jsonPrimitive.content }
 
-        val docIntercepts = Json.parseToJsonElement(FRC["wss"])
-            .jsonObject[currentWebsite]
+        val docIntercepts = wssObject
             ?.jsonObject?.get("docIntercepts")
             ?.jsonObject?.mapValues { it.value.jsonPrimitive.content }
 
@@ -154,11 +155,11 @@ class WebviewActivity : AppCompatActivity() {
 
                 println("shouldInterceptRequest: url = ${request?.url}")
 
-                jsIntercepts[request?.url?.toString()]?.let {
+                urlIntercepts?.get(request?.url?.toString())?.let {
                     return WebResourceResponse(
                         "text/javascript",
                         "UTF-8",
-                        URL(it).openStream().buffered()
+                        URL("${FRC.frontendJsBaseUrl}/${it}").openStream().buffered()
                     )
                 }
 
