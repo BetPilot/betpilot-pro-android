@@ -70,7 +70,7 @@
         android:id="@+id/bt_refresh_webview"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:src="@android:drawable/ic_refresh"
+        android:src="@android:drawable/stat_notify_sync"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="@+id/webView"
         app:layout_constraintEnd_toStartOf="@+id/bt_close_webview"
