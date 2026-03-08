@@ -276,7 +276,7 @@ class WebviewActivity : AppCompatActivity() {
             binding.btRefreshWebview.visibility = View.VISIBLE
 
             lifecycleScope.launch {
-                delay(2000L)
+                delay(1200L)
                 binding.btCloseWebview.visibility = View.GONE
                 binding.btRefreshWebview.visibility = View.GONE
             }
