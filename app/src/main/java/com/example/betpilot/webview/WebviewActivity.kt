@@ -89,7 +89,8 @@ class WebviewActivity : AppCompatActivity() {
                         "currentWSS": '$currentWSS',
                         "piesocketClusterId": '${FRC["piesocketClusterId"]}',
                         "piesocketApiKey": '${FRC["piesocketApiKey"]}',
-                        'frontendJsBaseUrl': '${FRC.frontendJsBaseUrl}'
+                        'frontendJsBaseUrl': '${FRC.frontendJsBaseUrl}',
+                        'mixpanelToken': '${BuildConfig.MIXPANEL_TOKEN}'
                     };
             """.trimIndent()
 
