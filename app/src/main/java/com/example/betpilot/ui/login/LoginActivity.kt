@@ -39,6 +39,10 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        if (isLoggedIn) {
+            proceedToDashboard()
+        }
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -62,19 +66,19 @@ class LoginActivity : AppCompatActivity() {
         //Fill saved username
         mySP[USERNAME]?.let { binding.etUsername.setText(it) }
 
-        if (isLoggedIn) {
-            proceedToDashboard()
-        }
-
 
         debug {
-            binding.login.setOnLongClickListener {
-                doLogin(
-                    "TestPilot",
-                    "12345"
-                )
+
+            binding.login.setOnLongClickListener{
+
+                binding.etUsername.setText("TestPilot")
+                binding.etPassword.setText("12345")
+
+                binding.login.performClick()
+
                 true
             }
+
         }
 
     }
