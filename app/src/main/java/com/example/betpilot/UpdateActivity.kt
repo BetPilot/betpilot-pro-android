@@ -85,14 +85,14 @@ class UpdateActivity : ComponentActivity() {
                 Firebase.remoteConfig.fetchAndActivate().addOnCompleteListener {
                     updateUrl = FRC.latestApkUrl
                     isRefreshing = false
-                    checkUpdate(updateUrl, currentVersion) { s, uri, downloading ->
+                    checkUpdate(updateUrl, currentVersion, latestVersion) { s, uri, downloading ->
                         status = s
                         downloadedUri = uri
                         isDownloading = downloading
                     }
                 }
             } else {
-                checkUpdate(updateUrl, currentVersion) { s, uri, downloading ->
+                checkUpdate(updateUrl, currentVersion, latestVersion) { s, uri, downloading ->
                     status = s
                     downloadedUri = uri
                     isDownloading = downloading
@@ -273,8 +273,8 @@ class UpdateActivity : ComponentActivity() {
         }
     }
 
-    private fun checkUpdate(url: String, currentVersion: String, onResult: (String, Uri?, Boolean) -> Unit) {
-        if (!url.contains(currentVersion)) {
+    private fun checkUpdate(url: String, currentVersion: String, latestVersion: String, onResult: (String, Uri?, Boolean) -> Unit) {
+        if (isVersionLower(currentVersion, latestVersion)) {
             val (downloadStatus, id) = getDownloadStatus(url)
             when (downloadStatus) {
                 DownloadManager.STATUS_SUCCESSFUL -> {
@@ -298,6 +298,25 @@ class UpdateActivity : ComponentActivity() {
         } else {
             onResult("You're already on latest version", null, false)
         }
+    }
+
+    private fun isVersionLower(current: String, latest: String): Boolean {
+        if (latest == "Unknown") return false
+        try {
+            val c = current.removePrefix("v").split(".")
+            val l = latest.removePrefix("v").split(".")
+            
+            for (i in 0 until maxOf(c.size, l.size)) {
+                val currSeg = c.getOrNull(i)?.toIntOrNull() ?: 0
+                val lateSeg = l.getOrNull(i)?.toIntOrNull() ?: 0
+                
+                if (lateSeg > currSeg) return true
+                if (currSeg > lateSeg) return false
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return false
     }
 
     @SuppressLint("Range")
