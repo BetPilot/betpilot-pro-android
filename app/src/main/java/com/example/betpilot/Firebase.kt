@@ -15,3 +15,6 @@ val FirebaseRemoteConfig.apiUrl
 
 val FirebaseRemoteConfig.isEnabled
     get() = getString("isEnabled").toBoolean()
+
+val FirebaseRemoteConfig.latestApkUrl
+    get() = getString("latestApkUrl")

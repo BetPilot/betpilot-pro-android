@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
+import com.example.betpilot.UpdateActivity
 import com.example.betpilot.api
 import com.example.betpilot.apiUrl
 import com.example.betpilot.currentUser
@@ -132,6 +133,10 @@ class DashboardActivity : AppCompatActivity() {
 
         //set last used website
         mySP[PK.WEBSITE]?.let { binding.etUrls.setText(it.originOnly()) }
+
+        binding.checkForUpdateBtn.setOnClickListener {
+            startActivity(Intent(this, UpdateActivity::class.java))
+        }
 
     }
 
