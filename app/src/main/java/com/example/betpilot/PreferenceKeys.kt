@@ -6,5 +6,7 @@ object PreferenceKeys {
     const val USERNAME: String = "username"
     const val PASSWORD: String = "password"
     const val LOGIN_RESPONSE = "loginResponse"
+
+    @Deprecated("")
     const val AUTO_INJECT = "autoInject"
 }
