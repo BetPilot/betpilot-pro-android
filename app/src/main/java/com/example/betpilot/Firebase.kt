@@ -1,6 +1,7 @@
 package com.example.betpilot
 
 import com.example.betpilot.helpers.sanitizedDomain
+import com.example.betpilot.models.validity
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
@@ -28,23 +29,8 @@ val FirebaseRemoteConfig.latestApkUrl
 val FirebaseRemoteConfig.websites
     get() = Json.parseToJsonElement(get("wss")).jsonObject.keys.toList()
 
-fun String.isWebsiteEnabled(): Boolean {
-    return currentUser.jsonObject["perms"]
-        ?.jsonObject?.get(this)
-        ?.jsonObject?.get("enable")
-        ?.jsonPrimitive?.boolean == true
-}
+fun String.isWebsiteEnabled()= currentUser.perms[this]?.enable == true
 
-fun String.isWebsiteValidityExpired(): Boolean {
-    val expiry = currentUser.jsonObject["perms"]
-        ?.jsonObject?.get(this)
-        ?.jsonObject?.get("expiry")
-        ?.jsonPrimitive?.content
-
-    val expiryDate = Instant.parse(expiry)
-    val now = Instant.now()
-
-    return now.isAfter(expiryDate)
-
-}
+fun String.isWebsiteValidityExpired() =
+    currentUser.perms[this]?.validity?.run { Instant.now().isAfter(this) } ?: true
 

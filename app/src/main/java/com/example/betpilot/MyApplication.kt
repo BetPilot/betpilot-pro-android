@@ -7,14 +7,17 @@ import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import com.example.betpilot.managers.PreferenceManager
+import com.example.betpilot.models.LoginRes
+import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.clearAll
-import com.example.betpilot.utils.get
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.google.gson.Gson
 import com.mixpanel.android.mpmetrics.MixpanelAPI
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
@@ -95,11 +98,26 @@ class MyApplication : Application() {
         firebaseAnalytics.logEvent(eventName.replace(" ", "_"), params?.toBundle())
     }
 
-    fun login(loginData: JsonElement) {
+    fun login(loginRes: LoginRes) {
 
-        val id = loginData["_id"]
-        val role = loginData["role"]
-        val room = loginData["room"]
+
+        event(
+            "Login",
+            mapOf(
+                "username" to loginRes.username,
+                "role" to loginRes.role,
+                "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
+            )
+        )
+
+
+        mySP.applyString(PK.LOGIN_RESPONSE, Gson().toJson(loginRes))
+        mySP.applyString(PK.LOGIN_TOKEN, loginRes.token)
+
+
+        val id = loginRes.username
+        val role = loginRes.role
+        val room = loginRes.room
         mixpanelApi.run {
             flush()
             identify(id)
@@ -127,7 +145,7 @@ class MyApplication : Application() {
         }
 
         firebaseAnalytics.run {
-            setUserId(id);
+            setUserId(id)
             setUserProperty("role", role)
             setUserProperty("room", room)
         }

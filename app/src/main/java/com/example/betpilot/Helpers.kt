@@ -4,13 +4,13 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.provider.Settings
 import android.widget.Toast
+import com.example.betpilot.models.LoginRes
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.toJsonElement
-import com.mixpanel.android.mpmetrics.MixpanelAPI
+import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.jsonObject
-import org.json.JSONObject
 import java.io.Serializable
 import java.net.URL
 
@@ -21,11 +21,12 @@ val mySharedPrefs get() = myApp.sharedPreferences
 
 val PK get() = PreferenceKeys
 
-val currentUser get() = mySP[PK.LOGIN_RESPONSE]!!.toJsonElement()
+val currentUser: LoginRes get() = Gson().fromJson(mySP[PK.LOGIN_RESPONSE], LoginRes::class.java)
+
 
 val isLoggedIn get() = mySP[PK.LOGIN_RESPONSE] != null
 
-val isPilot get() = currentUser["role"] == "pilot"
+val isPilot get() = currentUser.role == "pilot"
 
 const val TAG = "BetPilot"
 

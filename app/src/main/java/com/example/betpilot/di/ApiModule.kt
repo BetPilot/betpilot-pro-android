@@ -1,10 +1,10 @@
 package com.example.betpilot.di
 
-import com.example.betpilot.Backend
+import android.util.Log
 import com.example.betpilot.ENABLE_API_LOGS
 import com.example.betpilot.FRC
 import com.example.betpilot.apiUrl
-import com.example.betpilot.helpers.MLog
+import com.example.betpilot.helpers.originOnly
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,16 +43,16 @@ object ApiModule {
         expectSuccess = false
 
         engine {
-            connectTimeout = Backend.TIME_OUT
-            socketTimeout = Backend.TIME_OUT
+            connectTimeout = 60_000
+            socketTimeout = 60_000
         }
 
         install(Logging) {
             logger = object : Logger {
                 override fun log(message: String) {
-                    if (!ENABLE_API_LOGS) return
-
-                    MLog.d("API =>", message)
+                    if (ENABLE_API_LOGS) {
+                        Log.d("API =>", message)
+                    }
                 }
             }
             level = LogLevel.ALL
@@ -61,8 +61,8 @@ object ApiModule {
         install(DefaultRequest) {
             url {
                 protocol = URLProtocol.HTTPS
-                host = FRC.apiUrl
-                port = Backend.PORT
+                host = FRC.apiUrl.originOnly()
+                port = 443
             }
             contentType(ContentType.Application.Json)
         }

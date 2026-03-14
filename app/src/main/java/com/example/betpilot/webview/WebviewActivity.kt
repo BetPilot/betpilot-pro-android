@@ -1,6 +1,7 @@
+@file:Suppress("SetTextI18n", "SetJavaScriptEnabled")
+
 package com.example.betpilot.webview
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -64,7 +65,6 @@ class WebviewActivity : AppCompatActivity() {
 
     private lateinit var betpilotVars: String
 
-    @SuppressLint("SetTextI18n", "SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -99,27 +99,31 @@ class WebviewActivity : AppCompatActivity() {
 
         binding.headerCenter.text = currentWebsite
 
-        when (currentUser["role"]) {
+        when (currentUser.role) {
             "pilot" ->
-                binding.headerLeft.text = "${currentUser["_id"]} (A)"
+                binding.headerLeft.text = "${currentUser.username} (A)"
 
             "passenger" ->
-                binding.headerLeft.text = "${currentUser["_id"]} (C)"
+                binding.headerLeft.text = "${currentUser.username} (C)"
         }
 
-        binding.headerRight.text = currentUser["room"]
+        binding.headerRight.text = currentUser.room
 
         binding.btCloseWebview.setOnClickListener {
-            myApp.event("Close Webview Clicked", mapOf(
-                "webviewUrl" to binding.webView.url
-            ))
+            myApp.event(
+                "Close Webview Clicked", mapOf(
+                    "webviewUrl" to binding.webView.url
+                )
+            )
             finish()
         }
 
         binding.btRefreshWebview.setOnClickListener {
-            myApp.event("Refresh Webview Clicked", mapOf(
-                "webviewUrl" to binding.webView.url
-            ))
+            myApp.event(
+                "Refresh Webview Clicked", mapOf(
+                    "webviewUrl" to binding.webView.url
+                )
+            )
 
             binding.webView.clearCache(true)
             binding.webView.reload()

@@ -10,23 +10,31 @@ import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.USERNAME
-import com.example.betpilot.api
-import com.example.betpilot.apiUrl
 import com.example.betpilot.dashboard.DashboardActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isLoggedIn
+import com.example.betpilot.models.BaseRes
+import com.example.betpilot.models.LoginRes
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.debug
 import com.example.betpilot.utils.get
-import com.example.betpilot.utils.int
+import dagger.hilt.android.AndroidEntryPoint
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var ktor: HttpClient
 
     private lateinit var binding: ActivityLoginBinding
 
@@ -86,37 +94,22 @@ class LoginActivity : AppCompatActivity() {
 
                 require(FRC.isEnabled)
 
-                val loginResponse =
-                    api("${FRC.apiUrl}/login?username=$username&password=$password")!!
+                val response = ktor.get("login?username=$username&password=$password")
+                    .body<BaseRes<LoginRes>>()
 
-                require(loginResponse.int("status") == 200)
+                require(response.data != null)
+                require(response.data.enable)
 
-
-                val loginData = loginResponse["data"]!!
-
-                myApp.event(
-                    "Login",
-                    mapOf(
-                        "username" to loginData["_id"],
-                        "role" to loginData["role"],
-                        "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
-                    )
-                )
+                myApp.login(response.data)
 
                 mySP.applyString(PK.USERNAME, username)
                 mySP.applyString(PK.PASSWORD, password)
 
-
-
-                mySP.applyString(PK.LOGIN_RESPONSE, loginData.toString())
-                mySP.applyString(PK.LOGIN_TOKEN, loginData["token"])
-
                 showSToast("Login Success")
-
-                myApp.login(loginData)
-
                 proceedToDashboard()
             }.onFailure {
+
+                it.printStackTrace()
 
                 myApp.event(
                     "Login",

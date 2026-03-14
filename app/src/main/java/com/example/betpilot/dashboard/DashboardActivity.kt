@@ -2,7 +2,6 @@
 
 package com.example.betpilot.dashboard
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -23,7 +22,6 @@ import com.example.betpilot.apiUrl
 import com.example.betpilot.currentUser
 import com.example.betpilot.databinding.ActivityDashboardBinding
 import com.example.betpilot.helpers.helpers.showSToast
-import com.example.betpilot.helpers.originOnly
 import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isPilot
@@ -90,7 +88,7 @@ class DashboardActivity : AppCompatActivity() {
         }
 
 
-        binding.tvUser.text = "Welcome, ${currentUser["_id"]}"
+        binding.tvUser.text = "Welcome, ${currentUser.username}"
 
         binding.tvMode.text = if (isPilot) "Admin" else "Child"
 
