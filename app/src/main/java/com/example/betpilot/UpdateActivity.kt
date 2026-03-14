@@ -121,16 +121,23 @@ class UpdateActivity : ComponentActivity() {
                     override fun onReceive(context: Context?, intent: Intent?) {
                         val id = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
                         if (id == downloadId) {
-                            val (finalStatus, _) = getDownloadStatus(updateUrl)
+                            val finalStatus = getDownloadStatus(id)
                             if (finalStatus == DownloadManager.STATUS_SUCCESSFUL) {
                                 status = "Download complete!"
                                 isDownloading = false
                                 val uri = getDownloadedFileUri(updateUrl)
-                                downloadedUri = uri
-                                Toast.makeText(context, "Update downloaded. Ready to install.", Toast.LENGTH_SHORT).show()
+                                if (uri != null) {
+                                    downloadedUri = uri
+                                    Toast.makeText(context, "Update downloaded. Ready to install.", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    status = "Download failed: file not found"
+                                    Toast.makeText(context, "Downloaded file not found.", Toast.LENGTH_SHORT).show()
+                                }
                             } else if (finalStatus == DownloadManager.STATUS_FAILED) {
                                 status = "Download failed."
                                 isDownloading = false
+                                downloadedUri = null
+                                Toast.makeText(context, "Download failed. Please try again.", Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
@@ -282,8 +289,10 @@ class UpdateActivity : ComponentActivity() {
                     if (uri != null) {
                         onResult("Update ready to install!", uri, false)
                     } else {
+                        // Stale entry in DownloadManager but file is missing
+                        deleteDownloadedFile(url)
                         onResult("Downloading...", null, true)
-                        downloadUpdate(url)
+                        downloadUpdate(url, onResult)
                     }
                 }
                 DownloadManager.STATUS_RUNNING, DownloadManager.STATUS_PENDING, DownloadManager.STATUS_PAUSED -> {
@@ -292,7 +301,7 @@ class UpdateActivity : ComponentActivity() {
                 }
                 else -> {
                     onResult("Downloading...", null, true)
-                    downloadUpdate(url)
+                    downloadUpdate(url, onResult)
                 }
             }
         } else {
@@ -333,16 +342,32 @@ class UpdateActivity : ComponentActivity() {
                 if (cursor.getString(uriIdx) == url) {
                     val status = cursor.getInt(statusIdx)
                     val id = cursor.getLong(idIdx)
+                    // Prefer successful ones, or the latest one (higher ID)
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
                         cursor.close()
                         return Pair(status, id)
                     }
-                    result = Pair(status, id)
+                    if (id > result.second) {
+                        result = Pair(status, id)
+                    }
                 }
             } while (cursor.moveToNext())
             cursor.close()
         }
         return result
+    }
+
+    @SuppressLint("Range")
+    private fun getDownloadStatus(id: Long): Int {
+        val downloadManager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        val query = DownloadManager.Query().setFilterById(id)
+        val cursor = downloadManager.query(query)
+        var status = -1
+        if (cursor != null && cursor.moveToFirst()) {
+            status = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS))
+            cursor.close()
+        }
+        return status
     }
 
     @SuppressLint("Range")
@@ -394,26 +419,35 @@ class UpdateActivity : ComponentActivity() {
         }
     }
 
-    private fun downloadUpdate(url: String) {
-        val fileName = URL(url).path.substringAfterLast("/")
-        val request = DownloadManager.Request(Uri.parse(url))
-            .setTitle(fileName)
-            .setDescription("Downloading new version...")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-            .setAllowedOverMetered(true)
-            .setAllowedOverRoaming(true)
+    private fun downloadUpdate(url: String, onResult: (String, Uri?, Boolean) -> Unit) {
+        try {
+            val fileName = URL(url).path.substringAfterLast("/")
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle(fileName)
+                .setDescription("Downloading new version...")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(true)
 
-        val downloadManager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-        downloadId = downloadManager.enqueue(request)
+            val downloadManager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+            downloadId = downloadManager.enqueue(request)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            onResult("Failed to start download: ${e.localizedMessage}", null, false)
+        }
     }
 
     private fun getDownloadedFileUri(url: String): Uri? {
-        val fileName = URL(url).path.substringAfterLast("/")
-        val file = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), fileName)
-        return if (file.exists()) {
-            FileProvider.getUriForFile(this, "${applicationContext.packageName}.fileprovider", file)
-        } else null
+        return try {
+            val fileName = URL(url).path.substringAfterLast("/")
+            val file = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), fileName)
+            if (file.exists()) {
+                FileProvider.getUriForFile(this, "${applicationContext.packageName}.fileprovider", file)
+            } else null
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun installApk(apkUri: Uri) {
