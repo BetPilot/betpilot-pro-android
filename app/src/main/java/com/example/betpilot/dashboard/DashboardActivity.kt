@@ -2,7 +2,9 @@ package com.example.betpilot.dashboard
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebStorage
@@ -55,6 +57,13 @@ class DashboardActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.footerRight.text = "$VERSION_NAME ($GIT_HASH)"
+
+        binding.footerCenter.setOnLongClickListener {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", packageName, null)
+            })
+            true
+        }
 
         val websiteList: List<Map<String, Any?>> =
             Gson().fromJson(
@@ -125,7 +134,7 @@ class DashboardActivity : AppCompatActivity() {
 
         binding.tvUser.text = "Welcome, ${currentUser["_id"]}"
 
-        binding.tvMode.text = if (isPilot) "Pilot" else "Passenger"
+        binding.tvMode.text = if (isPilot) "Admin" else "Child"
 
 
         binding.buttonLogout.setOnClickListener {
