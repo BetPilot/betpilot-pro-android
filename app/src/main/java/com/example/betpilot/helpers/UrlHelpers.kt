@@ -7,4 +7,4 @@ fun String.originOnly() =
         .removePrefix("http://")
         .removeSuffix("/")
 
-fun String.toUrl() = "https://" + originOnly()
+fun String.sanitizedDomain() = "https://" + originOnly()

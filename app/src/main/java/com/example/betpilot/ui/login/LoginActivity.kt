@@ -18,7 +18,6 @@ import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isLoggedIn
-import com.example.betpilot.logEvent
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.utils.applyString
@@ -26,11 +25,6 @@ import com.example.betpilot.utils.debug
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
 import kotlinx.coroutines.launch
-import org.json.JSONObject
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class LoginActivity : AppCompatActivity() {
 
@@ -100,7 +94,7 @@ class LoginActivity : AppCompatActivity() {
 
                 val loginData = loginResponse["data"]!!
 
-                myApp.mAnalytics.logEvent(
+                myApp.event(
                     "Login",
                     mapOf(
                         "username" to loginData["_id"],
@@ -119,34 +113,12 @@ class LoginActivity : AppCompatActivity() {
 
                 showSToast("Login Success")
 
-                myApp.mAnalytics.run {
-                    flush()
-                    identify(loginData["_id"])
-
-                    registerSuperProperties(JSONObject().apply {
-                        put("username", loginData["_id"])
-                        put("role", loginData["role"])
-                        put(
-                            "loginSince",
-                            //3:30:01.623 am, Sun, Mar 8, 2026
-                            DateTimeFormatter.ofPattern("h:mm:ss.SSS a, E, MMM d, yyyy")
-                                .withZone(ZoneId.systemDefault()) // Required because Instant doesn't have a timezone
-                                .withLocale(Locale.US)
-                                .format(Instant.now())
-                        )
-                    })
-
-                    people.set(JSONObject().apply {
-                        put("username", loginData["_id"])
-                        put("role", loginData["role"])
-                    })
-
-                }
+                myApp.login(loginData)
 
                 proceedToDashboard()
             }.onFailure {
 
-                myApp.mAnalytics.logEvent(
+                myApp.event(
                     "Login",
                     mapOf(
                         "status" to true,

@@ -3,11 +3,23 @@ package com.example.betpilot
 import android.app.Application
 import android.content.SharedPreferences
 import android.util.Log
+import android.webkit.CookieManager
+import android.webkit.WebStorage
+import android.webkit.WebView
 import com.example.betpilot.managers.PreferenceManager
+import com.example.betpilot.utils.clearAll
+import com.example.betpilot.utils.get
+import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.mixpanel.android.mpmetrics.MixpanelAPI
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.serialization.json.JsonElement
+import org.json.JSONObject
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -22,24 +34,103 @@ class MyApplication : Application() {
     @Inject
     lateinit var sharedPreferences: SharedPreferences
 
-    lateinit var mAnalytics: MixpanelAPI
+    private lateinit var mixpanelApi: MixpanelAPI
+
+    private lateinit var firebaseAnalytics: FirebaseAnalytics
 
     override fun onCreate() {
         Log.d(TAG, "onCreate() called")
 
         super.onCreate()
 
-        INSTANCE = this
+        mixpanelApi = MixpanelAPI.getInstance(this, BuildConfig.MIXPANEL_TOKEN, true)
 
-        mAnalytics = MixpanelAPI.getInstance(this, BuildConfig.MIXPANEL_TOKEN, true)
-
-        mAnalytics.run {
+        mixpanelApi.run {
             setEnableLogging(BuildConfig.DEBUG)
         }
 
-        Firebase.remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
+        firebaseAnalytics = FirebaseAnalytics.getInstance(this)
 
-        Firebase.remoteConfig.fetchAndActivate()
+        Firebase.remoteConfig.run {
+            setDefaultsAsync(R.xml.remote_config_defaults)
+            fetchAndActivate()
+        }
+
+
+        INSTANCE = this
+
+    }
+
+    fun logout(reason: String) {
+
+
+        event("Logout", mapOf("reason" to reason))
+
+
+        sharedPreferences.clearAll()
+
+        CookieManager.getInstance().removeAllCookies(null)
+        CookieManager.getInstance().flush()
+
+        WebStorage.getInstance().deleteAllData()
+
+
+        WebView(this@MyApplication).apply {
+            clearCache(true)
+            clearHistory()
+            clearFormData()
+            destroy()
+        }
+
+
+        mixpanelApi.run {
+            flush()
+            reset()
+        }
+    }
+
+    fun event(eventName: String, params: Map<String, Any?>? = null) {
+        mixpanelApi.track(eventName, params?.let { JSONObject(it) })
+
+        firebaseAnalytics.logEvent(eventName.replace(" ", "_"), params?.toBundle())
+    }
+
+    fun login(loginData: JsonElement) {
+
+        val id = loginData["_id"]
+        val role = loginData["role"]
+        val room = loginData["room"]
+        mixpanelApi.run {
+            flush()
+            identify(id)
+
+            registerSuperProperties(JSONObject().apply {
+                put("username", id)
+                put("role", role)
+                put("room", room)
+                put(
+                    "loginSince",
+                    //3:30:01.623 am, Sun, Mar 8, 2026
+                    DateTimeFormatter.ofPattern("h:mm:ss.SSS a, E, MMM d, yyyy")
+                        .withZone(ZoneId.systemDefault()) // Required because Instant doesn't have a timezone
+                        .withLocale(Locale.US)
+                        .format(Instant.now())
+                )
+            })
+
+            people.set(JSONObject().apply {
+                put("username", id)
+                put("role", role)
+                put("room", room)
+            })
+
+        }
+
+        firebaseAnalytics.run {
+            setUserId(id);
+            setUserProperty("role", role)
+            setUserProperty("room", room)
+        }
 
     }
 }

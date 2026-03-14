@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -33,9 +34,8 @@ import com.example.betpilot.get
 import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.originOnly
-import com.example.betpilot.helpers.toUrl
+import com.example.betpilot.helpers.sanitizedDomain
 import com.example.betpilot.isEnabled
-import com.example.betpilot.logEvent
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.somethingIsWrong
@@ -52,6 +52,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.URL
+
 
 class WebviewActivity : AppCompatActivity() {
 
@@ -109,14 +110,14 @@ class WebviewActivity : AppCompatActivity() {
         binding.headerRight.text = currentUser["room"]
 
         binding.btCloseWebview.setOnClickListener {
-            myApp.mAnalytics.logEvent("Close Webview Clicked", mapOf(
+            myApp.event("Close Webview Clicked", mapOf(
                 "webviewUrl" to binding.webView.url
             ))
             finish()
         }
 
         binding.btRefreshWebview.setOnClickListener {
-            myApp.mAnalytics.logEvent("Refresh Webview Clicked", mapOf(
+            myApp.event("Refresh Webview Clicked", mapOf(
                 "webviewUrl" to binding.webView.url
             ))
 
@@ -269,7 +270,7 @@ class WebviewActivity : AppCompatActivity() {
 
         }
 
-        binding.webView.loadUrl(currentWebsite.toUrl())
+        binding.webView.loadUrl(currentWebsite.sanitizedDomain())
 
 
         onBackPressedDispatcher.addCallback {
@@ -292,7 +293,13 @@ class WebviewActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        binding.webView.destroy()
+
+        binding.webView.run {
+            (parent as? ViewGroup)?.removeView(this)
+            removeAllViews()
+            destroy()
+        }
+
         super.onDestroy()
 
     }

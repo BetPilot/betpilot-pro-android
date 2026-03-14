@@ -1,5 +1,7 @@
 package com.example.betpilot
 
+import android.os.Bundle
+import android.os.Parcelable
 import android.provider.Settings
 import android.widget.Toast
 import com.example.betpilot.utils.get
@@ -9,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.jsonObject
 import org.json.JSONObject
+import java.io.Serializable
 import java.net.URL
 
 
@@ -60,28 +63,6 @@ fun somethingIsWrong(
 
 val myApp get() = MyApplication.INSTANCE!!
 
-fun MixpanelAPI.logEvent(eventName: String, bundle: Map<String, Any?>? = null) {
-    track(
-        eventName,
-        bundle?.run {
-            JSONObject().apply {
-                bundle.forEach { (key, value) ->
-                    if (value == null) {
-                        put(key, "null")
-                    } else {
-                        put(key, value)
-                    }
-                }
-            }
-        }
-    )
-
-    if (BuildConfig.DEBUG) {
-        flush()
-    }
-}
-
-
 val MyApplication.isDeveloperOptionsEnabled
     get() = runCatching {
         Settings.Global.getInt(
@@ -89,3 +70,24 @@ val MyApplication.isDeveloperOptionsEnabled
             Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0
         ) != 0
     }.getOrNull()
+
+fun Map<String, Any?>.toBundle(): Bundle {
+    val bundle = Bundle()
+    for ((key, value) in this) {
+        when (value) {
+            is String -> bundle.putString(key, value)
+            is Int -> bundle.putInt(key, value)
+            is Boolean -> bundle.putBoolean(key, value)
+            is Double -> bundle.putDouble(key, value)
+            is Float -> bundle.putFloat(key, value)
+            is Long -> bundle.putLong(key, value)
+            is Bundle -> bundle.putBundle(key, value)
+            is Parcelable -> bundle.putParcelable(key, value)
+            is Serializable -> bundle.putSerializable(key, value)
+            else -> {
+                // Handle or log cases where the type isn't Bundle-compatible
+            }
+        }
+    }
+    return bundle
+}

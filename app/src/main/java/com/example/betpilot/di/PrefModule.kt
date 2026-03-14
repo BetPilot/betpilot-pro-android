@@ -19,5 +19,5 @@ object PrefModule {
     @Singleton
     @Provides
     fun provideSharedPreferences(@ApplicationContext appContext: Context) =
-        appContext.getSharedPreferences(PreferenceManager.FILE_NAME, MODE_PRIVATE)!!
+        appContext.getSharedPreferences("preferences", MODE_PRIVATE)!!
 }
