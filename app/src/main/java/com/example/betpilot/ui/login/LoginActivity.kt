@@ -4,12 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.USERNAME
+import com.example.betpilot.currentUser
 import com.example.betpilot.dashboard.DashboardActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.helpers.showSToast
@@ -42,7 +44,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         if (isLoggedIn) {
-            proceedToDashboard()
+            proceedToNextScreen()
         }
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
@@ -106,7 +108,7 @@ class LoginActivity : AppCompatActivity() {
                 mySP.applyString(PK.PASSWORD, password)
 
                 showSToast("Login Success")
-                proceedToDashboard()
+                proceedToNextScreen()
             }.onFailure {
 
                 it.printStackTrace()
@@ -126,6 +128,19 @@ class LoginActivity : AppCompatActivity() {
             binding.loading.visibility = View.INVISIBLE
 
         }
+    }
+
+    private fun proceedToNextScreen() {
+        when (currentUser.role) {
+            "manager" -> proceedToManageView()
+            "pilot", "passenger", "admin", "child" -> proceedToDashboard()
+            else -> showSToast("Invalid role")
+        }
+    }
+
+    private fun proceedToManageView() {
+        startActivity(Intent(this, DashboardActivity::class.java))
+        finish()
     }
 
     private fun proceedToDashboard() {
