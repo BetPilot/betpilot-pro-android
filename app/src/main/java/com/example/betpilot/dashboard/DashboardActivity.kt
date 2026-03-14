@@ -10,6 +10,8 @@ import android.webkit.WebView
 import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.betpilot.BuildConfig.GIT_HASH
+import com.example.betpilot.BuildConfig.VERSION_NAME
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
@@ -52,6 +54,7 @@ class DashboardActivity : AppCompatActivity() {
         binding = ActivityDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.footerRight.text = "$VERSION_NAME ($GIT_HASH)"
 
         val websiteList: List<Map<String, Any?>> =
             Gson().fromJson(
