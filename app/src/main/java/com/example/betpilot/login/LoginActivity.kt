@@ -105,7 +105,7 @@ class LoginActivity : AppCompatActivity() {
                 val response = ktor.login(username, password)
 
                 require(response.data != null)
-                require(response.data.enable)
+                require(response.data.enable == true)
 
                 myApp.login(response.data)
 

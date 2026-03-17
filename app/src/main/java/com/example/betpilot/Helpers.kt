@@ -15,8 +15,11 @@ import java.io.Serializable
 import java.net.URL
 
 
+@Deprecated("")
 val mySP get() = mySharedPrefs
 
+
+@Deprecated("")
 val mySharedPrefs get() = myApp.sharedPreferences
 
 val PK get() = PreferenceKeys
@@ -62,6 +65,7 @@ fun somethingIsWrong(
     }
 }
 
+@Deprecated("")
 val myApp get() = MyApplication.INSTANCE!!
 
 val MyApplication.isDeveloperOptionsEnabled

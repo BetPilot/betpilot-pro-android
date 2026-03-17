@@ -7,7 +7,7 @@ data class User(
     val id: String,
 
     @SerializedName("enable")
-    val enable: Boolean,
+    val enable: Boolean?,
 
     @SerializedName("role")
     val role: String,

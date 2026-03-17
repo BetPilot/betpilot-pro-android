@@ -1,11 +1,14 @@
 package com.example.betpilot
 
 import android.app.Application
+import android.content.Intent
 import android.content.SharedPreferences
 import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
+import com.example.betpilot.helpers.AppLoggedInActivity
+import com.example.betpilot.login.LoginActivity
 import com.example.betpilot.login.User
 import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.utils.applyString
@@ -62,7 +65,7 @@ class MyApplication : Application() {
 
     }
 
-    fun logout(reason: String) {
+    fun logout(reason: String, activity: AppLoggedInActivity? = null) {
 
 
         event("Logout", mapOf("reason" to reason))
@@ -88,6 +91,13 @@ class MyApplication : Application() {
             flush()
             reset()
         }
+
+        activity?.run {
+            startActivity(Intent(activity, LoginActivity::class.java))
+            finish()
+        }
+
+
     }
 
     fun event(eventName: String, params: Map<String, Any?>? = null) {
@@ -109,8 +119,8 @@ class MyApplication : Application() {
         )
 
 
-        mySP.applyString(PK.LOGIN_RESPONSE, Gson().toJson(loginRes))
-        mySP.applyString(PK.LOGIN_TOKEN, loginRes.token)
+        sharedPreferences.applyString(PK.LOGIN_RESPONSE, Gson().toJson(loginRes))
+        sharedPreferences.applyString(PK.LOGIN_TOKEN, loginRes.token)
 
 
         val id = loginRes.id
