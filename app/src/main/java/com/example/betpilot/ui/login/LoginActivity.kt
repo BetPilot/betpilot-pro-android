@@ -1,5 +1,6 @@
 package com.example.betpilot.ui.login
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -8,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.betpilot.BuildConfig
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys.USERNAME
@@ -41,6 +43,7 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
 
+    @SuppressLint("SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -72,15 +75,22 @@ class LoginActivity : AppCompatActivity() {
         mySP[USERNAME]?.let { binding.etUsername.setText(it) }
 
 
-        debug {
+        if (BuildConfig.DEBUG) {
 
-            binding.login.setOnLongClickListener{
+            binding.login.setOnLongClickListener {
 
                 binding.etUsername.setText("TestPilot")
                 binding.etPassword.setText("12345")
 
                 binding.login.performClick()
 
+                true
+            }
+
+            binding.loginHeader.setOnLongClickListener {
+                binding.etUsername.setText("superuser")
+                binding.etPassword.setText("12345")
+                binding.login.performClick()
                 true
             }
 
