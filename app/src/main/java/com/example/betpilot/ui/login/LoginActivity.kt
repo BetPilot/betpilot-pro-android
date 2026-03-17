@@ -18,6 +18,7 @@ import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isLoggedIn
+import com.example.betpilot.login
 import com.example.betpilot.models.BaseRes
 import com.example.betpilot.models.LoginRes
 import com.example.betpilot.myApp
@@ -96,8 +97,7 @@ class LoginActivity : AppCompatActivity() {
 
                 require(FRC.isEnabled)
 
-                val response = ktor.get("login?username=$username&password=$password")
-                    .body<BaseRes<LoginRes>>()
+                val response = ktor.login(username, password)
 
                 require(response.data != null)
                 require(response.data.enable)
