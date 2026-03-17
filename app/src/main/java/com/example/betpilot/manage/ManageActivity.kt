@@ -9,8 +9,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.example.betpilot.login.User
-import com.google.gson.annotations.SerializedName
 import dagger.hilt.android.AndroidEntryPoint
 import io.ktor.client.HttpClient
 import javax.inject.Inject
@@ -42,23 +40,3 @@ class ManageActivity : ComponentActivity() {
     }
 }
 
-data class UsersData(
-    @SerializedName("users")
-    val users: List<User>,
-    @SerializedName("pagination")
-    val pagination: Pagination
-)
-
-data class Pagination(
-    @SerializedName("totalElements")
-    val totalElements: Int,
-
-    @SerializedName("totalPages")
-    val totalPages: Int,
-
-    @SerializedName("currentPage")
-    val currentPage: Int,
-
-    @SerializedName("limit")
-    val limit: Int
-)
