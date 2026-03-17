@@ -29,7 +29,7 @@ import com.example.betpilot.isWebsiteEnabled
 import com.example.betpilot.isWebsiteValidityExpired
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
-import com.example.betpilot.ui.login.LoginActivity
+import com.example.betpilot.login.LoginActivity
 import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
@@ -88,7 +88,7 @@ class DashboardActivity : AppCompatActivity() {
         }
 
 
-        binding.tvUser.text = "Welcome, ${currentUser.username}"
+        binding.tvUser.text = "Welcome, ${currentUser.id}"
 
         binding.tvMode.text = if (isPilot) "Admin" else "Child"
 

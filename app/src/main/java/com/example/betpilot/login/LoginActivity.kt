@@ -1,18 +1,17 @@
-package com.example.betpilot.ui.login
+package com.example.betpilot.login
 
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.BuildConfig
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
-import com.example.betpilot.PreferenceKeys.USERNAME
+import com.example.betpilot.PreferenceKeys
 import com.example.betpilot.currentUser
 import com.example.betpilot.dashboard.DashboardActivity
 import com.example.betpilot.databinding.ActivityLoginBinding
@@ -21,17 +20,13 @@ import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.isLoggedIn
 import com.example.betpilot.login
-import com.example.betpilot.models.BaseRes
-import com.example.betpilot.models.LoginRes
+import com.example.betpilot.manage.ManageActivity
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.utils.applyString
-import com.example.betpilot.utils.debug
 import com.example.betpilot.utils.get
 import dagger.hilt.android.AndroidEntryPoint
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.get
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -72,7 +67,7 @@ class LoginActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback {}
 
         //Fill saved username
-        mySP[USERNAME]?.let { binding.etUsername.setText(it) }
+        mySP[PreferenceKeys.USERNAME]?.let { binding.etUsername.setText(it) }
 
 
         if (BuildConfig.DEBUG) {
@@ -89,7 +84,7 @@ class LoginActivity : AppCompatActivity() {
 
             binding.loginHeader.setOnLongClickListener {
                 binding.etUsername.setText("superuser")
-                binding.etPassword.setText("12345")
+                binding.etPassword.setText("superuserKaPassword")
                 binding.login.performClick()
                 true
             }
@@ -149,7 +144,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun proceedToManageView() {
-        startActivity(Intent(this, DashboardActivity::class.java))
+        startActivity(Intent(this, ManageActivity::class.java))
         finish()
     }
 
@@ -158,4 +153,3 @@ class LoginActivity : AppCompatActivity() {
         finish()
     }
 }
-

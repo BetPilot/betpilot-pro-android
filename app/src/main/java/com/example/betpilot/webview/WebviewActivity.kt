@@ -37,10 +37,11 @@ import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.originOnly
 import com.example.betpilot.helpers.sanitizedDomain
 import com.example.betpilot.isEnabled
+import com.example.betpilot.login.username
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
 import com.example.betpilot.somethingIsWrong
-import com.example.betpilot.ui.login.LoginActivity
+import com.example.betpilot.login.LoginActivity
 import com.example.betpilot.utils.clearAll
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int

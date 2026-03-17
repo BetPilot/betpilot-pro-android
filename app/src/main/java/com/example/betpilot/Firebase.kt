@@ -1,7 +1,7 @@
 package com.example.betpilot
 
 import com.example.betpilot.helpers.sanitizedDomain
-import com.example.betpilot.models.validity
+import com.example.betpilot.login.validity
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean

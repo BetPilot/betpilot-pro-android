@@ -31,10 +31,12 @@
             android:name=".UpdateActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.login.LoginActivity"
+            android:name=".manage.ManageActivity"
+            android:exported="false" />
+        <activity
+            android:name=".login.LoginActivity"
             android:exported="true"
-            android:launchMode="singleInstance"
-            tools:ignore="NonResizeableActivity">
+            android:launchMode="singleInstance">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

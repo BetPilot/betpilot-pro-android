@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.provider.Settings
 import android.widget.Toast
-import com.example.betpilot.models.LoginRes
+import com.example.betpilot.login.User
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.toJsonElement
 import com.google.gson.Gson
@@ -21,7 +21,7 @@ val mySharedPrefs get() = myApp.sharedPreferences
 
 val PK get() = PreferenceKeys
 
-val currentUser: LoginRes get() = Gson().fromJson(mySP[PK.LOGIN_RESPONSE], LoginRes::class.java)
+val currentUser: User get() = Gson().fromJson(mySP[PK.LOGIN_RESPONSE], User::class.java)
 
 
 val isLoggedIn get() = mySP[PK.LOGIN_RESPONSE] != null
