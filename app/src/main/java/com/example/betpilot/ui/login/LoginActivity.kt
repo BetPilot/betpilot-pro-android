@@ -132,7 +132,7 @@ class LoginActivity : AppCompatActivity() {
 
     private fun proceedToNextScreen() {
         when (currentUser.role) {
-            "manager" -> proceedToManageView()
+            "manager", "superuser" -> proceedToManageView()
             "pilot", "passenger", "admin", "child" -> proceedToDashboard()
             else -> showSToast("Invalid role")
         }
