@@ -1,7 +1,9 @@
 package com.example.betpilot.manage
 
 import android.os.Bundle
+import android.widget.TextClock
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,9 +43,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.example.betpilot.BuildConfig
+import com.example.betpilot.R
 import com.example.betpilot.helpers.AppLoggedInActivity
 import com.example.betpilot.login.User
 import dagger.hilt.android.AndroidEntryPoint
@@ -135,71 +141,77 @@ fun ManageScreen(ktor: HttpClient) {
             Column(modifier = Modifier.padding(8.dp)) {
                 Text(
                     "Manage Users ($totalElements)",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    style = MaterialTheme.typography.headlineMedium
                 )
-                
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = idQuery,
-                        onValueChange = { idQuery = it },
-                        label = { Text("Search ID") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = roomQuery,
-                        onValueChange = { roomQuery = it },
-                        label = { Text("Room") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    var roleExpanded by remember { mutableStateOf(false) }
-                    Box {
-                        FilterChip(
-                            selected = selectedRole != null,
-                            onClick = { roleExpanded = true },
-                            label = { Text(selectedRole ?: "Role") },
-                            trailingIcon = { Icon(Icons.Default.FilterList, null) }
+            }
+        },
+        bottomBar = {
+            Surface(tonalElevation = 3.dp) {
+                Column(modifier = Modifier.padding(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = idQuery,
+                            onValueChange = { idQuery = it },
+                            label = { Text("Search ID") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
                         )
-                        DropdownMenu(expanded = roleExpanded, onDismissRequest = { roleExpanded = false }) {
-                            listOf("All", "pilot", "passenger", "manager").forEach { role ->
-                                DropdownMenuItem(
-                                    text = { Text(role) },
-                                    onClick = {
-                                        selectedRole = if (role == "All") null else role
-                                        roleExpanded = false
-                                    }
-                                )
+                        OutlinedTextField(
+                            value = roomQuery,
+                            onValueChange = { roomQuery = it },
+                            label = { Text("Room") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        var roleExpanded by remember { mutableStateOf(false) }
+                        Box {
+                            FilterChip(
+                                selected = selectedRole != null,
+                                onClick = { roleExpanded = true },
+                                label = { Text(selectedRole ?: "Role") },
+                                trailingIcon = { Icon(Icons.Default.FilterList, null) }
+                            )
+                            DropdownMenu(expanded = roleExpanded, onDismissRequest = { roleExpanded = false }) {
+                                listOf("All", "pilot", "passenger", "manager").forEach { role ->
+                                    DropdownMenuItem(
+                                        text = { Text(role) },
+                                        onClick = {
+                                            selectedRole = if (role == "All") null else role
+                                            roleExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        var enableExpanded by remember { mutableStateOf(false) }
+                        Box {
+                            FilterChip(
+                                selected = selectedEnable != null,
+                                onClick = { enableExpanded = true },
+                                label = { Text(if (selectedEnable == null) "Status" else if (selectedEnable == true) "Enabled" else "Disabled") },
+                                trailingIcon = { Icon(Icons.Default.FilterList, null) }
+                            )
+                            DropdownMenu(expanded = enableExpanded, onDismissRequest = { enableExpanded = false }) {
+                                DropdownMenuItem(text = { Text("All") }, onClick = { selectedEnable = null; enableExpanded = false })
+                                DropdownMenuItem(text = { Text("Enabled") }, onClick = { selectedEnable = true; enableExpanded = false })
+                                DropdownMenuItem(text = { Text("Disabled") }, onClick = { selectedEnable = false; enableExpanded = false })
                             }
                         }
                     }
-
-                    var enableExpanded by remember { mutableStateOf(false) }
-                    Box {
-                        FilterChip(
-                            selected = selectedEnable != null,
-                            onClick = { enableExpanded = true },
-                            label = { Text(if (selectedEnable == null) "Status" else if (selectedEnable == true) "Enabled" else "Disabled") },
-                            trailingIcon = { Icon(Icons.Default.FilterList, null) }
-                        )
-                        DropdownMenu(expanded = enableExpanded, onDismissRequest = { enableExpanded = false }) {
-                            DropdownMenuItem(text = { Text("All") }, onClick = { selectedEnable = null; enableExpanded = false })
-                            DropdownMenuItem(text = { Text("Enabled") }, onClick = { selectedEnable = true; enableExpanded = false })
-                            DropdownMenuItem(text = { Text("Disabled") }, onClick = { selectedEnable = false; enableExpanded = false })
-                        }
-                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Footer()
                 }
             }
         }
@@ -232,6 +244,37 @@ fun ManageScreen(ktor: HttpClient) {
 }
 
 @Composable
+fun Footer() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AndroidView(
+            factory = { context ->
+                TextClock(context).apply {
+                    format24Hour = "HH:mm:ss"
+                    setTextColor(android.graphics.Color.WHITE)
+                    textSize = 7f
+                }
+            }
+        )
+        Text(
+            text = stringResource(R.string.app_name),
+            color = Color.White,
+            fontSize = 7.sp
+        )
+        Text(
+            text = "${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_HASH})",
+            color = Color.White,
+            fontSize = 7.sp
+        )
+    }
+}
+
+@Composable
 fun UserItem(user: User) {
     val formattedDate = remember(user.lastLogin) {
         try {
@@ -247,9 +290,16 @@ fun UserItem(user: User) {
         }
     }
 
+    val borderColor = when (user.enable) {
+        true -> Color(0xFF4CAF50)
+        false -> Color(0xFFF44336)
+        null -> null
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = borderColor?.let { BorderStroke(3.dp, it) }
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -258,26 +308,51 @@ fun UserItem(user: User) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(user.id, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                user.enable?.let {
-                    StatusBadge(enabled = it)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    user.room?.let {
+                        RoomBadge(room = it)
+                    }
+                    RoleBadge(role = user.role)
                 }
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text("Role: ${user.role}", style = MaterialTheme.typography.bodyMedium)
-            Text("Room: ${user.room}", style = MaterialTheme.typography.bodyMedium)
-            Text("Last Login: $formattedDate", style = MaterialTheme.typography.bodySmall)
+            if (formattedDate != "N/A") {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("Last Login: $formattedDate", style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
 
 @Composable
-fun StatusBadge(enabled: Boolean) {
+fun RoomBadge(room: String) {
     Surface(
-        color = if (enabled) Color(0xFF4CAF50) else Color(0xFFF44336),
+        color = Color(0xFF607D8B),
         shape = MaterialTheme.shapes.small
     ) {
         Text(
-            text = if (enabled) "ENABLED" else "DISABLED",
+            text = room.uppercase(),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            color = Color.White,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun RoleBadge(role: String) {
+    val color = when (role.lowercase()) {
+        "pilot", "admin" -> Color(0xFF2196F3)
+        "passenger", "child" -> Color(0xFFFF9800)
+        "manager" -> Color(0xFF9C27B0)
+        else -> Color.Gray
+    }
+    Surface(
+        color = color,
+        shape = MaterialTheme.shapes.small
+    ) {
+        Text(
+            text = role.uppercase(),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             color = Color.White,
             fontSize = 10.sp,
