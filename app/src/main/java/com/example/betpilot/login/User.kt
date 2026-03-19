@@ -1,6 +1,8 @@
 package com.example.betpilot.login
 
+import com.example.betpilot.helpers.traceCatching
 import com.google.gson.annotations.SerializedName
+import java.time.Instant
 
 data class User(
     @SerializedName("_id")
@@ -13,7 +15,7 @@ data class User(
     val role: String,
 
     @SerializedName("token")
-    val token: String,
+    val token: String?,
 
     @SerializedName("room")
     val room: String?,
@@ -38,3 +40,7 @@ data class User(
 )
 
 val User.username: String get() = id
+
+fun User.isSuperAdmin() = role === "superadmin"
+
+fun String?.toInstant() = traceCatching { Instant.parse(this) }.getOrNull()
