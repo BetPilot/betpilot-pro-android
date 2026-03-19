@@ -29,8 +29,7 @@ val FirebaseRemoteConfig.latestApkUrl
 val FirebaseRemoteConfig.websites
     get() = Json.parseToJsonElement(get("wss")).jsonObject.keys.toList()
 
-fun String.isWebsiteEnabled()= currentUser.perms[this]?.enable == true
+fun String.isWebsiteEnabled()= currentUser.perms?.get(this)?.enable == true
 
 fun String.isWebsiteValidityExpired() =
-    currentUser.perms[this]?.validity?.run { Instant.now().isAfter(this) } ?: true
-
+    currentUser.perms?.get(this)?.validity?.run { Instant.now().isAfter(this) } ?: true
