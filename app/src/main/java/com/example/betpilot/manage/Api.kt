@@ -32,7 +32,8 @@ suspend fun HttpClient.updateUser(
     enable: Boolean? = null,
     password: String? = null,
     room: String? = null,
-    perms: Map<String, WebsitePermission>? = null
+    perms: Map<String, WebsitePermission>? = null,
+    token: String? = null
 ) =
     post("v2/users/update") {
         setBody(
@@ -42,6 +43,7 @@ suspend fun HttpClient.updateUser(
                 password?.let { put("password", it) }
                 room?.let { put("room", it) }
                 perms?.let { put("perms", it) }
+                token?.let { put("token", it) }
             }
         )
     }.body<BaseRes<Nothing>>()
