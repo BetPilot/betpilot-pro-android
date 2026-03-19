@@ -22,8 +22,10 @@ val mySP get() = mySharedPrefs
 @Deprecated("")
 val mySharedPrefs get() = myApp.sharedPreferences
 
+@Deprecated("")
 val PK get() = PreferenceKeys
 
+@Deprecated("")
 val currentUser: User get() = Gson().fromJson(mySP[PK.LOGIN_RESPONSE], User::class.java)
 
 
