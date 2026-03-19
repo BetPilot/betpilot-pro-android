@@ -3,7 +3,7 @@ package com.example.betpilot.login
 import com.google.gson.annotations.SerializedName
 import java.time.Instant
 
-class WebsitePermission(
+data class WebsitePermission(
     @SerializedName("enable")
     val enable: Boolean,
 

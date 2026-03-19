@@ -19,7 +19,7 @@ data class User(
     val room: String?,
 
     @SerializedName("perms")
-    val perms: Map<String, WebsitePermission>,
+    val perms: Map<String, WebsitePermission>?,
 
     @SerializedName("lastLogin")
     val lastLogin: String?,
