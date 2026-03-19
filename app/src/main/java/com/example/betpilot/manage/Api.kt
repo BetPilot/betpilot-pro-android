@@ -1,10 +1,13 @@
 package com.example.betpilot.manage
 
+import com.example.betpilot.login.WebsitePermission
 import com.example.betpilot.models.BaseRes
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 
 suspend fun HttpClient.getUsers(
     page: Int = 1,
@@ -22,3 +25,23 @@ suspend fun HttpClient.getUsers(
         room?.let { if (it.isNotEmpty()) parameter("room", it) }
         id?.let { if (it.isNotEmpty()) parameter("id", it) }
     }.body<BaseRes<UsersData>>()
+
+suspend fun HttpClient.updateUser(
+    id: String,
+    role: String? = null,
+    enable: Boolean? = null,
+    password: String? = null,
+    room: String? = null,
+    perms: Map<String, WebsitePermission>? = null
+) =
+    post("v2/users/update") {
+        setBody(
+            mutableMapOf<String, Any>("_id" to id).apply {
+                role?.let { put("role", it) }
+                enable?.let { put("enable", it) }
+                password?.let { put("password", it) }
+                room?.let { put("room", it) }
+                perms?.let { put("perms", it) }
+            }
+        )
+    }.body<BaseRes<Nothing>>()
