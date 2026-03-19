@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import java.time.Instant
 
+@Deprecated("")
 val FRC get() = FirebaseRemoteConfig.getInstance()
 
 operator fun FirebaseRemoteConfig.get(key: String) = getString(key)
