@@ -1,3 +1,5 @@
+@file:Suppress("AssignedValueIsNeverRead")
+
 package com.example.betpilot.manage
 
 import android.app.DatePickerDialog
@@ -379,13 +381,11 @@ fun UserDetailsScreen(
                                 IconButton(
                                     enabled = perms.enable,
                                     onClick = {
-                                        val currentExpiry = try {
-                                            Instant.parse(perms.expiry)
-                                        } catch (e: Exception) {
-                                            Instant.now()
-                                        }
                                         val calendar = Calendar.getInstance()
-                                            .apply { timeInMillis = currentExpiry.toEpochMilli() }
+                                            .apply {
+                                                timeInMillis =
+                                                    (perms.validity ?: Instant.now()).toEpochMilli()
+                                            }
                                         DatePickerDialog(
                                             context,
                                             { _, year, month, dayOfMonth ->
