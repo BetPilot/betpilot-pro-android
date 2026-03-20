@@ -10,11 +10,14 @@ import com.example.betpilot.PreferenceKeys.LOGIN_RESPONSE
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
 import com.example.betpilot.api
 import com.example.betpilot.apiUrl
+import com.example.betpilot.helpers.authenticated.verifyToken
 import com.example.betpilot.isDeveloperOptionsEnabled
 import com.example.betpilot.isEnabled
 import com.example.betpilot.login.User
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.gson.Gson
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.launch
@@ -57,9 +60,12 @@ open class AppLoggedInActivity : ComponentActivity() {
         lifecycleScope.launch {
             traceCatching {
 
-                require(FRC.isEnabled)
+                require(Firebase.remoteConfig.isEnabled)
 
-                require(api(FRC.apiUrl + "/config?token=" + prefs[LOGIN_TOKEN])!!.int("status") == 200)
+                val response = ktor.verifyToken()
+
+                require(response.status == 200)
+
 
                 app?.event(
                     "Verify Session",
