@@ -44,3 +44,5 @@ val User.username: String get() = id
 fun User.isSuperAdmin() = role === "superadmin"
 
 fun String?.toInstant() = traceCatching { Instant.parse(this) }.getOrNull()
+
+fun User.isLoggedIn() = !token.isNullOrEmpty()
