@@ -56,16 +56,15 @@ import androidx.compose.ui.unit.dp
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.login.User
 import com.example.betpilot.login.WebsitePermission
-import com.example.betpilot.login.hasManagerPower
 import com.example.betpilot.login.isBettingUser
 import com.example.betpilot.login.isLoggedIn
 import com.example.betpilot.login.isSuperUser
 import com.example.betpilot.login.toInstant
 import com.example.betpilot.login.validity
 import com.example.betpilot.login.validityLeftInDaysText
+import com.example.betpilot.websites
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
-import com.example.betpilot.websites
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -279,25 +278,24 @@ fun UserDetailsScreen(
                 }
             }
 
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Room",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                OutlinedTextField(
-                    value = editedRoom,
-                    onValueChange = { editedRoom = it },
-                    singleLine = true
-                )
-            }
-
             if (selectedUser.isBettingUser()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Room",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    OutlinedTextField(
+                        value = editedRoom,
+                        onValueChange = { editedRoom = it },
+                        singleLine = true
+                    )
+                }
+
                 Divider()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
