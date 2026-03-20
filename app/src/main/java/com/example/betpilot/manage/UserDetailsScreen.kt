@@ -91,9 +91,67 @@ fun UserDetailsScreen(
     var editedPerms by remember { mutableStateOf(selectedUser.perms ?: emptyMap()) }
     var isUpdating by remember { mutableStateOf(false) }
 
+    var showResetPasswordDialog by remember { mutableStateOf(false) }
+    var newPassword by remember { mutableStateOf("") }
+
     var showAddDomainDialog by remember { mutableStateOf(false) }
     var newDomainName by remember { mutableStateOf("") }
     var domainMenuExpanded by remember { mutableStateOf(false) }
+
+    fun update(updatedToken: String? = null, password: String? = null) {
+        isUpdating = true
+        scope.launch {
+            try {
+                val res = ktor.updateUser(
+                    id = selectedUser.id,
+                    role = editedRole,
+                    enable = editedEnable,
+                    room = editedRoom,
+                    perms = editedPerms,
+                    token = updatedToken,
+                    password = password
+                )
+                if (res.status == 200) {
+                    context.showSToast("User updated successfully")
+                    onBack(true)
+                } else {
+                    context.showSToast("Update failed: ${res.message}")
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                context.showSToast("Update failed: ${e.message}")
+            } finally {
+                isUpdating = false
+            }
+        }
+    }
+
+    if (showResetPasswordDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetPasswordDialog = false },
+            title = { Text("Reset Password") },
+            text = {
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text("New Password") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newPassword.isNotEmpty()) {
+                        update(password = newPassword)
+                        showResetPasswordDialog = false
+                        newPassword = ""
+                    }
+                }) { Text("Reset") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetPasswordDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
 
     if (showAddDomainDialog) {
         AlertDialog(
@@ -159,33 +217,6 @@ fun UserDetailsScreen(
                 TextButton(onClick = { showAddDomainDialog = false }) { Text("Cancel") }
             }
         )
-    }
-
-    fun update(updatedToken: String? = null) {
-        isUpdating = true
-        scope.launch {
-            try {
-                val res = ktor.updateUser(
-                    id = selectedUser.id,
-                    role = editedRole,
-                    enable = editedEnable,
-                    room = editedRoom,
-                    perms = editedPerms,
-                    token = updatedToken
-                )
-                if (res.status == 200) {
-                    context.showSToast("User updated successfully")
-                    onBack(true)
-                } else {
-                    context.showSToast("Update failed: ${res.message}")
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                context.showSToast("Update failed: ${e.message}")
-            } finally {
-                isUpdating = false
-            }
-        }
     }
 
     Scaffold(
@@ -424,17 +455,14 @@ fun UserDetailsScreen(
                 DetailRow("Integrity Hash", selectedUser.integrityHash ?: "N/A")
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                DetailRow("Logged In", if (selectedUser.isLoggedIn()) "Yes" else "No")
-                if (selectedUser.isLoggedIn() && currentUser.id != selectedUser.id) {
-                    TextButton(onClick = { update(updatedToken = "") }) {
-                        Text("Logout User")
-                    }
-                }
+            DetailRow("Logged In", if (selectedUser.isLoggedIn()) "Yes" else "No")
+
+            TextButton(onClick = { showResetPasswordDialog = true }) {
+                Text("Reset Password")
+            }
+
+            TextButton(onClick = { update(updatedToken = "") }) {
+                Text("Logout")
             }
         }
     }
