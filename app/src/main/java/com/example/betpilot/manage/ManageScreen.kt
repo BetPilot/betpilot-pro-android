@@ -122,7 +122,7 @@ fun ManageScreen(
         )
     } else if (selectedUser != null) {
         UserDetailsScreen(
-            user = selectedUser!!,
+            selectedUser = selectedUser!!,
             ktor = ktor,
             onBack = { changed ->
                 selectedUser = null

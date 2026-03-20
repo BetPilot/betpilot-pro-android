@@ -26,11 +26,17 @@ data class User(
     @SerializedName("lastLogin")
     val lastLogin: String?,
 
+    @SerializedName("createdAt")
+    val createdAt: String?,
+
     @SerializedName("updatedAt")
     val updatedAt: String?,
 
     @SerializedName("integrityHash")
     val integrityHash: String?,
+
+    @SerializedName("createdBy")
+    val createdBy: String?,
 
     @SerializedName("updatedBy")
     val updatedBy: String?,
@@ -41,8 +47,12 @@ data class User(
 
 val User.username: String get() = id
 
-fun User.isSuperAdmin() = role === "superadmin"
+fun User.isSuperUser() = role === "superuser"
 
 fun String?.toInstant() = traceCatching { Instant.parse(this) }.getOrNull()
 
 fun User.isLoggedIn() = !token.isNullOrEmpty()
+
+fun User.hasManagerPower() = role in listOf("superuser", "manager")
+
+fun User.isBettingUser() = role in listOf("child", "passenger", "admin", "pilot")

@@ -56,8 +56,10 @@ import androidx.compose.ui.unit.dp
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.login.User
 import com.example.betpilot.login.WebsitePermission
+import com.example.betpilot.login.hasManagerPower
+import com.example.betpilot.login.isBettingUser
 import com.example.betpilot.login.isLoggedIn
-import com.example.betpilot.login.isSuperAdmin
+import com.example.betpilot.login.isSuperUser
 import com.example.betpilot.login.toInstant
 import com.example.betpilot.login.validity
 import com.example.betpilot.login.validityLeftInDaysText
@@ -73,7 +75,7 @@ import java.util.Calendar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserDetailsScreen(
-    user: User,
+    selectedUser: User,
     ktor: HttpClient,
     onBack: (changed: Boolean) -> Unit,
     currentUser: User
@@ -82,10 +84,10 @@ fun UserDetailsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var editedRole by remember { mutableStateOf(user.role) }
-    var editedRoom by remember { mutableStateOf(user.room ?: "") }
-    var editedEnable by remember { mutableStateOf(user.enable ?: true) }
-    var editedPerms by remember { mutableStateOf(user.perms ?: emptyMap()) }
+    var editedRole by remember { mutableStateOf(selectedUser.role) }
+    var editedRoom by remember { mutableStateOf(selectedUser.room ?: "") }
+    var editedEnable by remember { mutableStateOf(selectedUser.enable ?: true) }
+    var editedPerms by remember { mutableStateOf(selectedUser.perms ?: emptyMap()) }
     var isUpdating by remember { mutableStateOf(false) }
 
     var showAddDomainDialog by remember { mutableStateOf(false) }
@@ -163,7 +165,7 @@ fun UserDetailsScreen(
         scope.launch {
             try {
                 val res = ktor.updateUser(
-                    id = user.id,
+                    id = selectedUser.id,
                     role = editedRole,
                     enable = editedEnable,
                     room = editedRoom,
@@ -188,7 +190,7 @@ fun UserDetailsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(user.id) },
+                title = { Text(selectedUser.id) },
                 navigationIcon = {
                     IconButton(onClick = { onBack(false) }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -236,6 +238,7 @@ fun UserDetailsScreen(
                 Switch(checked = editedEnable, onCheckedChange = { editedEnable = it })
             }
 
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -276,6 +279,7 @@ fun UserDetailsScreen(
                 }
             }
 
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -293,130 +297,133 @@ fun UserDetailsScreen(
                 )
             }
 
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Divider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Permissions", style = MaterialTheme.typography.titleMedium)
-                Button(onClick = { showAddDomainDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Add Domain")
-                }
-            }
-            Divider()
-            editedPerms.forEach { (site, perms) ->
-                Card(
+            if (selectedUser.isBettingUser()) {
+                Divider()
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(site, fontWeight = FontWeight.Bold)
-                            Switch(
-                                checked = perms.enable,
-                                onCheckedChange = { newVal ->
-                                    editedPerms = editedPerms.toMutableMap().apply {
-                                        this[site] = perms.copy(enable = newVal)
-                                    }
-                                }
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-
-
-                        PermissionToggle(
-                            "Match Odds",
-                            perms.matchOdds,
-                            enabled = perms.enable
-                        ) { newVal ->
-                            editedPerms = editedPerms.toMutableMap().apply {
-                                this[site] = perms.copy(matchOdds = newVal)
-                            }
-                        }
-                        PermissionToggle(
-                            "Bookmaker",
-                            perms.bookmaker,
-                            enabled = perms.enable
-                        ) { newVal ->
-                            editedPerms = editedPerms.toMutableMap().apply {
-                                this[site] = perms.copy(bookmaker = newVal)
-                            }
-                        }
-                        PermissionToggle("Fancy", perms.fancy, enabled = perms.enable) { newVal ->
-                            editedPerms = editedPerms.toMutableMap().apply {
-                                this[site] = perms.copy(fancy = newVal)
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Text(
-                            "Expiry",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                perms.validity?.toUIDate() ?: "N/A",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            IconButton(
-                                enabled = perms.enable,
-                                onClick = {
-                                    val currentExpiry = try {
-                                        Instant.parse(perms.expiry)
-                                    } catch (e: Exception) {
-                                        Instant.now()
-                                    }
-                                    val calendar = Calendar.getInstance()
-                                        .apply { timeInMillis = currentExpiry.toEpochMilli() }
-                                    DatePickerDialog(
-                                        context,
-                                        { _, year, month, dayOfMonth ->
-                                            val newCalendar = Calendar.getInstance()
-                                            newCalendar.set(year, month, dayOfMonth, 0, 0, 0)
-                                            val newExpiry =
-                                                DateTimeFormatter.ISO_INSTANT.format(newCalendar.toInstant())
-                                            editedPerms = editedPerms.toMutableMap().apply {
-                                                this[site] = perms.copy(expiry = newExpiry)
-                                            }
-                                        },
-                                        calendar.get(Calendar.YEAR),
-                                        calendar.get(Calendar.MONTH),
-                                        calendar.get(Calendar.DAY_OF_MONTH)
-                                    ).show()
-                                }
+                    Text("Permissions", style = MaterialTheme.typography.titleMedium)
+                    Button(onClick = { showAddDomainDialog = true }) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Add Domain")
+                    }
+                }
+                editedPerms.forEach { (site, perms) ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.Edit, contentDescription = "Edit Expiry")
+                                Text(site, fontWeight = FontWeight.Bold)
+                                Switch(
+                                    checked = perms.enable,
+                                    onCheckedChange = { newVal ->
+                                        editedPerms = editedPerms.toMutableMap().apply {
+                                            this[site] = perms.copy(enable = newVal)
+                                        }
+                                    }
+                                )
                             }
-                        }
+                            Spacer(modifier = Modifier.height(4.dp))
 
-                        Badge(perms.validityLeftInDaysText, Color.Red)
+                            PermissionToggle(
+                                "Match Odds",
+                                perms.matchOdds,
+                                enabled = perms.enable
+                            ) { newVal ->
+                                editedPerms = editedPerms.toMutableMap().apply {
+                                    this[site] = perms.copy(matchOdds = newVal)
+                                }
+                            }
+                            PermissionToggle(
+                                "Bookmaker",
+                                perms.bookmaker,
+                                enabled = perms.enable
+                            ) { newVal ->
+                                editedPerms = editedPerms.toMutableMap().apply {
+                                    this[site] = perms.copy(bookmaker = newVal)
+                                }
+                            }
+                            PermissionToggle(
+                                "Fancy",
+                                perms.fancy,
+                                enabled = perms.enable
+                            ) { newVal ->
+                                editedPerms = editedPerms.toMutableMap().apply {
+                                    this[site] = perms.copy(fancy = newVal)
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                "Expiry",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    perms.validity?.toUIDate() ?: "N/A",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                IconButton(
+                                    enabled = perms.enable,
+                                    onClick = {
+                                        val currentExpiry = try {
+                                            Instant.parse(perms.expiry)
+                                        } catch (e: Exception) {
+                                            Instant.now()
+                                        }
+                                        val calendar = Calendar.getInstance()
+                                            .apply { timeInMillis = currentExpiry.toEpochMilli() }
+                                        DatePickerDialog(
+                                            context,
+                                            { _, year, month, dayOfMonth ->
+                                                val newCalendar = Calendar.getInstance()
+                                                newCalendar.set(year, month, dayOfMonth, 0, 0, 0)
+                                                val newExpiry =
+                                                    DateTimeFormatter.ISO_INSTANT.format(newCalendar.toInstant())
+                                                editedPerms = editedPerms.toMutableMap().apply {
+                                                    this[site] = perms.copy(expiry = newExpiry)
+                                                }
+                                            },
+                                            calendar.get(Calendar.YEAR),
+                                            calendar.get(Calendar.MONTH),
+                                            calendar.get(Calendar.DAY_OF_MONTH)
+                                        ).show()
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Edit, contentDescription = "Edit Expiry")
+                                }
+                            }
+
+                            Badge(perms.validityLeftInDaysText, Color.Red)
+                        }
                     }
                 }
             }
 
             Divider()
-            DateDetailRow("Last Login", user.lastLogin?.toInstant())
-            DateDetailRow("Updated At", user.updatedAt?.toInstant())
-            DetailRow("Updated By", user.updatedBy ?: "N/A")
-            if (currentUser.isSuperAdmin()) {
-                DetailRow("Tampered", if (user.isTampered == true) "Yes" else "No")
-                DetailRow("Integrity Hash", user.integrityHash ?: "N/A")
+            DateDetailRow("Last Login", selectedUser.lastLogin?.toInstant())
+            DateDetailRow("Updated At", selectedUser.updatedAt?.toInstant())
+            DetailRow("Updated By", selectedUser.updatedBy ?: selectedUser.createdBy ?: "N/A")
+            DateDetailRow("Created At", selectedUser.createdAt?.toInstant())
+            DetailRow("Created By", selectedUser.createdBy ?: "N/A")
+            if (currentUser.isSuperUser()) {
+                DetailRow("Tampered", if (selectedUser.isTampered == true) "Yes" else "No")
+                DetailRow("Integrity Hash", selectedUser.integrityHash ?: "N/A")
             }
 
             Row(
@@ -424,8 +431,8 @@ fun UserDetailsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DetailRow("Logged In", if (user.isLoggedIn()) "Yes" else "No")
-                if (user.isLoggedIn()) {
+                DetailRow("Logged In", if (selectedUser.isLoggedIn()) "Yes" else "No")
+                if (selectedUser.isLoggedIn() && currentUser.id != selectedUser.id) {
                     TextButton(onClick = { update(updatedToken = "") }) {
                         Text("Logout User")
                     }
