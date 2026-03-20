@@ -4,6 +4,7 @@ import com.example.betpilot.helpers.traceCatching
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 fun Instant.toUIDate(): String? = traceCatching {
@@ -12,3 +13,5 @@ fun Instant.toUIDate(): String? = traceCatching {
         .withLocale(Locale.US)
         .format(this)
 }.getOrNull()
+
+fun Instant.daysDiff() = ChronoUnit.DAYS.between(this, Instant.now())

@@ -26,19 +26,3 @@ fun RoomBadge(room: String) {
         )
     }
 }
-
-@Composable
-fun Badge(text: String, color: Color) {
-    Surface(
-        color = color,
-        shape = MaterialTheme.shapes.small
-    ) {
-        Text(
-            text = text.uppercase(),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            color = Color.White,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
