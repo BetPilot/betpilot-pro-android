@@ -47,3 +47,21 @@ suspend fun HttpClient.updateUser(
             }
         )
     }.body<BaseRes<Nothing>>()
+
+suspend fun HttpClient.addUser(
+    id: String,
+    role: String,
+    room: String? = null,
+    perms: Map<String, WebsitePermission>? = null,
+    password: String? = null
+) =
+    post("v2/users/add") {
+        setBody(
+            mutableMapOf<String, Any>("_id" to id, "role" to role).apply {
+                put("enable", true)
+                room?.let { put("room", it) }
+                perms?.let { put("perms", it) }
+                password?.let { put("password", it) }
+            }
+        )
+    }.body<BaseRes<Nothing>>()

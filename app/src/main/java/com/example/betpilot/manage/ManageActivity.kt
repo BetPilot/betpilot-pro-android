@@ -74,9 +74,9 @@ import com.example.betpilot.login.isSuperAdmin
 import com.example.betpilot.login.toInstant
 import com.example.betpilot.login.validity
 import com.example.betpilot.login.validityLeftInDaysText
-import com.example.betpilot.websites
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.example.betpilot.websites
 import dagger.hilt.android.AndroidEntryPoint
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.delay
@@ -118,6 +118,7 @@ fun ManageScreen(
     exceptionHandler: (e: Throwable) -> Unit
 ) {
     var selectedUser by remember { mutableStateOf<User?>(null) }
+    var showAddUserScreen by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
     var users by remember { mutableStateOf(listOf<User>()) }
@@ -174,7 +175,17 @@ fun ManageScreen(
         fetchUsers(reset = true)
     }
 
-    if (selectedUser != null) {
+    if (showAddUserScreen) {
+        AddNewUserScreen(
+            ktor = ktor,
+            onBack = { changed ->
+                showAddUserScreen = false
+                if (changed) {
+                    fetchUsers(reset = true)
+                }
+            }
+        )
+    } else if (selectedUser != null) {
         UserDetailsScreen(
             user = selectedUser!!,
             ktor = ktor,
@@ -207,8 +218,13 @@ fun ManageScreen(
                         )
                     }
 
-                    IconButton(onClick = onLogout) {
-                        Icon(Icons.Default.Logout, contentDescription = "Logout")
+                    Row {
+                        IconButton(onClick = { showAddUserScreen = true }) {
+                            Icon(Icons.Default.Add, contentDescription = "Add User")
+                        }
+                        IconButton(onClick = onLogout) {
+                            Icon(Icons.Default.Logout, contentDescription = "Logout")
+                        }
                     }
                 }
             },
@@ -318,6 +334,304 @@ fun ManageScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddNewUserScreen(
+    ktor: HttpClient,
+    onBack: (changed: Boolean) -> Unit
+) {
+    BackHandler(onBack = { onBack(false) })
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var id by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var room by remember { mutableStateOf("") }
+    var role by remember { mutableStateOf("pilot") }
+    var perms by remember { mutableStateOf(emptyMap<String, WebsitePermission>()) }
+    var passengerCount by remember { mutableStateOf("0") }
+    var isCreating by remember { mutableStateOf(false) }
+
+    var domainMenuExpanded by remember { mutableStateOf(false) }
+    var showAddDomainDialog by remember { mutableStateOf(false) }
+    var newDomainName by remember { mutableStateOf("") }
+
+    if (showAddDomainDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDomainDialog = false },
+            title = { Text("Add New Domain") },
+            text = {
+                Column {
+                    Box {
+                        OutlinedTextField(
+                            value = newDomainName,
+                            onValueChange = { },
+                            readOnly = true,
+                            label = { Text("Select Domain") },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { domainMenuExpanded = true },
+                            trailingIcon = {
+                                IconButton(onClick = { domainMenuExpanded = true }) {
+                                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                                }
+                            }
+                        )
+                        DropdownMenu(
+                            expanded = domainMenuExpanded,
+                            onDismissRequest = { domainMenuExpanded = false },
+                            modifier = Modifier.fillMaxWidth(0.8f)
+                        ) {
+                            Firebase.remoteConfig.websites.filter { it !in perms.keys }
+                                .forEach { domain ->
+                                    DropdownMenuItem(
+                                        text = { Text(domain) },
+                                        onClick = {
+                                            newDomainName = domain
+                                            domainMenuExpanded = false
+                                        }
+                                    )
+                                }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newDomainName.isNotEmpty()) {
+                        perms = perms.toMutableMap().apply {
+                            put(
+                                newDomainName, WebsitePermission(
+                                    enable = true,
+                                    matchOdds = true,
+                                    bookmaker = true,
+                                    fancy = true,
+                                    expiry = Instant.now().plusSeconds(60 * 60 * 24 * 30)
+                                        .toString() // Default 30 days
+                                )
+                            )
+                        }
+                        newDomainName = ""
+                        showAddDomainDialog = false
+                    }
+                }) { Text("Add") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDomainDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    fun createUsers() {
+        if (id.isEmpty()) {
+            context.showSToast("ID is required")
+            return
+        }
+        if (password.isEmpty()) {
+            context.showSToast("Password is required")
+            return
+        }
+        if (room.isEmpty()) {
+            context.showSToast("Room is required")
+            return
+        }
+        isCreating = true
+        scope.launch {
+            try {
+                // Create the main user
+                val res = ktor.addUser(id, role, room, perms, password)
+                if (res.status != 200) {
+                    context.showSToast("Failed to create user: ${res.message}")
+                    isCreating = false
+                    return@launch
+                }
+
+                // If role is pilot, create passengers
+                if (role == "pilot") {
+                    val count = passengerCount.toIntOrNull() ?: 0
+                    for (i in 1..count) {
+                        val passengerId = "$id$i"
+                        ktor.addUser(passengerId, "passenger", room, perms, password)
+                    }
+                }
+
+                context.showSToast("Users created successfully")
+                onBack(true)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                context.showSToast("Error: ${e.message}")
+            } finally {
+                isCreating = false
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Add New User") },
+                navigationIcon = {
+                    IconButton(onClick = { onBack(false) }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (isCreating) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.padding(16.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    } else {
+                        IconButton(onClick = { createUsers() }) {
+                            Icon(Icons.Default.Check, contentDescription = "Create")
+                        }
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            Surface(tonalElevation = 3.dp) {
+                Footer()
+            }
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            OutlinedTextField(
+                value = id,
+                onValueChange = { id = it },
+                label = { Text("User ID") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = room,
+                onValueChange = { room = it },
+                label = { Text("Room") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Role",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                var roleExpanded by remember { mutableStateOf(false) }
+                Box {
+                    FilterChip(
+                        selected = true,
+                        onClick = { roleExpanded = true },
+                        label = { Text(role.uppercase()) },
+                        trailingIcon = { Icon(Icons.Default.ArrowDropDown, null) }
+                    )
+                    DropdownMenu(
+                        expanded = roleExpanded,
+                        onDismissRequest = { roleExpanded = false }) {
+                        listOf("pilot", "passenger", "manager", "admin").forEach { r ->
+                            DropdownMenuItem(
+                                text = { Text(r.uppercase()) },
+                                onClick = {
+                                    role = r
+                                    roleExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (role == "pilot") {
+                OutlinedTextField(
+                    value = passengerCount,
+                    onValueChange = { passengerCount = it },
+                    label = { Text("Passenger Count") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Divider()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Permissions", style = MaterialTheme.typography.titleMedium)
+                Button(onClick = { showAddDomainDialog = true }) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Add Domain")
+                }
+            }
+
+            perms.forEach { (site, p) ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(site, fontWeight = FontWeight.Bold)
+                            IconButton(onClick = {
+                                perms = perms.toMutableMap().apply { remove(site) }
+                            }) {
+                                Icon(Icons.Default.Logout, contentDescription = "Remove")
+                            }
+                        }
+                        PermissionToggle(
+                            "Match Odds",
+                            p.matchOdds,
+                            enabled = p.enable
+                        ) { newVal ->
+                            perms = perms.toMutableMap().apply {
+                                this[site] = p.copy(matchOdds = newVal)
+                            }
+                        }
+                        PermissionToggle(
+                            "Bookmaker",
+                            p.bookmaker,
+                            enabled = p.enable
+                        ) { newVal ->
+                            perms = perms.toMutableMap().apply {
+                                this[site] = p.copy(bookmaker = newVal)
+                            }
+                        }
+                        PermissionToggle("Fancy", p.fancy, enabled = p.enable) { newVal ->
+                            perms = perms.toMutableMap().apply {
+                                this[site] = p.copy(fancy = newVal)
+                            }
                         }
                     }
                 }
