@@ -19,13 +19,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.betpilot.login.User
+import com.example.betpilot.login.toInstant
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 @Composable
 fun UserItem(user: User, onClick: () -> Unit) {
     val borderColor = when (user.enable) {
-        true -> Color(0xFF4CAF50)
         false -> Color(0xFFF44336)
-        null -> null
+        else -> null
     }
 
     Card(
@@ -43,6 +45,14 @@ fun UserItem(user: User, onClick: () -> Unit) {
             ) {
                 Text(user.id, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+
+                    if (user.lastLogin?.isNotEmpty() == true) {
+                        val hoursAgo = ChronoUnit.HOURS.between(
+                            user.lastLogin.toInstant(),
+                            Instant.now()
+                        )
+                        Badge("${hoursAgo}H ago", Color.Red)
+                    }
                     if (user.room?.isNotEmpty() == true) {
                         RoomBadge(room = user.room)
                     }
