@@ -65,16 +65,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.betpilot.FRC
 import com.example.betpilot.helpers.AppLoggedInActivity
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.login.User
 import com.example.betpilot.login.WebsitePermission
+import com.example.betpilot.login.isLoggedIn
 import com.example.betpilot.login.isSuperAdmin
 import com.example.betpilot.login.toInstant
 import com.example.betpilot.login.validity
 import com.example.betpilot.login.validityLeftInDaysText
 import com.example.betpilot.websites
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.hilt.android.AndroidEntryPoint
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.delay
@@ -117,69 +119,74 @@ fun ManageScreen(
 ) {
     var selectedUser by remember { mutableStateOf<User?>(null) }
 
+    val scope = rememberCoroutineScope()
+    var users by remember { mutableStateOf(listOf<User>()) }
+    var page by remember { mutableStateOf(1) }
+    var totalElements by remember { mutableStateOf(0) }
+    var isLoading by remember { mutableStateOf(false) }
+    var hasMore by remember { mutableStateOf(true) }
+
+    var selectedRole by remember { mutableStateOf<String?>(null) }
+    var selectedEnable by remember { mutableStateOf<Boolean?>(null) }
+    var roomQuery by remember { mutableStateOf("") }
+    var idQuery by remember { mutableStateOf("") }
+
+    val listState = rememberLazyListState()
+
+    fun fetchUsers(reset: Boolean = false) {
+        if (isLoading || (!hasMore && !reset)) return
+        isLoading = true
+        val targetPage = if (reset) 1 else page
+
+        scope.launch {
+            try {
+                val response = ktor.getUsers(
+                    page = targetPage,
+                    role = selectedRole,
+                    enable = selectedEnable,
+                    room = roomQuery,
+                    id = idQuery
+                )
+                if (response.status == 200 && response.data != null) {
+                    val newUsers = response.data.users
+                    users = if (reset) newUsers else users + newUsers
+                    totalElements = response.data.pagination.totalElements
+                    page = targetPage + 1
+                    hasMore = newUsers.isNotEmpty() && users.size < totalElements
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                exceptionHandler(e)
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        fetchUsers()
+    }
+
+    LaunchedEffect(selectedRole, selectedEnable, roomQuery, idQuery) {
+        if (roomQuery.isNotEmpty() || idQuery.isNotEmpty()) {
+            delay(500) // Debounce for text input
+        }
+        fetchUsers(reset = true)
+    }
+
     if (selectedUser != null) {
         UserDetailsScreen(
             user = selectedUser!!,
             ktor = ktor,
-            onBack = { selectedUser = null },
+            onBack = { changed ->
+                selectedUser = null
+                if (changed) {
+                    fetchUsers(reset = true)
+                }
+            },
             currentUser
         )
     } else {
-        val scope = rememberCoroutineScope()
-        var users by remember { mutableStateOf(listOf<User>()) }
-        var page by remember { mutableStateOf(1) }
-        var totalElements by remember { mutableStateOf(0) }
-        var isLoading by remember { mutableStateOf(false) }
-        var hasMore by remember { mutableStateOf(true) }
-
-        var selectedRole by remember { mutableStateOf<String?>(null) }
-        var selectedEnable by remember { mutableStateOf<Boolean?>(null) }
-        var roomQuery by remember { mutableStateOf("") }
-        var idQuery by remember { mutableStateOf("") }
-
-        val listState = rememberLazyListState()
-
-        fun fetchUsers(reset: Boolean = false) {
-            if (isLoading || (!hasMore && !reset)) return
-            isLoading = true
-            val targetPage = if (reset) 1 else page
-
-            scope.launch {
-                try {
-                    val response = ktor.getUsers(
-                        page = targetPage,
-                        role = selectedRole,
-                        enable = selectedEnable,
-                        room = roomQuery,
-                        id = idQuery
-                    )
-                    if (response.status == 200 && response.data != null) {
-                        val newUsers = response.data.users
-                        users = if (reset) newUsers else users + newUsers
-                        totalElements = response.data.pagination.totalElements
-                        page = targetPage + 1
-                        hasMore = newUsers.isNotEmpty() && users.size < totalElements
-                    }
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    exceptionHandler(e)
-                } finally {
-                    isLoading = false
-                }
-            }
-        }
-
-        LaunchedEffect(Unit) {
-            fetchUsers()
-        }
-
-        LaunchedEffect(selectedRole, selectedEnable, roomQuery, idQuery) {
-            if (roomQuery.isNotEmpty() || idQuery.isNotEmpty()) {
-                delay(500) // Debounce for text input
-            }
-            fetchUsers(reset = true)
-        }
-
         Scaffold(
             topBar = {
                 Row(
@@ -321,8 +328,13 @@ fun ManageScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserDetailsScreen(user: User, ktor: HttpClient, onBack: () -> Unit, currentUser: User) {
-    BackHandler(onBack = onBack)
+fun UserDetailsScreen(
+    user: User,
+    ktor: HttpClient,
+    onBack: (changed: Boolean) -> Unit,
+    currentUser: User
+) {
+    BackHandler(onBack = { onBack(false) })
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -362,15 +374,16 @@ fun UserDetailsScreen(user: User, ktor: HttpClient, onBack: () -> Unit, currentU
                             onDismissRequest = { domainMenuExpanded = false },
                             modifier = Modifier.fillMaxWidth(0.8f)
                         ) {
-                            FRC.websites.filter { it !in editedPerms.keys }.forEach { domain ->
-                                DropdownMenuItem(
-                                    text = { Text(domain) },
-                                    onClick = {
-                                        newDomainName = domain
-                                        domainMenuExpanded = false
-                                    }
-                                )
-                            }
+                            Firebase.remoteConfig.websites.filter { it !in editedPerms.keys }
+                                .forEach { domain ->
+                                    DropdownMenuItem(
+                                        text = { Text(domain) },
+                                        onClick = {
+                                            newDomainName = domain
+                                            domainMenuExpanded = false
+                                        }
+                                    )
+                                }
                         }
                     }
                 }
@@ -401,7 +414,7 @@ fun UserDetailsScreen(user: User, ktor: HttpClient, onBack: () -> Unit, currentU
         )
     }
 
-    fun update() {
+    fun update(updatedToken: String? = null) {
         isUpdating = true
         scope.launch {
             try {
@@ -410,11 +423,12 @@ fun UserDetailsScreen(user: User, ktor: HttpClient, onBack: () -> Unit, currentU
                     role = editedRole,
                     enable = editedEnable,
                     room = editedRoom,
-                    perms = editedPerms
+                    perms = editedPerms,
+                    token = updatedToken
                 )
                 if (res.status == 200) {
                     context.showSToast("User updated successfully")
-                    onBack()
+                    onBack(true)
                 } else {
                     context.showSToast("Update failed: ${res.message}")
                 }
@@ -432,7 +446,7 @@ fun UserDetailsScreen(user: User, ktor: HttpClient, onBack: () -> Unit, currentU
             TopAppBar(
                 title = { Text(user.id) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { onBack(false) }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -660,7 +674,19 @@ fun UserDetailsScreen(user: User, ktor: HttpClient, onBack: () -> Unit, currentU
                 DetailRow("Tampered", if (user.isTampered == true) "Yes" else "No")
                 DetailRow("Integrity Hash", user.integrityHash ?: "N/A")
             }
-            DetailRow("Logged In", if (user.token != null) "Yes" else "No")
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DetailRow("Logged In", if (user.isLoggedIn()) "Yes" else "No")
+                if (user.isLoggedIn()) {
+                    TextButton(onClick = { update(updatedToken = "") }) {
+                        Text("Logout User")
+                    }
+                }
+            }
         }
     }
 }
@@ -682,7 +708,7 @@ fun DateDetailRow(label: String, value: Instant?) {
     value?.toUIDate()?.let {
         Column {
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -727,8 +753,8 @@ fun UserItem(user: User, onClick: () -> Unit) {
             ) {
                 Text(user.id, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    user.room?.let {
-                        RoomBadge(room = it)
+                    if (user.room?.isNotEmpty() == true) {
+                        RoomBadge(room = user.room)
                     }
                     RoleBadge(role = user.role)
                 }
@@ -740,4 +766,3 @@ fun UserItem(user: User, onClick: () -> Unit) {
         }
     }
 }
-
