@@ -56,3 +56,7 @@ fun User.isLoggedIn() = !token.isNullOrEmpty()
 fun User.hasManagerPower() = role in listOf("superuser", "manager")
 
 fun User.isBettingUser() = role in listOf("child", "passenger", "admin", "pilot")
+
+fun User.isChild() = role in listOf("child", "passenger")
+
+fun User.isAdmin() = role in listOf("admin", "pilot")
