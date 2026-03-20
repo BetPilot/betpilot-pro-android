@@ -47,7 +47,7 @@ data class User(
 
 val User.username: String get() = id
 
-fun User.isSuperUser() = role === "superuser"
+fun User.isSuperUser() = role == "superuser"
 
 fun String?.toInstant() = traceCatching { Instant.parse(this) }.getOrNull()
 
