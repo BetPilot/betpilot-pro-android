@@ -224,28 +224,6 @@ fun AddNewUserScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            OutlinedTextField(
-                value = id,
-                onValueChange = { id = it },
-                label = { Text("User ID") },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Password") },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (role != "manager") {
-                OutlinedTextField(
-                    value = room,
-                    onValueChange = { room = it },
-                    label = { Text("Room") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -279,6 +257,29 @@ fun AddNewUserScreen(
                         }
                     }
                 }
+            }
+
+            OutlinedTextField(
+                value = id,
+                onValueChange = { id = it },
+                label = { Text("User ID") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            if (role != "manager") {
+                OutlinedTextField(
+                    value = room,
+                    onValueChange = { room = it },
+                    label = { Text("Room") },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             if (role == "pilot") {
