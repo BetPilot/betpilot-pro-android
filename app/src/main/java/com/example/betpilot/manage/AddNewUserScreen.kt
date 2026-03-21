@@ -156,7 +156,7 @@ fun AddNewUserScreen(
             context.showSToast("Password is required")
             return
         }
-        if (room.isEmpty()) {
+        if (role != "manager" && room.isEmpty()) {
             context.showSToast("Room is required")
             return
         }
@@ -238,12 +238,14 @@ fun AddNewUserScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedTextField(
-                value = room,
-                onValueChange = { room = it },
-                label = { Text("Room") },
-                modifier = Modifier.fillMaxWidth()
-            )
+            if (role != "manager") {
+                OutlinedTextField(
+                    value = room,
+                    onValueChange = { room = it },
+                    label = { Text("Room") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -266,7 +268,7 @@ fun AddNewUserScreen(
                     DropdownMenu(
                         expanded = roleExpanded,
                         onDismissRequest = { roleExpanded = false }) {
-                        listOf("pilot", "passenger", "manager", "admin").forEach { r ->
+                        listOf("pilot", "passenger", "manager").forEach { r ->
                             DropdownMenuItem(
                                 text = { Text(r.uppercase()) },
                                 onClick = {
@@ -291,58 +293,61 @@ fun AddNewUserScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Divider()
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Permissions", style = MaterialTheme.typography.titleMedium)
-                Button(onClick = { showAddDomainDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Add Domain")
-                }
-            }
+            if (role != "manager") {
 
-            perms.forEach { (site, p) ->
-                Card(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(site, fontWeight = FontWeight.Bold)
-                            IconButton(onClick = {
-                                perms = perms.toMutableMap().apply { remove(site) }
-                            }) {
-                                Icon(Icons.Default.Logout, contentDescription = "Remove")
+                    Text("Permissions", style = MaterialTheme.typography.titleMedium)
+                    Button(onClick = { showAddDomainDialog = true }) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Add Domain")
+                    }
+                }
+
+                perms.forEach { (site, p) ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(site, fontWeight = FontWeight.Bold)
+                                IconButton(onClick = {
+                                    perms = perms.toMutableMap().apply { remove(site) }
+                                }) {
+                                    Icon(Icons.Default.Logout, contentDescription = "Remove")
+                                }
                             }
-                        }
-                        PermissionToggle(
-                            "Match Odds",
-                            p.matchOdds,
-                            enabled = p.enable
-                        ) { newVal ->
-                            perms = perms.toMutableMap().apply {
-                                this[site] = p.copy(matchOdds = newVal)
+                            PermissionToggle(
+                                "Match Odds",
+                                p.matchOdds,
+                                enabled = p.enable
+                            ) { newVal ->
+                                perms = perms.toMutableMap().apply {
+                                    this[site] = p.copy(matchOdds = newVal)
+                                }
                             }
-                        }
-                        PermissionToggle(
-                            "Bookmaker",
-                            p.bookmaker,
-                            enabled = p.enable
-                        ) { newVal ->
-                            perms = perms.toMutableMap().apply {
-                                this[site] = p.copy(bookmaker = newVal)
+                            PermissionToggle(
+                                "Bookmaker",
+                                p.bookmaker,
+                                enabled = p.enable
+                            ) { newVal ->
+                                perms = perms.toMutableMap().apply {
+                                    this[site] = p.copy(bookmaker = newVal)
+                                }
                             }
-                        }
-                        PermissionToggle("Fancy", p.fancy, enabled = p.enable) { newVal ->
-                            perms = perms.toMutableMap().apply {
-                                this[site] = p.copy(fancy = newVal)
+                            PermissionToggle("Fancy", p.fancy, enabled = p.enable) { newVal ->
+                                perms = perms.toMutableMap().apply {
+                                    this[site] = p.copy(fancy = newVal)
+                                }
                             }
                         }
                     }
