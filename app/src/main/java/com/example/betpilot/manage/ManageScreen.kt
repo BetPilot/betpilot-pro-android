@@ -47,10 +47,10 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManageScreen(
+    modifier: Modifier,
     ktor: HttpClient,
-    onLogout: () -> Unit,
-    currentUser: User,
-    exceptionHandler: (e: Throwable) -> Unit
+    onLogoutClicked: () -> Unit,
+    currentUser: User
 ) {
     var selectedUser by remember { mutableStateOf<User?>(null) }
     var showAddUserScreen by remember { mutableStateOf(false) }
@@ -92,7 +92,6 @@ fun ManageScreen(
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                exceptionHandler(e)
             } finally {
                 isLoading = false
             }
@@ -134,6 +133,7 @@ fun ManageScreen(
         )
     } else {
         Scaffold(
+            modifier = modifier,
             topBar = {
                 Row(
                     modifier = Modifier
@@ -157,7 +157,7 @@ fun ManageScreen(
                         IconButton(onClick = { showAddUserScreen = true }) {
                             Icon(Icons.Default.Add, contentDescription = "Add User")
                         }
-                        IconButton(onClick = onLogout) {
+                        IconButton(onClick = onLogoutClicked) {
                             Icon(Icons.Default.Logout, contentDescription = "Logout")
                         }
                     }
@@ -241,7 +241,6 @@ fun ManageScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Footer()
                     }
                 }
             }

@@ -243,11 +243,6 @@ fun UserDetailsScreen(
                 }
             )
         },
-        bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Footer()
-            }
-        }
     ) { padding ->
         Column(
             modifier = Modifier
