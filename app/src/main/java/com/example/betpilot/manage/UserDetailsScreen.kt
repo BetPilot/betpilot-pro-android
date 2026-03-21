@@ -38,7 +38,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,6 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.betpilot.AuthenticatedViewModel
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.login.User
 import com.example.betpilot.login.WebsitePermission
@@ -79,11 +80,13 @@ fun UserDetailsScreen(
     selectedUser: User,
     ktor: HttpClient,
     onBack: (changed: Boolean) -> Unit,
-    currentUser: User
+    authViewModel: AuthenticatedViewModel = hiltViewModel()
 ) {
     BackHandler(onBack = { onBack(false) })
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
+    val currentUser = authViewModel.currentUser
 
     var editedRole by remember { mutableStateOf(selectedUser.role) }
     var editedRoom by remember { mutableStateOf(selectedUser.room ?: "") }

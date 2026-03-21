@@ -23,7 +23,6 @@ class ManageActivity : AppLoggedInActivity() {
                     ManageScreen(
                         modifier = Modifier.padding(padding),
                         ktor = ktor,
-                        currentUser = currentUser,
                         onLogoutClicked = { logout("User Requested") }
                     )
                 }

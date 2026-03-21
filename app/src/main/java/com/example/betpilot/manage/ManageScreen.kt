@@ -39,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.betpilot.AuthenticatedViewModel
 import com.example.betpilot.login.User
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.delay
@@ -50,7 +52,7 @@ fun ManageScreen(
     modifier: Modifier,
     ktor: HttpClient,
     onLogoutClicked: () -> Unit,
-    currentUser: User
+    authenticatedViewModel: AuthenticatedViewModel = hiltViewModel()
 ) {
     var selectedUser by remember { mutableStateOf<User?>(null) }
     var showAddUserScreen by remember { mutableStateOf(false) }
@@ -128,8 +130,7 @@ fun ManageScreen(
                 if (changed) {
                     fetchUsers(reset = true)
                 }
-            },
-            currentUser = currentUser
+            }
         )
     } else {
         Scaffold(
