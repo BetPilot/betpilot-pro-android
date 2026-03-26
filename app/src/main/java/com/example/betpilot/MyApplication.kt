@@ -10,7 +10,6 @@ import android.webkit.WebView
 import com.example.betpilot.helpers.AppLoggedInActivity
 import com.example.betpilot.login.LoginActivity
 import com.example.betpilot.login.User
-import com.example.betpilot.managers.PreferenceManager
 import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.clearAll
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -29,13 +28,9 @@ import javax.inject.Inject
 @HiltAndroidApp
 class MyApplication : Application() {
     companion object {
-        var INSTANCE: MyApplication? = null
+        lateinit var INSTANCE: MyApplication
     }
 
-    @Inject
-    lateinit var prefsManager: PreferenceManager
-
-    @Inject
     lateinit var sharedPreferences: SharedPreferences
 
     private lateinit var mixpanelApi: MixpanelAPI
@@ -46,6 +41,8 @@ class MyApplication : Application() {
         Log.d(TAG, "onCreate() called")
 
         super.onCreate()
+
+        sharedPreferences = getSharedPreferences("preferences", MODE_PRIVATE)
 
         mixpanelApi = MixpanelAPI.getInstance(this, BuildConfig.MIXPANEL_TOKEN, true)
 
@@ -114,13 +111,13 @@ class MyApplication : Application() {
             mapOf(
                 "username" to loginRes.id,
                 "role" to loginRes.role,
-                "isDeveloperOptionsEnabled" to myApp.isDeveloperOptionsEnabled
+                "isDeveloperOptionsEnabled" to myApp?.isDeveloperOptionsEnabled
             )
         )
 
 
-        sharedPreferences.applyString(PK.LOGIN_RESPONSE, Gson().toJson(loginRes))
-        sharedPreferences.applyString(PK.LOGIN_TOKEN, loginRes.token)
+        sharedPreferences.applyString(PreferenceKeys.LOGIN_RESPONSE, Gson().toJson(loginRes))
+        sharedPreferences.applyString(PreferenceKeys.LOGIN_TOKEN, loginRes.token)
 
 
         val id = loginRes.id

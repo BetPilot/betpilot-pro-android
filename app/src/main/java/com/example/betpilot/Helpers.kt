@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.provider.Settings
 import android.widget.Toast
+import com.example.betpilot.PreferenceKeys.LOGIN_RESPONSE
+import com.example.betpilot.helpers.traceCatching
 import com.example.betpilot.login.User
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.toJsonElement
@@ -14,29 +16,30 @@ import kotlinx.serialization.json.jsonObject
 import java.io.Serializable
 import java.net.URL
 
+val myApp get() = traceCatching { MyApplication.INSTANCE }.getOrNull()
 
-@Deprecated("")
-val mySP get() = mySharedPrefs
+val mySharedPrefs get() = traceCatching { myApp!!.sharedPreferences }.getOrNull()
 
+val currentUser: User?
+    get() = traceCatching {
+        Gson().fromJson(
+            mySharedPrefs!![LOGIN_RESPONSE],
+            User::class.java
+        )
+    }.getOrNull()
 
-@Deprecated("")
-val mySharedPrefs get() = myApp.sharedPreferences
+val isLoggedIn
+    get() =
+        traceCatching { mySharedPrefs!![LOGIN_RESPONSE] != null }
+            .getOrDefault(false)
 
-@Deprecated("")
-val PK get() = PreferenceKeys
-
-@Deprecated("")
-val currentUser: User get() = Gson().fromJson(mySP[PK.LOGIN_RESPONSE], User::class.java)
-
-
-val isLoggedIn get() = mySP[PK.LOGIN_RESPONSE] != null
-
-val isPilot get() = currentUser.role == "pilot"
+val isPilot get() = currentUser?.role == "pilot"
 
 const val TAG = "BetPilot"
 
+@Deprecated("")
 suspend fun api(url: String) = withContext(Dispatchers.IO) {
-    runCatching {
+    traceCatching {
         val res = URL(url).readText()
         println("api() url: $url")
         println("api() returned: $res")
@@ -67,9 +70,6 @@ fun somethingIsWrong(
     }
 }
 
-@Deprecated("")
-val myApp get() = MyApplication.INSTANCE!!
-
 val MyApplication.isDeveloperOptionsEnabled
     get() = runCatching {
         Settings.Global.getInt(
@@ -98,3 +98,10 @@ fun Map<String, Any?>.toBundle(): Bundle {
     }
     return bundle
 }
+
+
+@Deprecated(replaceWith = ReplaceWith("mySharedPrefs"), message = "Don't use acronym, be verbose.")
+val mySP get() = mySharedPrefs
+
+@Deprecated(replaceWith = ReplaceWith("PreferenceKeys"), message = "Don't use acronym, be verbose.")
+val PK get() = PreferenceKeys
