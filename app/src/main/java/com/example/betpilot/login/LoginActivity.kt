@@ -9,8 +9,6 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.BuildConfig
-import com.example.betpilot.FRC
-import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys
 import com.example.betpilot.currentUser
 import com.example.betpilot.dashboard.DashboardActivity
@@ -23,8 +21,11 @@ import com.example.betpilot.login
 import com.example.betpilot.manage.ManageActivity
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
+import com.example.betpilot.mySharedPrefs
 import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.get
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import dagger.hilt.android.AndroidEntryPoint
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.launch
@@ -67,7 +68,7 @@ class LoginActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback {}
 
         //Fill saved username
-        mySP[PreferenceKeys.USERNAME]?.let { binding.etUsername.setText(it) }
+        mySharedPrefs!![PreferenceKeys.USERNAME]?.let { binding.etUsername.setText(it) }
 
 
         if (BuildConfig.DEBUG) {
@@ -100,7 +101,7 @@ class LoginActivity : AppCompatActivity() {
 
             runCatching {
 
-                require(FRC.isEnabled)
+                require(Firebase.remoteConfig.isEnabled)
 
                 val response = ktor.login(username, password)
 
@@ -109,8 +110,8 @@ class LoginActivity : AppCompatActivity() {
 
                 myApp.login(response.data)
 
-                mySP.applyString(PK.USERNAME, username)
-                mySP.applyString(PK.PASSWORD, password)
+                mySharedPrefs!!.applyString(PreferenceKeys.USERNAME, username)
+                mySharedPrefs!!.applyString(PreferenceKeys.PASSWORD, password)
 
                 showSToast("Login Success")
                 proceedToNextScreen()
@@ -136,7 +137,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun proceedToNextScreen() {
-        when (currentUser.role) {
+        when (currentUser!!.role) {
             "manager", "superuser" -> proceedToManageView()
             "pilot", "passenger", "admin", "child" -> proceedToDashboard()
             else -> showSToast("Invalid role")

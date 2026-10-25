@@ -1,10 +1,10 @@
 package com.example.betpilot
 
+import android.app.Activity
 import android.os.Bundle
 import android.os.Parcelable
 import android.provider.Settings
 import android.widget.Toast
-import com.example.betpilot.PreferenceKeys.LOGIN_RESPONSE
 import com.example.betpilot.helpers.traceCatching
 import com.example.betpilot.login.User
 import com.example.betpilot.utils.get
@@ -18,19 +18,21 @@ import java.net.URL
 
 val myApp get() = traceCatching { MyApplication.INSTANCE }.getOrNull()
 
+val Activity.myApp get() = application as MyApplication
+
 val mySharedPrefs get() = traceCatching { myApp!!.sharedPreferences }.getOrNull()
 
 val currentUser: User?
     get() = traceCatching {
         Gson().fromJson(
-            mySharedPrefs!![LOGIN_RESPONSE],
+            mySharedPrefs!![PreferenceKeys.LOGIN_RESPONSE],
             User::class.java
         )
     }.getOrNull()
 
 val isLoggedIn
     get() =
-        traceCatching { mySharedPrefs!![LOGIN_RESPONSE] != null }
+        traceCatching { mySharedPrefs!![PreferenceKeys.LOGIN_RESPONSE] != null }
             .getOrDefault(false)
 
 val isPilot get() = currentUser?.role == "pilot"

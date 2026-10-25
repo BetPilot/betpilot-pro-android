@@ -13,9 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import com.example.betpilot.BuildConfig
 import com.example.betpilot.BuildConfig.GIT_HASH
 import com.example.betpilot.BuildConfig.VERSION_NAME
+import com.example.betpilot.DEV_ROOM
 import com.example.betpilot.FRC
-import com.example.betpilot.PK
-import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
+import com.example.betpilot.PreferenceKeys
 import com.example.betpilot.UpdateActivity
 import com.example.betpilot.api
 import com.example.betpilot.apiUrl
@@ -27,20 +27,23 @@ import com.example.betpilot.isEnabled
 import com.example.betpilot.isPilot
 import com.example.betpilot.isWebsiteEnabled
 import com.example.betpilot.isWebsiteValidityExpired
-import com.example.betpilot.myApp
-import com.example.betpilot.mySP
 import com.example.betpilot.login.LoginActivity
+import com.example.betpilot.myApp
+import com.example.betpilot.mySharedPrefs
 import com.example.betpilot.utils.applyString
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
 import com.example.betpilot.websites
 import com.example.betpilot.webview.WebviewActivity
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import kotlinx.coroutines.launch
 
 class DashboardActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDashboardBinding
     private lateinit var SELECTED_WEBSITE: String
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,7 +72,10 @@ class DashboardActivity : AppCompatActivity() {
                 )
             )
 
-            setText(mySP[PK.WEBSITE] ?: FRC.websites[0], false)
+            setText(
+                mySharedPrefs!![PreferenceKeys.WEBSITE] ?: Firebase.remoteConfig.websites[0],
+                false
+            )
 
         }
 
@@ -79,7 +85,7 @@ class DashboardActivity : AppCompatActivity() {
 
             myApp.event("Proceed Clicked", mapOf("etUrl" to SELECTED_WEBSITE))
 
-            if (SELECTED_WEBSITE !in FRC.websites) {
+            if (SELECTED_WEBSITE !in Firebase.remoteConfig.websites) {
                 showSToast("Website not supported")
                 return@setOnClickListener
             }
@@ -88,7 +94,7 @@ class DashboardActivity : AppCompatActivity() {
         }
 
 
-        binding.tvUser.text = "Welcome, ${currentUser.id}"
+        binding.tvUser.text = "Welcome, ${currentUser!!.id}"
 
         binding.tvMode.text = if (isPilot) "Admin" else "Child"
 
@@ -113,18 +119,20 @@ class DashboardActivity : AppCompatActivity() {
     private fun openWebview() {
 
         //proceed to Webview
-        mySP.applyString(PK.WEBSITE, SELECTED_WEBSITE)
+        mySharedPrefs!!.applyString(PreferenceKeys.WEBSITE, SELECTED_WEBSITE)
 
         if (!SELECTED_WEBSITE.isWebsiteEnabled()) {
             showSToast("Website not enabled")
             return
         }
 
-        if (SELECTED_WEBSITE.isWebsiteValidityExpired()) {
-            showSToast("Website validity expired")
-            return
-        }
 
+        if (currentUser?.room != DEV_ROOM) {
+            if (SELECTED_WEBSITE.isWebsiteValidityExpired()) {
+                showSToast("Website validity expired")
+                return
+            }
+        }
 
         startActivity(Intent(this@DashboardActivity, WebviewActivity::class.java))
 
@@ -147,9 +155,13 @@ class DashboardActivity : AppCompatActivity() {
         lifecycleScope.launch {
             runCatching {
 
-                require(FRC.isEnabled)
+                require(Firebase.remoteConfig.isEnabled)
 
-                require(api(FRC.apiUrl + "/config?token=" + mySP[LOGIN_TOKEN])!!.int("status") == 200)
+                require(
+                    api(Firebase.remoteConfig.apiUrl + "/config?token=" + mySharedPrefs!![PreferenceKeys.LOGIN_TOKEN])!!.int(
+                        "status"
+                    ) == 200
+                )
 
 
                 binding.inputLayout.visibility = View.VISIBLE

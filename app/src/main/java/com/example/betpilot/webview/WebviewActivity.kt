@@ -24,6 +24,7 @@ import com.example.betpilot.BuildConfig.GIT_HASH
 import com.example.betpilot.BuildConfig.VERSION_NAME
 import com.example.betpilot.FRC
 import com.example.betpilot.PK
+import com.example.betpilot.PreferenceKeys
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
 import com.example.betpilot.TAG
 import com.example.betpilot.api
@@ -37,20 +38,24 @@ import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.originOnly
 import com.example.betpilot.helpers.sanitizedDomain
 import com.example.betpilot.isEnabled
+import com.example.betpilot.login.LoginActivity
 import com.example.betpilot.login.username
 import com.example.betpilot.myApp
 import com.example.betpilot.mySP
+import com.example.betpilot.mySharedPrefs
 import com.example.betpilot.somethingIsWrong
-import com.example.betpilot.login.LoginActivity
 import com.example.betpilot.utils.clearAll
 import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.URL
@@ -74,24 +79,24 @@ class WebviewActivity : AppCompatActivity() {
         setContentView(binding.root)
 
 
-        currentWebsite = mySP[PK.WEBSITE]!!
+        currentWebsite = mySharedPrefs?.get(PreferenceKeys.WEBSITE)!!
 
         currentWSS =
-            "${FRC.frontendJsBaseUrl}/betpilot/v2/wss/${currentWebsite.originOnly()}.js"
+            "${Firebase.remoteConfig.frontendJsBaseUrl}/betpilot/v2/wss/${currentWebsite.originOnly()}.js"
 
         println("currentWebsite: $currentWebsite")
         println("currentWSS: $currentWSS")
 
 
         betpilotVars = """
-                    window.USER_BUNDLE = ${mySP[PK.LOGIN_RESPONSE]};
+                    window.USER_BUNDLE = ${mySharedPrefs!![PreferenceKeys.LOGIN_RESPONSE]};
                     
                     window.ANDROID_BUNDLE = {
                         "currentWebsite": '$currentWebsite',
                         "currentWSS": '$currentWSS',
-                        "piesocketClusterId": '${FRC["piesocketClusterId"]}',
-                        "piesocketApiKey": '${FRC["piesocketApiKey"]}',
-                        'frontendJsBaseUrl': '${FRC.frontendJsBaseUrl}',
+                        "piesocketClusterId": '${Firebase.remoteConfig["piesocketClusterId"]}',
+                        "piesocketApiKey": '${Firebase.remoteConfig["piesocketApiKey"]}',
+                        'frontendJsBaseUrl': '${Firebase.remoteConfig.frontendJsBaseUrl}',
                         'mixpanelToken': '${BuildConfig.MIXPANEL_TOKEN}'
                     };
             """.trimIndent()
@@ -100,15 +105,15 @@ class WebviewActivity : AppCompatActivity() {
 
         binding.headerCenter.text = currentWebsite
 
-        when (currentUser.role) {
+        when (currentUser?.role) {
             "pilot" ->
-                binding.headerLeft.text = "${currentUser.username} (A)"
+                binding.headerLeft.text = "${currentUser!!.username} (A)"
 
             "passenger" ->
-                binding.headerLeft.text = "${currentUser.username} (C)"
+                binding.headerLeft.text = "${currentUser!!.username} (C)"
         }
 
-        binding.headerRight.text = currentUser.room
+        binding.headerRight.text = currentUser?.room
 
         binding.btCloseWebview.setOnClickListener {
             myApp.event(
@@ -159,7 +164,7 @@ class WebviewActivity : AppCompatActivity() {
             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean = true
         }
 
-        val wssObject = Json.parseToJsonElement(FRC["wss"]).jsonObject[currentWebsite]
+        val wssObject = Json.parseToJsonElement(Firebase.remoteConfig["wss"]).jsonObject[currentWebsite]
 
         val urlIntercepts = wssObject
             ?.jsonObject?.get("urlIntercepts")
@@ -168,6 +173,11 @@ class WebviewActivity : AppCompatActivity() {
         val docIntercepts = wssObject
             ?.jsonObject?.get("docIntercepts")
             ?.jsonObject?.mapValues { it.value.jsonPrimitive.content }
+
+        val injectUrls: List<String> = wssObject?.jsonObject?.get("injectUrls")?.jsonArray?.map {
+            it.jsonPrimitive.content
+        } ?: emptyList()
+
 
         binding.webView.webViewClient = object : WebViewClient() {
 
@@ -182,7 +192,7 @@ class WebviewActivity : AppCompatActivity() {
                     return WebResourceResponse(
                         "text/javascript",
                         "UTF-8",
-                        URL("${FRC.frontendJsBaseUrl}/${it}").openStream().buffered()
+                        URL("${Firebase.remoteConfig.frontendJsBaseUrl}/${it}").openStream().buffered()
                     )
                 }
 
@@ -314,14 +324,14 @@ class WebviewActivity : AppCompatActivity() {
         lifecycleScope.launch {
             runCatching {
 
-                require(FRC.isEnabled)
+                require(Firebase.remoteConfig.isEnabled)
 
-                require(api("${FRC.apiUrl}/config?token=${mySP[LOGIN_TOKEN]}")!!.int("status") == 200)
+                require(api("${Firebase.remoteConfig.apiUrl}/config?token=${mySharedPrefs?.get(LOGIN_TOKEN)}")!!.int("status") == 200)
 
 
             }.onFailure {
                 showSToast("Session Expired")
-                mySP.clearAll()
+                mySharedPrefs?.clearAll()
                 startActivity(Intent(this@WebviewActivity, LoginActivity::class.java))
                 finish()
             }

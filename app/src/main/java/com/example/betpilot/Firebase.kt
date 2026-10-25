@@ -1,13 +1,14 @@
 package com.example.betpilot
 
 import com.example.betpilot.helpers.sanitizedDomain
+import com.example.betpilot.helpers.traceCatching
 import com.example.betpilot.login.validity
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import java.time.Instant
 
-@Deprecated("")
+@Deprecated("", replaceWith = ReplaceWith("Firebase.remoteConfig"))
 val FRC get() = FirebaseRemoteConfig.getInstance()
 
 operator fun FirebaseRemoteConfig.get(key: String) = getString(key)
@@ -28,7 +29,10 @@ val FirebaseRemoteConfig.latestApkUrl
 val FirebaseRemoteConfig.websites
     get() = Json.parseToJsonElement(get("wss")).jsonObject.keys.toList()
 
-fun String.isWebsiteEnabled() = currentUser.perms?.get(this)?.enable == true
+fun String.isWebsiteEnabled() = traceCatching {
+    currentUser!!.perms!![this]!!.enable
+}.getOrDefault(false)
 
-fun String.isWebsiteValidityExpired() =
-    currentUser.perms?.get(this)?.validity?.run { Instant.now().isAfter(this) } ?: true
+fun String.isWebsiteValidityExpired() = traceCatching {
+    Instant.now().isAfter(currentUser!!.perms!![this]!!.validity!!)
+}.getOrDefault(true)
