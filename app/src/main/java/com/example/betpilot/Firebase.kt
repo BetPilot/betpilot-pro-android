@@ -34,5 +34,17 @@ fun String.isWebsiteEnabled() = traceCatching {
 }.getOrDefault(false)
 
 fun String.isWebsiteValidityExpired() = traceCatching {
+    if ((currentUser!!.room == DEV_ROOM)) {
+        println(
+            """
+            Developer room [$DEV_ROOM] detected.
+            Not checking validity
+            Returning false for isWebsiteValidityExpired()
+        """.trimIndent()
+        )
+        return false
+    }
+
+
     Instant.now().isAfter(currentUser!!.perms!![this]!!.validity!!)
 }.getOrDefault(true)

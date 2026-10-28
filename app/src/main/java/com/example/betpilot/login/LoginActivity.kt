@@ -12,6 +12,7 @@ import com.example.betpilot.BuildConfig
 import com.example.betpilot.PreferenceKeys
 import com.example.betpilot.currentUser
 import com.example.betpilot.dashboard.DashboardActivity
+import com.example.betpilot.dashboard.DashboardActivityNew
 import com.example.betpilot.databinding.ActivityLoginBinding
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.isDeveloperOptionsEnabled
@@ -150,7 +151,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun proceedToDashboard() {
-        startActivity(Intent(this, DashboardActivity::class.java))
+        startActivity(Intent(this, DashboardActivityNew::class.java))
         finish()
     }
 }
