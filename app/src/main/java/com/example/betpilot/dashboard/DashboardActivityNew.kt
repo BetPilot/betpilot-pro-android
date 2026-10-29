@@ -33,30 +33,29 @@ class DashboardActivityNew : AppLoggedInActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val selectedWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE] ?: ""
-        val websites = Firebase.remoteConfig.websites
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Scaffold(bottomBar = { Footer() }) { padding ->
                     DashboardScreen(
                         modifier = Modifier.padding(padding),
                         onLogoutClicked = {
+                            myApp.event("Logout Clicked")
                             logout("Logout Clicked")
                             startActivity(Intent(this, LoginActivity::class.java))
                             finish()
                         },
                         onProceedClicked = {
-                            myApp.event("Proceed Clicked", mapOf("etUrl" to selectedWebsite))
+                            myApp.event("Proceed Clicked", mapOf("etUrl" to it))
 
-                            if (selectedWebsite !in websites) {
+                            if (it !in Firebase.remoteConfig.websites) {
                                 showSToast("Website not supported")
                             } else {
-                                mySharedPrefs?.applyString(PreferenceKeys.WEBSITE, selectedWebsite)
+                                mySharedPrefs?.applyString(PreferenceKeys.WEBSITE, it)
 
-                                if (!selectedWebsite.isWebsiteEnabled()) {
+                                if (!it.isWebsiteEnabled()) {
                                     showSToast("Website not enabled")
                                 } else {
-                                    if (selectedWebsite.isWebsiteValidityExpired()) {
+                                    if (it.isWebsiteValidityExpired()) {
                                         showSToast("Website validity expired")
                                     } else {
                                         startActivity(Intent(this, WebviewActivity::class.java))
@@ -68,8 +67,8 @@ class DashboardActivityNew : AppLoggedInActivity() {
                             startActivity(Intent(this, UpdateActivity::class.java))
                         },
                         currentUser = currentUser,
-                        websites = websites,
-                        selectedWebsite = selectedWebsite
+                        websites = Firebase.remoteConfig.websites,
+                        initialWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE] ?: ""
                     )
                 }
             }

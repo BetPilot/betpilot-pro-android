@@ -33,4 +33,4 @@ val WebsitePermission.validityLeftInDaysText: String
     get() = if(daysLeft < 0) "Expired" else "$daysLeft Days"
 
 val WebsitePermission.daysLeft : Long
-    get() = ChronoUnit.DAYS.between(Instant.now(), validity)
+    get() = validity?.let { ChronoUnit.DAYS.between(Instant.now(), it) } ?: -1
