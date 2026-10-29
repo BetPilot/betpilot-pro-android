@@ -5,6 +5,10 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
 import com.example.betpilot.helpers.traceCatching
 import com.example.betpilot.login.User
 import com.example.betpilot.utils.get
@@ -107,3 +111,13 @@ val mySP get() = mySharedPrefs
 
 @Deprecated(replaceWith = ReplaceWith("PreferenceKeys"), message = "Don't use acronym, be verbose.")
 val PK get() = PreferenceKeys
+
+
+@Composable
+fun DarkPreview(
+    content: @Composable () -> Unit
+) {
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        Surface(content = content)
+    }
+}

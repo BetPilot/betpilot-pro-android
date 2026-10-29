@@ -3,6 +3,7 @@ package com.example.betpilot.dashboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,7 +19,9 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,23 +29,43 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.betpilot.AuthenticatedViewModel
-import com.example.betpilot.PreferenceKeys
-import com.example.betpilot.helpers.helpers.showSToast
-import com.example.betpilot.isPilot
-import com.example.betpilot.isWebsiteEnabled
-import com.example.betpilot.isWebsiteValidityExpired
+import com.example.betpilot.DarkPreview
+import com.example.betpilot.login.User
 import com.example.betpilot.myApp
-import com.example.betpilot.mySharedPrefs
-import com.example.betpilot.utils.applyString
-import com.example.betpilot.utils.get
-import com.example.betpilot.websites
-import com.google.firebase.ktx.Firebase
-import com.google.firebase.remoteconfig.ktx.remoteConfig
+
+
+@Preview
+@Composable
+fun DashboardScreenPreview() {
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        Surface {
+            DashboardScreen(
+                onLogoutClicked = {},
+                onProceedClicked = {},
+                onUpdateClicked = {},
+                websites = listOf("domain1", "domain2"),
+                selectedWebsite = null,
+                currentUser = User(
+                    id = "TestPilot",
+                    enable = true,
+                    role = "pilot",
+                    token = "token",
+                    room = "Test",
+                    perms = null,
+                    lastLogin = "lastLogin",
+                    createdAt = "createdAt",
+                    updatedAt = "updatedAt",
+                    integrityHash = "integrityHash",
+                    createdBy = "createdBy",
+                    updatedBy = "updatedBy",
+                    isTampered = false
+                ),
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,17 +74,10 @@ fun DashboardScreen(
     onLogoutClicked: () -> Unit,
     onProceedClicked: () -> Unit,
     onUpdateClicked: () -> Unit,
-    authenticatedViewModel: AuthenticatedViewModel = hiltViewModel()
+    currentUser: User,
+    websites: List<String>,
+    selectedWebsite: String?
 ) {
-    val context = LocalContext.current
-    val currentUser = authenticatedViewModel.currentUser
-    val websites = Firebase.remoteConfig.websites
-
-    var selectedWebsite by remember {
-        mutableStateOf(
-            mySharedPrefs!![PreferenceKeys.WEBSITE] ?: websites.firstOrNull() ?: ""
-        )
-    }
     var expanded by remember { mutableStateOf(false) }
 
     Column(
@@ -121,7 +137,7 @@ fun DashboardScreen(
             )
 
             Text(
-                text = if (isPilot) "Admin" else "Child",
+                text = if (currentUser.role == "pilot") "Admin" else "Child",
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(vertical = 10.dp)
             )
@@ -145,36 +161,13 @@ fun DashboardScreen(
             )
         }
 
-
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = !expanded },
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
         ) {
-            OutlinedTextField(
-                value = selectedWebsite,
-                onValueChange = { selectedWebsite = it },
-                readOnly = false,
-                label = { Text("Website") },
-                leadingIcon = { Text("https://", modifier = Modifier.padding(start = 12.dp)) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier
-                    .menuAnchor()
-                    .fillMaxWidth()
-            )
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                websites.forEach { website ->
-                    DropdownMenuItem(
-                        text = { Text(website) },
-                        onClick = {
-                            selectedWebsite = website
-                            expanded = false
-                        }
-                    )
-                }
+            repeat(2) {
+                Text(text = "Line $it")
             }
         }
 
@@ -185,25 +178,15 @@ fun DashboardScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            FloatingActionButton(onClick = {
-                myApp?.event("Proceed Clicked", mapOf("etUrl" to selectedWebsite))
+            OutlinedTextField(
+                value = selectedWebsite ?: websites[0],
+                onValueChange = { },
+                readOnly = false,
+                label = { Text("Website") },
+                leadingIcon = { Text("https://", modifier = Modifier.padding(start = 12.dp)) },
+            )
 
-                if (selectedWebsite !in websites) {
-                    context.showSToast("Website not supported")
-                } else {
-                    mySharedPrefs?.applyString(PreferenceKeys.WEBSITE, selectedWebsite)
-
-                    if (!selectedWebsite.isWebsiteEnabled()) {
-                        context.showSToast("Website not enabled")
-                    } else {
-                        if (selectedWebsite.isWebsiteValidityExpired()) {
-                            context.showSToast("Website validity expired")
-                        } else {
-                            onProceedClicked()
-                        }
-                    }
-                }
-            }) {
+            FloatingActionButton(onClick = onProceedClicked) {
                 Icon(Icons.Default.Send, contentDescription = "Proceed")
             }
         }
