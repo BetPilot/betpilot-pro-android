@@ -22,8 +22,6 @@ import androidx.webkit.WebViewFeature
 import com.example.betpilot.BuildConfig
 import com.example.betpilot.BuildConfig.GIT_HASH
 import com.example.betpilot.BuildConfig.VERSION_NAME
-import com.example.betpilot.FRC
-import com.example.betpilot.PK
 import com.example.betpilot.PreferenceKeys
 import com.example.betpilot.PreferenceKeys.LOGIN_TOKEN
 import com.example.betpilot.TAG
@@ -38,10 +36,10 @@ import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.originOnly
 import com.example.betpilot.helpers.sanitizedDomain
 import com.example.betpilot.isEnabled
+import com.example.betpilot.login.DomainConfig
 import com.example.betpilot.login.LoginActivity
 import com.example.betpilot.login.username
 import com.example.betpilot.myApp
-import com.example.betpilot.mySP
 import com.example.betpilot.mySharedPrefs
 import com.example.betpilot.somethingIsWrong
 import com.example.betpilot.utils.clearAll
@@ -49,6 +47,8 @@ import com.example.betpilot.utils.get
 import com.example.betpilot.utils.int
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -68,8 +68,13 @@ class WebviewActivity : AppCompatActivity() {
 
     private lateinit var currentWebsite: String
     private lateinit var currentWSS: String
+    private lateinit var currentWSSPath: String
 
     private lateinit var betpilotVars: String
+
+    private lateinit var domainConfigs: Map<String, DomainConfig>
+
+    private lateinit var currentDomainConfig: DomainConfig
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,11 +83,21 @@ class WebviewActivity : AppCompatActivity() {
         binding = ActivityWebviewBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        domainConfigs = Gson().fromJson(
+            Firebase.remoteConfig["wss"],
+            object : TypeToken<Map<String, DomainConfig>>() {}.type
+        )
+
 
         currentWebsite = mySharedPrefs?.get(PreferenceKeys.WEBSITE)!!
 
-        currentWSS =
-            "${Firebase.remoteConfig.frontendJsBaseUrl}/betpilot/v2/wss/${currentWebsite.originOnly()}.js"
+
+        currentDomainConfig = domainConfigs[currentWebsite]!!
+
+        currentWSSPath =
+            currentDomainConfig.wssPath ?: "/betpilot/v2/wss/${currentWebsite.originOnly()}.js"
+
+        currentWSS = "${Firebase.remoteConfig.frontendJsBaseUrl}${currentWSSPath}"
 
         println("currentWebsite: $currentWebsite")
         println("currentWSS: $currentWSS")
@@ -164,7 +179,8 @@ class WebviewActivity : AppCompatActivity() {
             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean = true
         }
 
-        val wssObject = Json.parseToJsonElement(Firebase.remoteConfig["wss"]).jsonObject[currentWebsite]
+        val wssObject =
+            Json.parseToJsonElement(Firebase.remoteConfig["wss"]).jsonObject[currentWebsite]
 
         val urlIntercepts = wssObject
             ?.jsonObject?.get("urlIntercepts")
@@ -192,7 +208,8 @@ class WebviewActivity : AppCompatActivity() {
                     return WebResourceResponse(
                         "text/javascript",
                         "UTF-8",
-                        URL("${Firebase.remoteConfig.frontendJsBaseUrl}/${it}").openStream().buffered()
+                        URL("${Firebase.remoteConfig.frontendJsBaseUrl}/${it}").openStream()
+                            .buffered()
                     )
                 }
 
@@ -326,7 +343,15 @@ class WebviewActivity : AppCompatActivity() {
 
                 require(Firebase.remoteConfig.isEnabled)
 
-                require(api("${Firebase.remoteConfig.apiUrl}/config?token=${mySharedPrefs?.get(LOGIN_TOKEN)}")!!.int("status") == 200)
+                require(
+                    api(
+                        "${Firebase.remoteConfig.apiUrl}/config?token=${
+                            mySharedPrefs?.get(
+                                LOGIN_TOKEN
+                            )
+                        }"
+                    )!!.int("status") == 200
+                )
 
 
             }.onFailure {
