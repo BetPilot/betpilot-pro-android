@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.betpilot.login.User
 import com.example.betpilot.login.daysLeft
@@ -112,9 +113,9 @@ fun DashboardScreen(
                 val displayDaysLeft = if (daysLeft == 0) -1 else daysLeft
 
                 val statusColor = when {
-                    displayDaysLeft <= 1 -> Color(0xFFD84343)
-                    displayDaysLeft <= 7 -> Color(0xFFDB8500)
-                    else -> Color(0xFF2E9B57)
+                    displayDaysLeft <= 1 -> Color(0xFFFF0000)
+                    displayDaysLeft <= 7 -> Color(0xFFFF9D00)
+                    else -> Color(0xFF2CBE62)
                 }
 
                 Card(
@@ -158,7 +159,8 @@ fun DashboardScreen(
                         ) {
                             Text(
                                 text = displayDomain,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1
                             )
@@ -170,6 +172,7 @@ fun DashboardScreen(
                                     else -> "Active"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
+                                fontSize = 8.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
