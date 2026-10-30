@@ -67,8 +67,7 @@ class DashboardActivityNew : AppLoggedInActivity() {
                             startActivity(Intent(this, UpdateActivity::class.java))
                         },
                         currentUser = currentUser,
-                        websites = Firebase.remoteConfig.websites,
-                        initialWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE] ?: "",
+                        initialWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE] ?: currentUser.perms?.keys?.firstOrNull(),
                         onFavIconRequest = {
                             "https://$it/favicon.ico"
                         },

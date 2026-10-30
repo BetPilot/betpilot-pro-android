@@ -25,7 +25,7 @@ fun DashboardScreenPreview() {
                     room = "Test",
                     perms = mapOf(
                         "activeDomain" to WebsitePermission(
-                            enable = true,
+                            enable = false,
                             matchOdds = true,
                             bookmaker = true,
                             fancy = true,
@@ -56,7 +56,6 @@ fun DashboardScreenPreview() {
                     updatedBy = "updatedBy",
                     isTampered = false
                 ),
-                websites = listOf("domain1", "domain2"),
                 initialWebsite = null,
                 onFavIconRequest = { "" },
             )

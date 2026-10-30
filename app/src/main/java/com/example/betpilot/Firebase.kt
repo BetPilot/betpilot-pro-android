@@ -1,6 +1,7 @@
 package com.example.betpilot
 
 import com.example.betpilot.helpers.sanitizedDomain
+import com.example.betpilot.helpers.showSToast
 import com.example.betpilot.helpers.traceCatching
 import com.example.betpilot.login.validity
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -42,6 +43,7 @@ fun String.isWebsiteValidityExpired() = traceCatching {
             Returning false for isWebsiteValidityExpired()
         """.trimIndent()
         )
+        myApp.showSToast("SKIPPING VALIDITY CHECK")
         return false
     }
 

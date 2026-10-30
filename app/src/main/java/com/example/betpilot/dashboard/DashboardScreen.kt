@@ -1,6 +1,7 @@
 package com.example.betpilot.dashboard
 
 
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,8 +41,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,94 +62,81 @@ fun DashboardScreen(
     onProceedClicked: (String) -> Unit,
     onUpdateClicked: () -> Unit,
     currentUser: User,
-    websites: List<String>,
     initialWebsite: String?,
     onFavIconRequest: (String?) -> String
 ) {
 
     var website by rememberSaveable {
-        mutableStateOf(initialWebsite ?: websites.firstOrNull() ?: "")
+        mutableStateOf(initialWebsite ?: "")
     }
+
+
+    val isPortrait =
+        LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(vertical = 10.dp, horizontal = 12.dp)
+            .padding(
+                vertical = 10.dp,
+                horizontal = 12.dp
+            )
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            FloatingActionButton(
-                onClick = onUpdateClicked,
+        if (isPortrait) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Update, "Update")
-            }
 
-            FloatingActionButton(
-                onClick = onLogoutClicked
-            ) {
-                Icon(Icons.Default.Logout, contentDescription = "Logout")
-            }
-        }
-        Spacer(
-            modifier = Modifier.size(2.dp)
-        )
-
-        UserDetailsCard(
-            user = currentUser,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
-
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-        ) {
-            items(currentUser.perms?.toList().orEmpty().sortedByDescending { it.second.daysLeft }) { (domain, websitePermission) ->
-
-                val daysLeft = websitePermission.daysLeft.toInt()
-
-                val displayDomain = domain
-                val displayDaysLeft = if (daysLeft == 0) -1 else daysLeft
-
-                val statusColor = when {
-                    displayDaysLeft <= 1 -> Color(0xFFFF0000)
-                    displayDaysLeft <= 7 -> Color(0xFFFF9D00)
-                    else -> Color(0xFF2CBE62)
+                FloatingActionButton(
+                    onClick = onUpdateClicked,
+                ) {
+                    Icon(Icons.Default.Update, "Update")
                 }
 
-                Card(
-                    modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(3.dp, statusColor),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    ),
-                    onClick = {onProceedClicked(domain)}
+                FloatingActionButton(
+                    onClick = onLogoutClicked
                 ) {
+                    Row(modifier = Modifier.padding(horizontal = 4.dp)) {
+                        Icon(Icons.Default.Logout, contentDescription = "Logout")
+                        Spacer(modifier = Modifier.size(5.dp))
+                        Text("LOGOUT")
+                    }
+                }
+            }
+
+            val colors = MaterialTheme.colorScheme
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 10.dp)
+                ,
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = colors.surfaceVariant
+                )
+            ) {
+                Column {
                     Row(
-                        modifier = Modifier.padding(horizontal = 15.dp,
-                            vertical = 12.dp),
+                        modifier = Modifier.padding(
+                            horizontal = 12.dp,
+                            vertical = 8.dp
+                        ),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            modifier = Modifier.size(44.dp),
+//                            modifier = Modifier.size(44.dp),
                             shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                val fallback = rememberVectorPainter(Icons.Default.Language)
-
-                                AsyncImage(
-                                    model = onFavIconRequest(domain),
-                                    placeholder = fallback,
-                                    error = fallback,
-                                    fallback = fallback,
+                                Icon(
+                                    imageVector = if (currentUser.isAdmin()) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
                                     contentDescription = null,
                                     modifier = Modifier.size(22.dp)
                                 )
@@ -155,50 +145,29 @@ fun DashboardScreen(
 
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Text(
-                                text = displayDomain,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1
-                            )
 
                             Text(
-                                text = when {
-                                    displayDaysLeft <= 0 -> "Expired"
-                                    displayDaysLeft <= 7 -> "Needs Attention"
-                                    else -> "Active"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 8.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = currentUser.id,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium
                             )
                         }
 
-                        // Vertical separator
-                        Box(
-                            modifier = Modifier
-                                .height(44.dp)
-                                .width(1.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant)
-                        )
-
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer
                         ) {
                             Text(
-                                text = if (displayDaysLeft < 0) "0" else "$displayDaysLeft",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = statusColor
-                            )
-
-                            Text(
-                                text = "days left",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = currentUser.room?.takeIf { it.isNotBlank() }
+                                    ?: "Not assigned",
+                                modifier = Modifier.padding(
+                                    horizontal = 12.dp,
+                                    vertical = 5.dp
+                                ),
+                                style = MaterialTheme.typography.labelMedium
                             )
                         }
                     }
@@ -208,10 +177,154 @@ fun DashboardScreen(
 
         Divider()
 
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            items(
+                currentUser.perms?.toList().orEmpty()
+                    .sortedByDescending { it.second.daysLeft }) { (domain, websitePermission) ->
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp)
+                ) {
+
+                    val daysLeft = websitePermission.daysLeft.toInt()
+
+                    val displayDomain = domain
+                    val displayDaysLeft = if (daysLeft == 0) -1 else daysLeft
+
+                    val statusColor = when {
+                        displayDaysLeft <= 1 -> Color(0xFFFF0000)
+                        displayDaysLeft <= 7 -> Color(0xFFFF9D00)
+                        else -> Color(0xFF2CBE62)
+                    }
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+//                            .padding(vertical = 5.dp)
+                        ,
+                        shape = RoundedCornerShape(24.dp),
+                        border = BorderStroke(3.dp, statusColor),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        ),
+                        enabled = websitePermission.enable,
+                        onClick = {
+                            website = domain
+                            onProceedClicked(domain)
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = 15.dp,
+                                vertical = 12.dp
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(44.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    val fallback = rememberVectorPainter(Icons.Default.Language)
+
+                                    AsyncImage(
+                                        model = onFavIconRequest(domain),
+                                        placeholder = fallback,
+                                        error = fallback,
+                                        fallback = fallback,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = displayDomain,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1
+                                )
+
+                                Text(
+                                    text = when {
+                                        displayDaysLeft <= 0 -> "Expired"
+                                        displayDaysLeft <= 7 -> "Needs Attention"
+                                        else -> "Active"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 8.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            // Vertical separator
+                            Box(
+                                modifier = Modifier
+                                    .height(44.dp)
+                                    .width(1.dp)
+                                    .background(MaterialTheme.colorScheme.outlineVariant)
+                            )
+
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = if (displayDaysLeft < 0) "0" else "$displayDaysLeft",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = statusColor
+                                )
+
+                                Text(
+                                    text = "days left",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    if (!websitePermission.enable) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(Color.Black.copy(alpha = 0.40f)),
+                            contentAlignment = Alignment.Center
+
+                        ) {
+                            Text(
+                                text = "DISABLED",
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 2.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Divider()
+
         OutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 10.dp),
             value = website,
             onValueChange = { website = it },
             readOnly = false,
@@ -228,70 +341,3 @@ fun DashboardScreen(
     }
 }
 
-@Composable
-fun UserDetailsCard(
-    user: User,
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = colors.surfaceVariant
-        )
-    ) {
-        Column(modifier = Modifier.padding(
-            horizontal = 12.dp,
-            vertical = 10.dp
-        )) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    color = colors.primaryContainer,
-                    contentColor = colors.onPrimaryContainer
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = if(user.isAdmin()) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-
-                    Text(
-                        text = user.id,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = colors.primaryContainer,
-                    contentColor = colors.onPrimaryContainer
-                ) {
-                    Text(
-                        text = user.room?.takeIf { it.isNotBlank() } ?: "Not assigned",
-                        modifier = Modifier.padding(
-                            horizontal = 12.dp,
-                            vertical = 5.dp
-                        ),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-            }
-        }
-    }
-}
