@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import arrow.core.rightIfNull
 import com.example.betpilot.BuildConfig
 import com.example.betpilot.BuildConfig.GIT_HASH
 import com.example.betpilot.BuildConfig.VERSION_NAME
@@ -35,6 +36,7 @@ import com.example.betpilot.helpers.helpers.log
 import com.example.betpilot.helpers.helpers.showSToast
 import com.example.betpilot.helpers.originOnly
 import com.example.betpilot.helpers.sanitizedDomain
+import com.example.betpilot.helpers.showLToast
 import com.example.betpilot.isEnabled
 import com.example.betpilot.login.DomainConfig
 import com.example.betpilot.login.LoginActivity
@@ -91,15 +93,42 @@ class WebviewActivity : AppCompatActivity() {
 
         currentWebsite = mySharedPrefs?.get(PreferenceKeys.WEBSITE)!!
 
-
-        currentDomainConfig = domainConfigs[currentWebsite]!!
-
-        currentWSSPath =
-            currentDomainConfig.wssPath ?: "/betpilot/v2/wss/${currentWebsite.originOnly()}.js"
-
-        currentWSS = "${Firebase.remoteConfig.frontendJsBaseUrl}${currentWSSPath}"
+        mySharedPrefs!![PreferenceKeys.WEBSITE]?.let {
+            currentWebsite = it
+        } ?: run{
+            showLToast("Website URL not found")
+            finish()
+        }
 
         println("currentWebsite: $currentWebsite")
+
+
+        domainConfigs[currentWebsite]?.let {
+            currentDomainConfig = it
+        } ?: run {
+            showLToast("Website config missing")
+            finish()
+        }
+
+
+        currentDomainConfig.minVersion?.let{
+            if (it > BuildConfig.VERSION_CODE) {
+                showLToast("Please update to at least $VERSION_NAME")
+                finish()
+            }
+        } ?: run {
+            showLToast("Website minVersion missing")
+            finish()
+        }
+
+
+
+        currentWSSPath =
+            currentDomainConfig.wssPath
+                ?: "/betpilot/v2/wss/${currentWebsite.originOnly()}.js"
+
+
+        currentWSS = "${Firebase.remoteConfig.frontendJsBaseUrl}${currentWSSPath}"
         println("currentWSS: $currentWSS")
 
 
