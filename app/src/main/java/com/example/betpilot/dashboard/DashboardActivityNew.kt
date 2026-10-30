@@ -68,7 +68,10 @@ class DashboardActivityNew : AppLoggedInActivity() {
                         },
                         currentUser = currentUser,
                         websites = Firebase.remoteConfig.websites,
-                        initialWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE] ?: ""
+                        initialWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE] ?: "",
+                        onFavIconRequest = {
+                            "https://$it/favicon.ico"
+                        },
                     )
                 }
             }
