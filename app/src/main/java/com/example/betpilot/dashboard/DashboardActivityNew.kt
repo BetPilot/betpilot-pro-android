@@ -37,40 +37,37 @@ class DashboardActivityNew : AppLoggedInActivity() {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Scaffold(bottomBar = { Footer() }) { padding ->
                     DashboardScreen(
-                        modifier = Modifier.padding(padding),
-                        onLogoutClicked = {
-                            myApp.event("Logout Clicked")
-                            logout("Logout Clicked")
-                            startActivity(Intent(this, LoginActivity::class.java))
-                            finish()
-                        },
-                        onProceedClicked = {
-                            myApp.event("Proceed Clicked", mapOf("etUrl" to it))
+                            modifier = Modifier.padding(padding),
+                            onLogoutClicked = {
+                                myApp.event("Logout Clicked")
+                                logout("Logout Clicked")
+                                startActivity(Intent(this, LoginActivity::class.java))
+                                finish()
+                            },
+                            onProceedClicked = {
+                                myApp.event("Proceed Clicked", mapOf("etUrl" to it))
 
-                            if (it !in Firebase.remoteConfig.websites) {
-                                showSToast("Website not supported")
-                            } else {
-                                mySharedPrefs?.applyString(PreferenceKeys.WEBSITE, it)
-
-                                if (!it.isWebsiteEnabled()) {
-                                    showSToast("Website not enabled")
+                                if (it !in Firebase.remoteConfig.websites) {
+                                    showSToast("Website not supported")
                                 } else {
-                                    if (it.isWebsiteValidityExpired()) {
+                                    mySharedPrefs?.applyString(PreferenceKeys.WEBSITE, it)
+
+                                    if (!it.isWebsiteEnabled()) {
+                                        showSToast("Website not enabled")
+                                    } else if (it.isWebsiteValidityExpired()) {
                                         showSToast("Website validity expired")
                                     } else {
                                         startActivity(Intent(this, WebviewActivity::class.java))
                                     }
                                 }
-                            }
-                        },
-                        onUpdateClicked = {
-                            startActivity(Intent(this, UpdateActivity::class.java))
-                        },
-                        currentUser = currentUser,
-                        initialWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE] ?: currentUser.perms?.keys?.firstOrNull(),
-                        onFavIconRequest = {
-                            "https://$it/favicon.ico"
-                        },
+                            },
+                            onUpdateClicked = {
+                                startActivity(Intent(this, UpdateActivity::class.java))
+                            },
+                            currentUser = currentUser,
+                            initialWebsite = mySharedPrefs!![PreferenceKeys.WEBSITE]
+                                            ?: currentUser.perms?.keys?.firstOrNull(),
+                            onFavIconRequest = { "https://$it/favicon.ico" },
                     )
                 }
             }
