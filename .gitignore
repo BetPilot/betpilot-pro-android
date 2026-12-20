@@ -23,3 +23,4 @@ local.properties
 app/release
 /app/TSMore.jks
 /app/prod/release/
+.vscode/changelists.json

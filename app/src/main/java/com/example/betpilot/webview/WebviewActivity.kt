@@ -78,6 +78,53 @@ class WebviewActivity : AppCompatActivity() {
 
     private lateinit var currentDomainConfig: DomainConfig
 
+    private var scriptInjected = false
+
+    private fun injectScript() {
+        if (scriptInjected) {
+            showSToast("Script already injected")
+            return
+        }
+        val id = "wss"
+        showSToast("Injecting Script...")
+
+        val jsCode = """
+            (function() {
+                if (window.__BETPILOT_INJECTED__ || document.getElementById('$id')) {
+                    console.log('BetPilot script already injected, skipping');
+                    return;
+                }
+                window.__BETPILOT_INJECTED__ = true;
+                console.log('Injecting Script from URL');
+
+                $betpilotVars
+
+                const script = document.createElement('script');
+                script.id = '$id';
+                script.src = '$currentWSS';
+
+                if (document.head) {
+                    document.head.appendChild(script);
+                } else {
+                    let intervalId = setInterval(() => {
+                        console.log('[BetPilot APP] Running Interval')
+                        if (document.head) {
+                            if (!document.getElementById('$id')) {
+                                document.head.appendChild(script);
+                            }
+                            clearInterval(intervalId);
+                        }
+                    }, 100);
+                }
+            })();
+        """.trimIndent()
+
+        binding.webView.evaluateJavascript(jsCode, null)
+        scriptInjected = true
+        binding.btInjectScript.visibility = View.GONE
+        showSToast("Script injected")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -159,6 +206,15 @@ class WebviewActivity : AppCompatActivity() {
 
         binding.headerRight.text = currentUser?.room
 
+        val isAutoInject = currentDomainConfig.autoInject ?: true
+
+        if (!isAutoInject) {
+            binding.btInjectScript.visibility = View.VISIBLE
+            binding.btInjectScript.setOnClickListener {
+                injectScript()
+            }
+        }
+
         binding.btCloseWebview.setOnClickListener {
             myApp.event(
                 "Close Webview Clicked", mapOf(
@@ -176,6 +232,10 @@ class WebviewActivity : AppCompatActivity() {
             )
 
             binding.webView.clearCache(true)
+            scriptInjected = false
+            if (!isAutoInject) {
+                binding.btInjectScript.visibility = View.VISIBLE
+            }
             binding.webView.reload()
         }
 
@@ -269,6 +329,9 @@ class WebviewActivity : AppCompatActivity() {
                 log("onPageFinished: called with: url = $url")
                 log("onPageFinished: websiteUrl = $currentWebsite")
 
+                if (!isAutoInject) {
+                    return
+                }
 
                 if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
 
@@ -306,7 +369,7 @@ class WebviewActivity : AppCompatActivity() {
 
         }
 
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        if (isAutoInject && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
 
             Log.d(TAG, "onCreate: 13213 supported")
 
