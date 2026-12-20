@@ -18,12 +18,11 @@ import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.gson.Gson
 import com.mixpanel.android.mpmetrics.MixpanelAPI
 import dagger.hilt.android.HiltAndroidApp
-import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import javax.inject.Inject
+import org.json.JSONObject
 
 @HiltAndroidApp
 class MyApplication : Application() {
@@ -46,9 +45,7 @@ class MyApplication : Application() {
 
         mixpanelApi = MixpanelAPI.getInstance(this, BuildConfig.MIXPANEL_TOKEN, true)
 
-        mixpanelApi.run {
-            setEnableLogging(BuildConfig.DEBUG)
-        }
+        mixpanelApi.run { setEnableLogging(BuildConfig.DEBUG) }
 
         firebaseAnalytics = FirebaseAnalytics.getInstance(this)
 
@@ -57,16 +54,12 @@ class MyApplication : Application() {
             fetchAndActivate()
         }
 
-
         INSTANCE = this
-
     }
 
     fun logout(reason: String, activity: AppLoggedInActivity? = null) {
 
-
         event("Logout", mapOf("reason" to reason))
-
 
         sharedPreferences.clearAll()
 
@@ -75,14 +68,12 @@ class MyApplication : Application() {
 
         WebStorage.getInstance().deleteAllData()
 
-
         WebView(this@MyApplication).apply {
             clearCache(true)
             clearHistory()
             clearFormData()
             destroy()
         }
-
 
         mixpanelApi.run {
             flush()
@@ -93,8 +84,6 @@ class MyApplication : Application() {
             startActivity(Intent(activity, LoginActivity::class.java))
             finish()
         }
-
-
     }
 
     fun event(eventName: String, params: Map<String, Any?>? = null) {
@@ -105,48 +94,55 @@ class MyApplication : Application() {
 
     fun login(loginRes: User) {
 
-
         event(
-            "Login",
-            mapOf(
-                "username" to loginRes.id,
-                "role" to loginRes.role,
-                "isDeveloperOptionsEnabled" to myApp?.isDeveloperOptionsEnabled
-            )
+                "Login",
+                mapOf(
+                        "username" to loginRes.id,
+                        "role" to loginRes.role,
+                        "isDeveloperOptionsEnabled" to myApp?.isDeveloperOptionsEnabled
+                )
         )
-
 
         sharedPreferences.applyString(PreferenceKeys.LOGIN_RESPONSE, Gson().toJson(loginRes))
         sharedPreferences.applyString(PreferenceKeys.LOGIN_TOKEN, loginRes.token)
 
-
         val id = loginRes.id
         val role = loginRes.role
         val room = loginRes.room
+        val androidId: String =
+                Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+
         mixpanelApi.run {
             flush()
             identify(id)
 
-            registerSuperProperties(JSONObject().apply {
-                put("username", id)
-                put("role", role)
-                put("room", room)
-                put(
-                    "loginSince",
-                    //3:30:01.623 am, Sun, Mar 8, 2026
-                    DateTimeFormatter.ofPattern("h:mm:ss.SSS a, E, MMM d, yyyy")
-                        .withZone(ZoneId.systemDefault()) // Required because Instant doesn't have a timezone
-                        .withLocale(Locale.US)
-                        .format(Instant.now())
-                )
-            })
+            registerSuperProperties(
+                    JSONObject().apply {
+                        put("username", id)
+                        put("role", role)
+                        put("room", room)
+                        put(
+                                "loginSince",
+                                // 3:30:01.623 am, Sun, Mar 8, 2026
+                                DateTimeFormatter.ofPattern("h:mm:ss.SSS a, E, MMM d, yyyy")
+                                        .withZone(
+                                                ZoneId.systemDefault()
+                                        ) // Required because Instant doesn't have a timezone
+                                        .withLocale(Locale.US)
+                                        .format(Instant.now())
+                        )
+                        put("device_id", androidId)
+                    }
+            )
 
-            people.set(JSONObject().apply {
-                put("username", id)
-                put("role", role)
-                put("room", room)
-            })
-
+            people.set(
+                    JSONObject().apply {
+                        put("username", id)
+                        put("role", role)
+                        put("room", room)
+                        put("device_id", androidId)
+                    }
+            )
         }
 
         firebaseAnalytics.run {
@@ -154,6 +150,5 @@ class MyApplication : Application() {
             setUserProperty("role", role)
             setUserProperty("room", room)
         }
-
     }
 }
